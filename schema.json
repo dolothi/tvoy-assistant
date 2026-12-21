@@ -6,21 +6,21 @@
   "plans": [
     {
       "id": "lite",
-      "title": "Лайт",
+      "title": "Lite",
       "price": 1190,
       "tasks": "до 5 задач в день",
       "calls": "5 ИИ-звонков в месяц"
     },
     {
       "id": "standard",
-      "title": "Стандарт",
+      "title": "Standard",
       "price": 2490,
       "tasks": "до 10 задач в день",
       "calls": "15 ИИ-звонков в месяц"
     },
     {
       "id": "unlimited",
-      "title": "Безлимит",
+      "title": "Max",
       "price": 3990,
       "tasks": "задачи без дневного лимита",
       "calls": "25 ИИ-звонков в месяц"
