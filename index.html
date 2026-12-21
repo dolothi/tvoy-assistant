@@ -98,6 +98,51 @@
   #back { display: none; border: 0; background: none; color: var(--accent); font: inherit; padding: 0; margin: 0 4px 10px; cursor: pointer; }
   .done { text-align: center; padding: 48px 16px; }
   .done .em { font-size: 56px; }
+
+  /* Иллюстрации разделов: объёмные плитки (SVG), мягкая тень, блик */
+  .art { display: block; width: 56px; height: 56px; flex: none; filter: drop-shadow(0 8px 14px rgba(15, 23, 42, .18)); }
+  .art.big { width: 64px; height: 64px; }
+  .cat { position: relative; overflow: hidden; min-height: 148px; padding: 16px; gap: 12px; border: 1px solid var(--line); box-shadow: 0 6px 18px -14px rgba(15,23,42,.35); }
+  .cat::before { content: ""; position: absolute; inset: -40% -40% auto auto; width: 140px; height: 140px; border-radius: 50%;
+    background: var(--tint, rgba(79,70,229,.10)); transition: transform .3s ease; }
+  .cat:hover::before { transform: scale(1.15); }
+  .cat > * { position: relative; }
+  .cat.wide { min-height: 0; }
+  .cat b { font-size: 16px; letter-spacing: -.01em; }
+  .cat small { display: block; margin-top: 2px; line-height: 1.3; }
+
+  .hero { padding: 24px 20px 20px; }
+  .hero .blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .55; animation: float 9s ease-in-out infinite; }
+  .hero .blob.a { width: 120px; height: 120px; right: -30px; top: -30px; background: radial-gradient(circle at 30% 30%, #a5b4fc, transparent 70%); }
+  .hero .blob.b { width: 90px; height: 90px; right: 60px; bottom: -40px; background: radial-gradient(circle at 30% 30%, #7dd3fc, transparent 70%); animation-delay: -4s; }
+  @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-10px, 8px) scale(1.06); } }
+  .hero > *:not(.blob) { position: relative; z-index: 1; }
+  .perks { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .perk { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 11px; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,.16); backdrop-filter: blur(6px); }
+
+  .step .ic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 17px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .step small { display: block; color: var(--hint); font-size: 13px; margin-top: 2px; }
+
+  .top { margin: 4px 4px 12px; }
+  .progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 0 4px 16px; }
+  .progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: width .35s ease; }
+  .field { border: 1px solid var(--line); transition: box-shadow .2s ease; }
+  .field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .field.ok label::after { content: "✓"; color: #10b981; font-weight: 700; margin-left: auto; }
+  .field.ok label i { display: none; }
+  .field label { justify-content: flex-start; gap: 0; }
+  .field label i { margin-left: auto; }
+  .chip.on { box-shadow: 0 6px 14px -8px var(--accent); }
+
+  .done .check { width: 88px; height: 88px; margin: 0 auto 8px; }
+  .done .check circle { stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw .6s ease forwards; }
+  .done .check path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .4s .5s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero .blob, .done .check circle, .done .check path { animation: none; stroke-dashoffset: 0; }
+  }
 </style>
 </head>
 <body>
@@ -105,6 +150,7 @@
 
 <section class="screen on" id="home">
   <div class="hero">
+    <span class="blob a"></span><span class="blob b"></span>
     <div class="logo">
       <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
         <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
@@ -115,6 +161,7 @@
     <h1>Твой ассистент</h1>
     <p>Опишите задачу — мы найдём варианты, созвонимся и пришлём готовую подборку.</p>
     <span class="badge" id="offer">✨ 7 дней бесплатно</span>
+    <div class="perks"><span class="perk">⚡ Пара минут</span><span class="perk">📞 ИИ-звонки</span><span class="perk">👀 Проверка человеком</span></div>
   </div>
 
   <h2>С чем помочь</h2>
@@ -122,26 +169,27 @@
 
   <h2>Как это работает</h2>
   <div class="steps">
-    <div class="step"><span class="num">1</span><div>Заполняете короткую заявку</div></div>
-    <div class="step"><span class="num">2</span><div>Мы ищем и обзваниваем — человек проверяет каждый вариант</div></div>
-    <div class="step"><span class="num">3</span><div>Получаете подборку в чат и выбираете</div></div>
+    <div class="step"><span class="ic">📝</span><div>Короткая заявка<small>Минута — и задача у нас</small></div></div>
+    <div class="step"><span class="ic">🔎</span><div>Ищем и звоним<small>Автопоиск по сервисам, ИИ-помощник уточняет по телефону</small></div></div>
+    <div class="step"><span class="ic">✅</span><div>Готовая подборка в чате<small>Человек проверяет каждый вариант перед отправкой</small></div></div>
   </div>
 </section>
 
 <section class="screen" id="form">
-  <div class="top"><span class="em" id="fEm"></span><div><b id="fTitle"></b><small id="fSub"></small></div></div>
+  <div class="top"><span id="fEm"></span><div><b id="fTitle"></b><small id="fSub"></small></div></div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
   <div id="fields"></div>
   <p class="note">Поля без пометки «по желанию» нужны, чтобы начать поиск.</p>
 </section>
 
 <section class="screen" id="review">
-  <div class="top"><span class="em" id="rEm"></span><div><b>Проверьте заявку</b><small id="rSub"></small></div></div>
+  <div class="top"><span id="rEm"></span><div><b>Проверьте заявку</b><small id="rSub"></small></div></div>
   <div class="summary" id="sum"></div>
   <p class="note">После отправки заявка появится в чате — там её нужно подтвердить. Данные используются только для вашей заявки.</p>
 </section>
 
 <section class="screen" id="sent">
-  <div class="done"><div class="em">✅</div><h2 style="text-transform:none;font-size:20px;color:var(--text)">Заявка в чате</h2>
+  <div class="done"><svg class="check" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="40" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/><path d="M27 45l12 12 23-25" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 style="text-transform:none;font-size:20px;color:var(--text)">Заявка в чате</h2>
   <p class="note" id="sentNote"></p></div>
 </section>
 
@@ -165,6 +213,30 @@
   const haptic = (t) => { try { tg && tg.HapticFeedback.selectionChanged(); if (t) tg.HapticFeedback.notificationOccurred(t); } catch {} };
 
   let schema, cat, values = {}, screen = 'home', mainHandler = null;
+
+  // ---------- иллюстрации разделов (свои SVG, без внешних картинок) ----------
+  const ART = {
+    house: ['#fb923c', '#f43f5e', '<path d="M14 33 32 17l18 16v15a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#fff"/><path d="M10 34 32 14l22 20" fill="none" stroke="#7c2d12" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="37" width="10" height="14" rx="2" fill="#fb923c"/><rect x="19" y="35" width="6" height="6" rx="1.5" fill="#fde68a"/><rect x="39" y="35" width="6" height="6" rx="1.5" fill="#fde68a"/>'],
+    longrent: ['#22d3ee', '#2563eb', '<circle cx="24" cy="26" r="10" fill="none" stroke="#fff" stroke-width="6"/><path d="M31 33 48 50M42 44l5-5M37 39l4-4" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="26" r="3" fill="#fde68a"/>'],
+    restaurant: ['#f472b6', '#e11d48', '<path d="M14 42a18 18 0 0 1 36 0z" fill="#fff"/><rect x="10" y="43" width="44" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><circle cx="32" cy="21" r="3" fill="#fff"/><path d="M22 35a12 12 0 0 1 8-8" stroke="#fda4af" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+    cinema: ['#a78bfa', '#6d28d9', '<rect x="12" y="27" width="40" height="23" rx="3" fill="#fff"/><path d="M12 19.5 49 12l1.6 7.6-37 7.5z" fill="#fff"/><path d="M19 18.2l6 7M29 16.2l6 7M39 14.2l6 7" stroke="#6d28d9" stroke-width="3.5"/><path d="M28 33v11l9-5.5z" fill="#a78bfa"/>'],
+    product: ['#34d399', '#0d9488', '<path d="M16 24h32l-2 24a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z" fill="#fff"/><path d="M25 27v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="29" r="2" fill="#0d9488"/><circle cx="39" cy="29" r="2" fill="#0d9488"/><path d="M27 39h10" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>'],
+    other: ['#818cf8', '#0ea5e9', '<path fill="#fff" d="M28 12c1.4 10.6 6.4 15.6 17 17-10.6 1.4-15.6 6.4-17 17-1.4-10.6-6.4-15.6-17-17 10.6-1.4 15.6-6.4 17-17z"/><path fill="#fde68a" d="M47 38c.7 4.8 2.7 6.8 7.5 7.5-4.8.7-6.8 2.7-7.5 7.5-.7-4.8-2.7-6.8-7.5-7.5 4.8-.7 6.8-2.7 7.5-7.5z"/>'],
+  };
+  const TINT = { house: 'rgba(249,115,22,.12)', longrent: 'rgba(14,165,233,.12)', restaurant: 'rgba(244,63,94,.11)', cinema: 'rgba(139,92,246,.12)', product: 'rgba(16,185,129,.12)', other: 'rgba(79,70,229,.11)' };
+  let artSeq = 0;
+  function art(c, big = false) {
+    const a = ART[c.id];
+    if (!a) return el('span', { class: 'em' }, c.emoji);
+    const box = document.createElement('span');
+    const u = `${c.id}-${++artSeq}`; // свои id градиентов у каждой копии: ссылка на скрытый экран не рисуется
+    box.innerHTML = `<svg class="art${big ? ' big' : ''}" viewBox="0 0 64 64" aria-hidden="true"><defs>` +
+      `<linearGradient id="g-${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient>` +
+      `<radialGradient id="h-${u}" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>` +
+      `<rect width="64" height="64" rx="18" fill="url(#g-${u})"/><rect width="64" height="64" rx="18" fill="url(#h-${u})"/>` +
+      `<g transform="translate(0 1)">${a[2]}</g></svg>`;
+    return box.firstChild;
+  }
 
   // ---------- главная кнопка: MainButton в Telegram, своя кнопка в браузере ----------
   function setMain(text, onClick, enabled = true) {
@@ -208,9 +280,11 @@
     const box = $('cats');
     schema.categories.forEach((c, i) => {
       const wide = i === schema.categories.length - 1 && schema.categories.length % 2 === 1;
-      box.append(el('button', { class: 'cat' + (wide ? ' wide' : ''), onclick: () => { haptic(); openForm(c.id); } },
-        el('span', { class: 'em' }, c.emoji),
-        el('div', {}, el('b', {}, c.title), el('small', {}, c.subtitle))));
+      const btn = el('button', { class: 'cat' + (wide ? ' wide' : ''), onclick: () => { haptic(); openForm(c.id); } },
+        art(c),
+        el('div', {}, el('b', {}, c.title), el('small', {}, c.subtitle)));
+      btn.style.setProperty('--tint', TINT[c.id] || '');
+      box.append(btn);
     });
   }
 
@@ -292,7 +366,7 @@
     const c = schema.categories.find((x) => x.id === id);
     if (!keep || !cat || cat.id !== id) values = {};
     cat = c;
-    $('fEm').textContent = c.emoji; $('fTitle').textContent = c.title; $('fSub').textContent = c.subtitle;
+    $('fEm').replaceChildren(art(c, true)); $('fTitle').textContent = c.title; $('fSub').textContent = c.subtitle;
     const box = $('fields');
     box.replaceChildren(...c.fields.map((f) => {
       const hint = ['amenities', 'guests', 'date', 'time', 'dates', 'rooms'].includes(f.key) ? '' : (f.hint || '').split('\n').find((s) => /Например|можно/i.test(s)) || '';
@@ -308,6 +382,13 @@
   function refresh() {
     if (screen !== 'form') return;
     const left = missing().length;
+    const req = cat.fields.filter((f) => f.required).length || 1;
+    $('bar').style.width = `${Math.round(((req - left) / req) * 100)}%`;
+    document.querySelectorAll('.field').forEach((n) => {
+      const ok = filled(n.dataset.key) && n.dataset.key !== 'amenities';
+      n.classList.toggle('ok', ok);
+      if (ok) n.classList.remove('bad');
+    });
     setMain(left ? `Осталось заполнить: ${left}` : 'Проверить заявку', () => {
       const miss = missing();
       if (miss.length) {
@@ -333,7 +414,7 @@
   }
 
   function openReview() {
-    $('rEm').textContent = cat.emoji; $('rSub').textContent = `${cat.title} · ответ ${cat.sla}`;
+    $('rEm').replaceChildren(art(cat, true)); $('rSub').textContent = `${cat.title} · ответ ${cat.sla}`;
     $('sum').replaceChildren(...cat.fields.filter((f) => display(f)).map((f) => el('div', {}, el('span', {}, f.label), el('b', {}, display(f)))));
     show('review');
     setMain('Отправить в чат', submit);
