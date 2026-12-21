@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Твой ассистент</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -109,19 +109,20 @@
   .field.bad { border-color: #e5484d; box-shadow: 0 0 0 4px rgba(229, 72, 77, .12); }
   input, textarea { width: 100%; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--text);
     border-radius: 13px; padding: 12px 14px; font: inherit; outline: none; transition: border-color .15s; }
-  input::placeholder, textarea::placeholder { color: #9aabc4; }
+  input::placeholder, textarea::placeholder { color: #7d8fab; }
   input:focus, textarea:focus { border-color: var(--accent); background: #fff; }
   textarea { min-height: 88px; resize: vertical; }
   /* Дата и время: на iPhone пустое поле — белая полоса без подписи, поэтому своя подпись поверх */
   input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-height: 50px; line-height: 1.25; text-align: left; }
   input::-webkit-date-and-time-value { text-align: left; }
   .pick { position: relative; min-width: 0; }
-  .pick .ph { display: none; position: absolute; left: 15px; right: 40px; top: 50%; transform: translateY(-50%); color: #8a9dba;
+  .pick .ph { display: none; position: absolute; left: 15px; right: 40px; top: 50%; transform: translateY(-50%); color: #6f84a3;
     pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pick::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; pointer-events: none; opacity: .55;
     background: center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6fe5' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
   .pick.time::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6fe5' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
   .pick input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
+  .pick.empty { text-align: left; padding: 0; color: inherit; } /* не путать с общим .empty — пустым списком */
   .pick.empty .ph { display: block; }
   .pick.empty input { color: transparent; }
   .pick.empty input:focus { color: var(--text); }
@@ -136,6 +137,10 @@
   .chip { border: 1px solid #d3e1f5; background: #fbfdff; color: var(--text); border-radius: 999px;
     padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
   .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .rub { position: relative; }
+  .rub input { padding-right: 38px; }
+  .rub::after { content: "₽"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--hint); pointer-events: none; }
+  .nights.warn { color: #c8333a; }
   .stepper { display: flex; align-items: center; gap: 16px; }
   .stepper button { width: 44px; height: 44px; border-radius: 14px; border: 1px solid #d3e1f5; background: #fbfdff;
     color: var(--accent); font-size: 22px; cursor: pointer; }
@@ -222,8 +227,16 @@
     border-radius: 12px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
   .btn.main { background: linear-gradient(140deg, #0d3a96, #2f7ff0); color: #fff; border: 0; padding: 14px 16px; width: 100%; font-size: 15.5px; border-radius: 15px; }
   .btn.danger { color: #c8333a; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   .btn.wide { width: 100%; }
   .btn:disabled { opacity: .55; }
+  .stages { margin-top: 12px; }
+  .stage { position: relative; padding: 5px 0 5px 26px; font-size: 14px; color: var(--hint); }
+  .stage::before { content: ""; position: absolute; left: 4px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; border: 1.6px solid #b8cbe6; }
+  .stage.done { color: var(--text); text-align: left; padding: 5px 0 5px 26px; }
+  .stage.done::before { background: var(--accent); border-color: var(--accent); }
+  .stage.now { color: var(--accent); font-weight: 600; }
+  .stage.now::before { border-color: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
   .pre { white-space: pre-wrap; font-size: 14px; color: #33507a; margin: 0; }
   .stars { display: flex; gap: 8px; margin-top: 4px; }
   .stars button { font-size: 30px; line-height: 1; border: 0; background: none; cursor: pointer; color: #c9d6ea; padding: 0; }
@@ -240,6 +253,7 @@
   .row2 { display: flex; justify-content: space-between; font-size: 13.5px; color: #33507a; }
   .consent { font-size: 14.5px; color: #33507a; }
   .consent p { margin: 0 0 10px; }
+  .consent summary { color: var(--accent); font-weight: 600; cursor: pointer; }
   #proofFile { display: none; }
   .toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: calc(100% - 32px); background: #0b1f3a; color: #fff;
     padding: 11px 16px; border-radius: 14px; font-size: 14px; z-index: 10; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
@@ -259,10 +273,10 @@
 <section class="screen on" id="home">
   <div class="hero">
     <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M11 2.5c.6 4.8 2.9 7.1 7.7 7.7-4.8.6-7.1 2.9-7.7 7.7-.6-4.8-2.9-7.1-7.7-7.7 4.8-.6 7.1-2.9 7.7-7.7z"/><path fill="#9fd0ff" d="M19 14.5c.3 2.2 1.3 3.2 3.5 3.5-2.2.3-3.2 1.3-3.5 3.5-.3-2.2-1.3-3.2-3.5-3.5 2.2-.3 3.2-1.3 3.5-3.5z"/></svg></span>Твой ассистент</div>
-    <h1>Большие задачи —<br>в одно сообщение</h1>
-    <p>Найдём варианты, созвонимся и пришлём готовую подборку.</p>
+    <h1>Опишите задачу —<br>пришлём лучшие варианты</h1>
+    <p>Ищем на Авито, ЦИАН, маркетплейсах и Яндекс Картах. ИИ отбирает лучшее и объясняет, почему.</p>
     <div class="cta"><span class="badge" id="offer">3 дня бесплатно</span><button class="plans-btn" id="plansBtn" type="button">Тарифы</button></div>
-    <div class="perks"><span class="perk">Варианты за пару минут</span><span class="perk">ИИ-звонки</span><span class="perk">Авито, Ozon, WB, ЦИАН</span></div>
+    <div class="perks"><span class="perk">Подборка за пару минут</span><span class="perk">Без звонков и переписки</span><span class="perk">Деньги — владельцу напрямую</span></div>
   </div>
 
   <div id="activeBox"></div>
@@ -290,6 +304,7 @@
   <div id="planList"></div>
   <div class="paynote">
     <p id="trialNote">Оплатить можно и во время пробного периода — пробные дни не сгорят: тариф включится сразу, а 30 дней начнутся после их окончания.</p>
+    <p>1 задача — одна заявка и готовая подборка вариантов по ней. Без автопродления: ничего отменять не нужно.</p>
     <p id="payHow">Реквизиты придут в чат. Пришлите туда скриншот перевода — после проверки тариф включится.</p>
   </div>
 </section>
@@ -306,10 +321,10 @@
 </section>
 
 <section class="screen" id="consent">
-  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5c0 4.3 3 7.7 7 9 4-1.3 7-4.7 7-9v-5z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Добро пожаловать</b><small>Один шаг перед первой заявкой</small></div></div>
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5c0 4.3 3 7.7 7 9 4-1.3 7-4.7 7-9v-5z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Одно согласие</b><small>Нужно один раз, чтобы мы взялись за задачу</small></div></div>
   <div class="card consent">
-    <p>Я помощник, который берёт задачу на себя: сниму жильё, подберу ресторан, найду сеанс или товар по лучшей цене.</p>
-    <p>Чтобы принять заявку, нужно ваше согласие на обработку персональных данных: имени и ника в Telegram, параметров задачи и нашей переписки. Данные нужны только для ваших заявок, сообщения разбирает ИИ на серверах в России. Удалить их можно в любой момент командой /forget в чате.</p>
+    <p>Согласны на обработку персональных данных для ваших заявок? Данные хранятся в России, удалить их можно в любой момент.</p>
+    <details><summary>Подробнее</summary><p style="margin-top:8px">Обрабатываем имя и ник в Telegram, параметры задачи и нашу переписку — только чтобы выполнить ваши заявки. Сообщения разбирает ИИ (YandexGPT, серверы в России). Удалить данные — командой /forget в чате.</p></details>
     <div class="btns"><button class="btn" id="policyBtn" type="button" style="display:none">Политика обработки данных</button></div>
   </div>
 </section>
@@ -359,7 +374,7 @@
     for (const k of kids) n.append(k);
     return n;
   };
-  const haptic = (t) => { try { tg && tg.HapticFeedback.selectionChanged(); if (t) tg.HapticFeedback.notificationOccurred(t); } catch {} };
+  const haptic = (t) => { try { if (!tg) return; if (t) tg.HapticFeedback.notificationOccurred(t); else tg.HapticFeedback.selectionChanged(); } catch {} };
 
   let schema, cat, values = {}, screen = 'home', mainHandler = null, online = false, planFrom = 'home', poll = null, shown = null;
 
@@ -403,7 +418,7 @@
   function show(id) {
     screen = id;
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'request' && id !== 'requests') clearTimeout(poll);
@@ -416,6 +431,7 @@
     else if (screen === 'request') openRequests();
     else if (screen === 'pay') openPlans();
     else if (screen === 'plans' && planFrom === 'account') openAccount();
+    else if (screen === 'consent' && consentFrom === 'review') openReview();
     else home();
   };
   if (tg) tg.BackButton.onClick(goBack);
@@ -425,7 +441,7 @@
   let plan = 'standard';
   const rub = (n) => `${Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₽`;
   function openPlans() {
-    if (needConsent()) return showConsent();
+    if (needConsent()) return showConsent(openPlans);
     if (screen === 'account') planFrom = 'account'; else if (screen !== 'pay') planFrom = 'home';
     if (online && me && me.pay && me.pay.pending) return say('Ваш перевод уже на проверке — как только увидим деньги, включим тариф.', openAccount);
     const list = schema.plans || [];
@@ -437,9 +453,9 @@
         el('span', { class: 'radio' }),
         el('div', { class: 'body' },
           el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' }, rub(p.price), el('small', {}, ' / мес'))),
-          el('ul', {}, el('li', {}, p.tasks), el('li', {}, p.calls))))));
+          el('ul', {}, el('li', {}, p.tasks), el('li', {}, p.calls), el('li', {}, `≈ ${Math.round(p.price / 30)} ₽ в день`))))));
       const cur = list.find((p) => p.id === plan);
-      setMain(cur ? `Оплатить «${cur.title}» — ${rub(cur.price)}` : '', choose);
+      setMain(cur ? `Перейти к оплате · ${rub(cur.price)}` : '', choose);
     };
     $('trialNote').style.display = schema.trialDays > 0 ? '' : 'none';
     draw();
@@ -448,7 +464,7 @@
   function choose() {
     if (online) return withBusy(async () => {
       const r = await api('/api/plan', { method: 'POST', body: { plan } });
-      if (r.error === 'consent') return showConsent();
+      if (r.error === 'consent') return showConsent(choose);
       if (r.error) return say(r.text || 'Не получилось выбрать тариф');
       haptic('success');
       openPay(r);
@@ -469,7 +485,6 @@
 
   // ---------- главная ----------
   function home() {
-    if (needConsent()) return showConsent();
     show('home');
     setMain('', null);
     if (online && me) loadMe().catch(() => {});
@@ -496,7 +511,7 @@
   function chips(list, isOn, onPick) {
     const box = el('div', { class: 'chips' });
     const draw = () => {
-      box.replaceChildren(...list.map(([v, t]) => el('button', { class: 'chip' + (isOn(v) ? ' on' : ''), type: 'button',
+      box.replaceChildren(...list.map(([v, t]) => el('button', { class: 'chip' + (isOn(v) ? ' on' : ''), type: 'button', 'aria-pressed': String(!!isOn(v)),
         onclick: () => { haptic(); onPick(v); draw(); refresh(); } }, t)));
     };
     draw();
@@ -529,7 +544,9 @@
         const nights = el('div', { class: 'nights' });
         const upd = () => {
           const n = v.checkIn && v.checkOut ? Math.round((new Date(v.checkOut) - new Date(v.checkIn)) / 86400000) : 0;
-          nights.textContent = n > 0 ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ночь' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'ночи' : 'ночей'}` : '';
+          nights.textContent = n > 30 ? `${n} ночей — посуточно ищем до 30 ночей. Для долгого срока есть раздел «Долгосрочная аренда».`
+            : n > 0 ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ночь' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'ночи' : 'ночей'}` : '';
+          nights.classList.toggle('warn', n > 30);
           a.sync(); b.sync(); c.redraw();
         };
         const set = (x, y) => { v.checkIn = a.input.value = x; v.checkOut = b.input.value = y; b.input.min = x; upd(); refresh(); };
@@ -539,9 +556,16 @@
           upd();
         });
         b.input.addEventListener('change', upd);
-        const fri = (k) => { const d = today(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7) + 7 * k); return d; };
-        const wk = (k) => { const d = fri(k); const e = new Date(d); e.setDate(e.getDate() + 2); return [isoDay(d), isoDay(e)]; };
-        const c = chips([['w0', 'Эти выходные'], ['w1', 'Следующие выходные']], (x) => { const [p, q] = wk(x === 'w0' ? 0 : 1); return v.checkIn === p && v.checkOut === q; },
+        // «Эти выходные»: пн–пт → ближайшие пт–вс; в субботу → сб–вс; в воскресенье их уже нет. «Следующие» — пт–вс после них
+        const wd = today().getDay();
+        const shift = (n) => { const d = today(); d.setDate(d.getDate() + n); return d; };
+        const wk = (k) => {
+          if (k === 0 && wd === 0) return null;
+          const f = k === 0 ? (wd === 6 ? shift(0) : shift((5 - wd + 7) % 7)) : shift(wd === 6 ? 6 : wd === 0 ? 5 : (5 - wd + 7) % 7 + 7);
+          const e = new Date(f); e.setDate(e.getDate() + (k === 0 && wd === 6 ? 1 : 2));
+          return [isoDay(f), isoDay(e)];
+        };
+        const c = chips([...(wk(0) ? [['w0', 'Эти выходные']] : []), ['w1', 'Следующие выходные']], (x) => { const [p, q] = wk(x === 'w0' ? 0 : 1); return v.checkIn === p && v.checkOut === q; },
           (x) => { const [p, q] = wk(x === 'w0' ? 0 : 1); set(p, q); });
         const out = el('div', {}, el('div', { class: 'two' }, el('div', {}, el('small', {}, 'Заезд'), a), el('div', {}, el('small', {}, 'Выезд'), b)), nights, c);
         upd();
@@ -590,7 +614,8 @@
     }
   }
 
-  const filled = (k) => k === 'dates' ? !!(values.checkIn && values.checkOut) : k === 'amenities' ? true : String(values[k] ?? '').trim() !== '';
+  const tooLong = () => values.checkIn && values.checkOut && (new Date(values.checkOut) - new Date(values.checkIn)) / 86400000 > 30;
+  const filled = (k) => k === 'dates' ? !!(values.checkIn && values.checkOut) && !tooLong() : k === 'amenities' ? true : String(values[k] ?? '').trim() !== '';
   const missing = () => cat.fields.filter((f) => f.required && !filled(f.key));
 
   // Из вопроса чата оставляем только пример: «Где ищем? Город… Например: …» → «Например: …»
@@ -603,7 +628,6 @@
   }
 
   function openForm(id, keep = false) {
-    if (needConsent()) return showConsent();
     const c = schema.categories.find((x) => x.id === id);
     if (!keep || !cat || cat.id !== id) values = {};
     cat = c;
@@ -611,9 +635,12 @@
     const box = $('fields');
     box.replaceChildren(...c.fields.map((f) => {
       const hint = ['amenities', 'guests', 'date', 'time', 'dates', 'rooms', 'budget'].includes(f.key) ? '' : hintOf(f.hint);
+      const ctl = control(f);
+      const inp = ctl.matches && ctl.matches('input, textarea') ? ctl : ctl.querySelector && ctl.querySelector('input, textarea');
+      if (inp) inp.id = 'f-' + f.key;
       return el('div', { class: 'field', 'data-key': f.key },
-        el('label', {}, f.label, el('i', {}, f.required ? '' : 'по желанию')),
-        control(f),
+        el('label', inp ? { for: 'f-' + f.key } : {}, f.label, el('i', {}, f.required ? '' : 'по желанию')),
+        ctl,
         ...(hint ? [el('div', { class: 'hint' }, hint)] : []));
     }));
     show('form');
@@ -712,7 +739,7 @@
   });
 
   // ---------- режим с API: всё в приложении, без чата ----------
-  const LIVE = ['new', 'in_work', 'checking'];
+  const LIVE = ['new', 'in_work', 'ready', 'checking'];
   const pillClass = (st) => 'pill ' + (LIVE.includes(st) ? 'live' : st === 'cancelled' ? 'off' : 'ok');
   const when = (s) => { if (!s) return ''; const d = new Date(String(s).replace(' ', 'T') + (/[zZ+]/.test(s) ? '' : 'Z'));
     return isNaN(d) ? '' : d.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
@@ -753,7 +780,11 @@
   function syncTabs() {
     const on = online && ['home', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === TAB_OF[screen]));
+    document.querySelectorAll('.tab').forEach((t) => {
+      const on = t.dataset.tab === TAB_OF[screen];
+      t.classList.toggle('on', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
   }
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     haptic();
@@ -775,18 +806,38 @@
   }
 
   // Согласие на обработку данных — один раз
-  function showConsent() {
+  // Согласие — в момент первого действия (отправка заявки, тариф), а не на входе. next — что сделать после
+  let consentNext = null, consentFrom = 'home';
+  function showConsent(next = null, label = 'Принять и продолжить') {
+    consentNext = next;
+    consentFrom = screen;
     show('consent');
     if (me && me.policyUrl) { $('policyBtn').style.display = ''; $('policyBtn').onclick = () => openUrl(me.policyUrl); }
-    setMain('Согласен, продолжить', () => withBusy(async () => {
+    setMain(label, () => withBusy(async () => {
       const r = await api('/api/consent', { method: 'POST', body: {} });
       haptic('success');
       await loadMe();
-      home();
       if (r.trial) toast(`Пробный период включён: ${schema.trialDays} дня бесплатно`);
+      const n = consentNext;
+      consentNext = null;
+      busy = false;
+      if (n) return n();
+      home();
     }));
   }
   const needConsent = () => online && me && !me.consent;
+
+  // Опрос статуса: 4 → 8 → 15 → 30 с; в фоне не дёргаем сервер; через 10 минут — хватит
+  let pollStart = 0, pollN = 0;
+  const pollReset = () => { pollStart = Date.now(); pollN = 0; };
+  const pollLater = (fn) => {
+    clearTimeout(poll);
+    if (Date.now() - pollStart > 10 * 60_000) return false;
+    const d = [4000, 8000, 15000][pollN++] || 30000;
+    poll = setTimeout(function tick() { if (document.hidden) { poll = setTimeout(tick, 3000); return; } fn(); }, d);
+    return true;
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && screen === 'request' && shown) { pollN = 0; openRequest(shown, 'new'); } });
 
   // Список заявок
   function reqCard(r) {
@@ -805,7 +856,8 @@
       if (screen !== 'requests') return;
       box.replaceChildren(...(requests.length ? requests.map(reqCard)
         : [el('div', { class: 'empty' }, el('p', {}, 'Заявок пока нет.'), el('button', { class: 'btn', type: 'button', onclick: home }, 'Оставить первую'))]));
-      if (requests.some((r) => LIVE.includes(r.status))) { clearTimeout(poll); poll = setTimeout(() => screen === 'requests' && refreshList(), 5000); }
+      pollReset();
+      if (requests.some((r) => LIVE.includes(r.status))) pollLater(() => screen === 'requests' && refreshList());
     } catch (e) { failBox(box, e, openRequests); }
   }
   async function refreshList() {
@@ -813,22 +865,23 @@
       const { requests } = await api('/api/requests');
       if (screen !== 'requests') return;
       $('reqList').replaceChildren(...requests.map(reqCard));
-      if (requests.some((r) => LIVE.includes(r.status))) poll = setTimeout(() => screen === 'requests' && refreshList(), 5000);
+      if (requests.some((r) => LIVE.includes(r.status))) pollLater(() => screen === 'requests' && refreshList());
     } catch {}
   }
 
   // Карточка заявки: статус вживую, подборка, ссылки, оценка, отмена
-  function itemCard(it) {
+  function itemCard(it, i = 0) {
     const cost = it.priceText || (it.price ? `${rub(it.price)}` : '');
     const meta = [it.shop, it.address, it.hours].filter(Boolean).join(' · ');
     const btns = [];
-    if (it.url) btns.push(el('button', { class: 'btn', type: 'button', onclick: () => openUrl(it.url) }, it.shop ? `Открыть · ${it.shop}` : 'Открыть'));
+    if (it.url) btns.push(el('button', { class: 'btn primary', type: 'button', onclick: () => openUrl(it.url) }, it.shop ? `Открыть · ${it.shop}` : 'Открыть'));
     if (it.mapUrl) btns.push(el('button', { class: 'btn', type: 'button', onclick: () => openUrl(it.mapUrl) }, 'На карте'));
     if (it.phone) btns.push(el('a', { class: 'btn', href: 'tel:' + String(it.phone).replace(/[^\d+]/g, '') }, it.phone));
     return el('div', { class: 'card item' },
-      el('h4', {}, it.title || 'Вариант'),
+      ...(i === 0 ? [el('span', { class: 'pill ok', style: 'margin-bottom:8px' }, '★ Лучший выбор')] : []),
+      el('h4', {}, `${i + 1}. ${it.title || 'Вариант'}`),
       ...(cost ? [el('div', { class: 'cost' }, cost)] : []),
-      ...(it.why || it.about ? [el('p', {}, it.why || it.about)] : []),
+      ...(it.why ? [el('p', {}, '💬 ', it.why)] : it.about ? [el('p', {}, it.about)] : []),
       ...(meta ? [el('div', { class: 'meta' }, meta)] : []),
       ...(btns.length ? [el('div', { class: 'btns' }, ...btns)] : []));
   }
@@ -843,18 +896,40 @@
     draw(r.rating || 0, !!r.rating);
     return box;
   }
+  // Этапы поиска с отметкой текущего и прошедшим временем
+  function stages(r) {
+    const sec = Math.max(0, Math.round((Date.now() - new Date(String(r.created).replace(' ', 'T') + 'Z')) / 1000));
+    const at = sec < 25 ? 1 : 2; // заявка уже принята; поиск идёт, пока статус «новая»
+    const list = ['Заявка принята', 'Ищем на площадках', 'ИИ отбирает лучшие варианты'];
+    return el('div', { class: 'stages' },
+      ...list.map((t, i) => el('div', { class: 'stage' + (i < at ? ' done' : i === at ? ' now' : '') }, t)),
+      el('p', { class: 'note', style: 'margin:8px 0 0' }, sec > 180 ? 'Ищем дольше обычного — подборка придёт ещё и в чат, приложение можно закрыть.'
+        : `Обычно 1–3 минуты · прошло ${sec < 60 ? `${sec} с` : `${Math.floor(sec / 60)} мин`}. Экран обновится сам.`));
+  }
   function renderRequest(r) {
     $('dEm').replaceChildren(art({ id: r.category }, true));
     $('dTitle').textContent = `${r.title} · №${r.id}`;
     $('dSub').textContent = when(r.created);
     const live = LIVE.includes(r.status);
     const parts = [el('div', { class: 'card' }, el('span', { class: pillClass(r.status) }, r.statusText),
-      ...(live ? [el('p', { class: 'pre', style: 'margin-top:10px' }, r.status === 'checking' ? 'Проверяем оплату.' : 'Ищем варианты — обычно пара минут. Экран обновится сам, а подборка придёт ещё и в чат.')] : []))];
+      ...(live ? [r.status === 'checking' ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Проверяем оплату.') : stages(r)] : []))];
     const items = r.items || [];
-    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map(itemCard));
+    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map((it, i) => itemCard(it, i)));
+    // Итоги ИИ-звонков
+    if ((r.calls || []).length) parts.push(el('div', { class: 'card' }, el('h3', {}, '📞 Позвонили'),
+      ...r.calls.map((c) => el('div', { class: 'kv' }, el('div', {}, el('span', {}, c.statusText), el('b', {}, c.place || 'Место'),
+        ...(c.summary ? [el('p', { class: 'pre', style: 'margin-top:4px' }, c.summary)] : []))))));
+    if (items.length) { /* подборка уже показана */ }
     else if (r.inChat) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подборка в чате'), el('p', { class: 'pre' }, 'Эту подборку собрали вручную — она в чате с ботом.'),
       el('div', { class: 'btns' }, el('button', { class: 'btn', type: 'button', onclick: () => tg && tg.close() }, 'Перейти в чат'))));
-    else if (r.status === 'done') parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подходящих вариантов не нашлось'), el('p', { class: 'pre' }, 'Попробуйте поискать сами по ссылкам ниже или оставьте заявку с другими параметрами.')));
+    else if (r.status === 'done') parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подходящих вариантов не нашлось'),
+      el('p', { class: 'pre' }, (r.links || []).length ? 'Попробуйте изменить параметры — или посмотрите сами по ссылкам ниже.' : 'Попробуйте изменить параметры и поискать снова.')));
+    // Изменить и искать снова / переслать компании
+    if (!live && r.status !== 'checking') {
+      const act = [el('button', { class: 'btn', type: 'button', onclick: () => { haptic(); repeat(r); } }, '🔁 Изменить и искать снова')];
+      if (items.length) act.push(el('button', { class: 'btn', type: 'button', onclick: () => share(r) }, '↗️ Переслать компании'));
+      parts.push(el('div', { class: 'btns', style: 'margin:0 0 10px' }, ...act));
+    }
     if (r.status === 'done' && (items.length || r.inChat)) parts.push(el('div', { class: 'card' }, el('h3', {}, r.rating ? 'Ваша оценка' : 'Как вам подборка?'), stars(r)));
     if ((r.links || []).length && !live) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Посмотреть самому'),
       el('div', { class: 'btns' }, ...r.links.map((l) => el('button', { class: 'btn', type: 'button', onclick: () => openUrl(l.url) }, l.label)))));
@@ -867,9 +942,29 @@
     $('dBody').replaceChildren(...parts);
     setMain(live ? '' : 'Новая заявка', live ? null : home);
   }
+  // Новая заявка на основе этой: поля заполнены, даты выбрать заново
+  function repeat(r) {
+    const c = schema.categories.find((x) => x.id === r.category);
+    if (!c) return home();
+    cat = c;
+    values = {};
+    const f = r.fields || {};
+    for (const k of ['where', 'item', 'film', 'task', 'wishes', 'time', 'rooms']) if (f[k] != null && f[k] !== '') values[k] = String(f[k]);
+    if (f.guests) values.guests = Number(f.guests) || undefined;
+    if (f.budget) values.budget = String(f.budget).replace(/\D/g, '');
+    if (Array.isArray(f.amenities)) values.amenities = f.amenities;
+    openForm(c.id, true);
+  }
+  // Переслать подборку: обычное «Поделиться» Telegram, с подписью бота
+  function share(r) {
+    const lines = (r.items || []).slice(0, 5).map((it, i) => `${i + 1}. ${it.title}${it.priceText || it.price ? ` — ${it.priceText || rub(it.price)}` : ''}${it.url || it.mapUrl ? `\n${it.url || it.mapUrl}` : ''}`);
+    const text = `${r.title}: подборка\n\n${lines.join('\n\n')}\n\nПодобрал ИИ-ассистент`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/' + (schema.bot || 'tvoy_assistant_bot'))}&text=${encodeURIComponent(text)}`;
+    tg && tg.openTelegramLink ? tg.openTelegramLink(url) : openUrl(url);
+  }
   async function openRequest(id, quiet = false) {
     clearTimeout(poll);
-    if (!quiet) { show('request'); $('dEm').replaceChildren(); $('dTitle').textContent = `Заявка №${id}`; $('dSub').textContent = ''; loading($('dBody')); setMain('', null); }
+    if (!quiet) { pollReset(); show('request'); $('dEm').replaceChildren(); $('dTitle').textContent = `Заявка №${id}`; $('dSub').textContent = ''; loading($('dBody')); setMain('', null); }
     shown = id;
     try {
       const r = await api(`/api/requests/${id}`);
@@ -877,9 +972,11 @@
       const wasLive = quiet && LIVE.includes(quiet);
       renderRequest(r);
       if (wasLive && !LIVE.includes(r.status)) { haptic('success'); loadMe().catch(() => {}); }
-      if (LIVE.includes(r.status)) poll = setTimeout(() => screen === 'request' && shown === id && openRequest(id, r.status), 4000);
+      if (LIVE.includes(r.status) && !pollLater(() => screen === 'request' && shown === id && openRequest(id, r.status))) {
+        $('dBody').prepend(el('div', { class: 'paynote', style: 'margin-bottom:10px' }, el('p', {}, 'Ищем дольше обычного. Подборка придёт в чат — приложение можно закрыть.')));
+      }
     } catch (e) {
-      if (quiet) { poll = setTimeout(() => screen === 'request' && shown === id && openRequest(id, quiet), 8000); return; }
+      if (quiet) { pollLater(() => screen === 'request' && shown === id && openRequest(id, quiet)); return; }
       failBox($('dBody'), e, () => openRequest(id));
     }
   }
@@ -929,7 +1026,8 @@
       el('div', { class: 'card' }, el('span', { class: 'pill' }, `Тариф «${p.plan.title}» · ${p.days} дней`), el('div', { class: 'amount', style: 'margin-top:10px' }, rub(p.amount)),
         el('p', { class: 'pre', style: 'margin-top:4px' }, `${p.plan.tasks} · ${p.plan.calls}`)),
       el('div', { class: 'card' }, ...rows),
-      el('div', { class: 'paynote' }, el('p', {}, 'Переведите сумму по номеру телефона через СБП в приложении банка, затем прикрепите скриншот перевода. После проверки тариф включится — напишем в чат.'),
+      el('div', { class: 'paynote' }, el('p', {}, '1. Скопируйте номер. 2. Переведите сумму по СБП в приложении банка. 3. Прикрепите скриншот перевода.'),
+        el('p', {}, 'Проверяем переводы вручную: днём обычно быстро, ночью — утром. Как только увидим — включим тариф и напишем в чат.'),
         ...(p.trialNote ? [el('p', {}, p.trialNote)] : [])),
       el('label', { class: 'btn main', for: 'proofFile', style: 'margin-top:12px' }, 'Прикрепить скриншот перевода'),
     ];
@@ -974,11 +1072,12 @@
 
   // Заявка из приложения — сразу в работу, без чата
   function sendOnline() {
+    if (needConsent()) return showConsent(sendOnline, 'Принять и отправить заявку');
     return withBusy(async () => {
       const r = await api('/api/requests', { method: 'POST', body: JSON.parse(payload()) });
       if (r.ok) { haptic('success'); values = {}; loadMe().catch(() => {}); toast('Заявка принята — уже ищем'); return openRequest(r.id); }
       haptic('error');
-      if (r.error === 'consent') return showConsent();
+      if (r.error === 'consent') { busy = false; return showConsent(sendOnline, 'Принять и отправить заявку'); }
       if (r.error === 'active') return say(r.text, () => openRequest(r.id));
       if (r.error === 'subscribe' || r.error === 'limit') return say(r.text, () => openPlans());
       if (r.error === 'invalid') return say((r.problems || ['Проверьте поля заявки']).join('\n'));
@@ -991,7 +1090,9 @@
     tg.ready();
     tg.expand();
     try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch {} // свайп по анкете не закрывает приложение
-    try { tg.setHeaderColor('#f3f8ff'); tg.setBackgroundColor('#e6f0ff'); tg.setBottomBarColor && tg.setBottomBarColor('#d9e8ff'); } catch {}
+    const paint = () => { try { tg.setHeaderColor('#f3f8ff'); tg.setBackgroundColor('#e6f0ff'); tg.setBottomBarColor && tg.setBottomBarColor('#d9e8ff'); } catch {} };
+    paint();
+    try { tg.onEvent('themeChanged', paint); } catch {}
   }
   const fail = (why) => {
     console.error(why);
@@ -1016,7 +1117,6 @@
         const q = new URLSearchParams(location.search);
         const start = q.get('cat') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
         const route = () => {
-          if (needConsent()) return showConsent();
           const req = q.get('req') || (/^req(\d+)$/.exec(start) || [])[1];
           if (online && req) return openRequest(Number(req));
           if (online && (q.get('tab') === 'requests' || start === 'requests')) return openRequests();
@@ -1024,7 +1124,13 @@
           if (start && schema.categories.some((c) => c.id === start)) return openForm(start);
           home();
         };
-        if (online) loadMe().then(route, (e) => { route(); toast(e.message); });
+        const retry = () => loadMe().then(route, (e) => {
+          document.querySelectorAll('.screen').forEach((n) => n.classList.remove('on'));
+          $('home').classList.add('on');
+          $('activeBox').replaceChildren(el('div', { class: 'card' }, el('h3', {}, 'Нет связи с сервером'), el('p', { class: 'pre' }, e.message),
+            el('div', { class: 'btns' }, el('button', { class: 'btn primary', type: 'button', onclick: () => { $('activeBox').replaceChildren(); retry(); } }, 'Повторить'))));
+        });
+        if (online) retry();
         else route();
       } catch (e) { fail(e); }
     }, fail);
