@@ -44,7 +44,7 @@
     background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); }
   .hero h1 { margin: 18px 0 6px; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; }
   .hero p { margin: 0; color: rgba(255, 255, 255, .82); font-size: 15px; }
-  .badge { display: inline-flex; margin-top: 18px; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; max-width: 100%;
+  .badge { display: inline-flex; margin-top: 18px; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; line-height: 1.3; max-width: 100%;
     color: var(--deep); background: #fff; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4); }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
   .cta .badge { margin-top: 0; }
@@ -112,6 +112,23 @@
   input::placeholder, textarea::placeholder { color: #9aabc4; }
   input:focus, textarea:focus { border-color: var(--accent); background: #fff; }
   textarea { min-height: 88px; resize: vertical; }
+  /* Дата и время: на iPhone пустое поле — белая полоса без подписи, поэтому своя подпись поверх */
+  input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-height: 50px; line-height: 1.25; text-align: left; }
+  input::-webkit-date-and-time-value { text-align: left; }
+  .pick { position: relative; min-width: 0; }
+  .pick .ph { display: none; position: absolute; left: 15px; right: 40px; top: 50%; transform: translateY(-50%); color: #8a9dba;
+    pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick::after { content: ""; position: absolute; right: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; pointer-events: none; opacity: .55;
+    background: center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6fe5' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
+  .pick.time::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6fe5' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
+  .pick input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
+  .pick.empty .ph { display: block; }
+  .pick.empty input { color: transparent; }
+  .pick.empty input:focus { color: var(--text); }
+  .pick.empty input:focus + .ph { display: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .two small { display: block; color: var(--hint); font-size: 12px; margin: 0 0 5px 4px; }
+  .nights { color: var(--accent); font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; min-width: 0; }
   .row span { flex: none; align-self: center; color: var(--hint); }
@@ -374,24 +391,52 @@
       i.addEventListener('input', () => { v[key] = i.value; refresh(); });
       return i;
     };
+    // Поле даты/времени с подписью поверх, пока пусто (на iPhone иначе видна пустая белая полоса)
+    const pick = (attrs, key, ph, cls = '') => {
+      const i = input(attrs, key);
+      const box = el('div', { class: 'pick ' + cls }, i, el('span', { class: 'ph' }, ph));
+      box.sync = () => box.classList.toggle('empty', !i.value);
+      ['input', 'change', 'blur'].forEach((e) => i.addEventListener(e, box.sync));
+      box.sync();
+      box.input = i;
+      return box;
+    };
     switch (f.key) {
       case 'dates': {
-        const a = input({ type: 'date', min: plusDays(0), 'aria-label': 'Заезд' }, 'checkIn');
-        const b = input({ type: 'date', min: plusDays(1), 'aria-label': 'Выезд' }, 'checkOut');
-        a.addEventListener('change', () => { b.min = a.value; if (!b.value || b.value <= a.value) { const d = new Date(a.value); d.setDate(d.getDate() + 2); b.value = v.checkOut = isoDay(d); refresh(); } });
-        return el('div', { class: 'row' }, a, el('span', {}, '→'), b);
+        const a = pick({ type: 'date', min: plusDays(0), 'aria-label': 'Заезд' }, 'checkIn', 'Выбрать');
+        const b = pick({ type: 'date', min: plusDays(1), 'aria-label': 'Выезд' }, 'checkOut', 'Выбрать');
+        const nights = el('div', { class: 'nights' });
+        const upd = () => {
+          const n = v.checkIn && v.checkOut ? Math.round((new Date(v.checkOut) - new Date(v.checkIn)) / 86400000) : 0;
+          nights.textContent = n > 0 ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ночь' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'ночи' : 'ночей'}` : '';
+          a.sync(); b.sync(); c.redraw();
+        };
+        const set = (x, y) => { v.checkIn = a.input.value = x; v.checkOut = b.input.value = y; b.input.min = x; upd(); refresh(); };
+        a.input.addEventListener('change', () => {
+          b.input.min = a.input.value;
+          if (a.input.value && (!b.input.value || b.input.value <= a.input.value)) { const d = new Date(a.input.value); d.setDate(d.getDate() + 2); b.input.value = v.checkOut = isoDay(d); refresh(); }
+          upd();
+        });
+        b.input.addEventListener('change', upd);
+        const fri = (k) => { const d = today(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7) + 7 * k); return d; };
+        const wk = (k) => { const d = fri(k); const e = new Date(d); e.setDate(e.getDate() + 2); return [isoDay(d), isoDay(e)]; };
+        const c = chips([['w0', 'Эти выходные'], ['w1', 'Следующие выходные']], (x) => { const [p, q] = wk(x === 'w0' ? 0 : 1); return v.checkIn === p && v.checkOut === q; },
+          (x) => { const [p, q] = wk(x === 'w0' ? 0 : 1); set(p, q); });
+        const out = el('div', {}, el('div', { class: 'two' }, el('div', {}, el('small', {}, 'Заезд'), a), el('div', {}, el('small', {}, 'Выезд'), b)), nights, c);
+        upd();
+        return out;
       }
       case 'date': {
-        const i = input({ type: 'date', min: plusDays(0) });
-        const c = chips([[plusDays(0), 'Сегодня'], [plusDays(1), 'Завтра'], [nextSat(), 'В субботу']], (x) => v.date === x, (x) => { v.date = i.value = x; });
-        i.addEventListener('input', () => c.redraw());
-        return el('div', {}, i, c);
+        const p = pick({ type: 'date', min: plusDays(0) }, 'date', 'Выбрать дату');
+        const c = chips([[plusDays(0), 'Сегодня'], [plusDays(1), 'Завтра'], [nextSat(), 'В субботу']], (x) => v.date === x, (x) => { v.date = p.input.value = x; p.sync(); });
+        p.input.addEventListener('input', () => c.redraw());
+        return el('div', {}, p, c);
       }
       case 'time': {
-        const i = input({ type: 'time', step: '900' });
-        const c = chips([['18:00', '18:00'], ['19:00', '19:00'], ['19:30', '19:30'], ['20:00', '20:00']], (x) => v.time === x, (x) => { v.time = i.value = x; });
-        i.addEventListener('input', () => c.redraw());
-        return el('div', {}, i, c);
+        const p = pick({ type: 'time', step: '900' }, 'time', 'Выбрать время', 'time');
+        const c = chips([['18:00', '18:00'], ['19:00', '19:00'], ['19:30', '19:30'], ['20:00', '20:00']], (x) => v.time === x, (x) => { v.time = p.input.value = x; p.sync(); });
+        p.input.addEventListener('input', () => c.redraw());
+        return el('div', {}, p, c);
       }
       case 'guests': {
         if (!v.guests) v.guests = cat.id === 'house' ? 4 : 2;
@@ -401,8 +446,14 @@
           el('button', { type: 'button', 'aria-label': 'Меньше', onclick: () => set(v.guests - 1) }, '−'), out,
           el('button', { type: 'button', 'aria-label': 'Больше', onclick: () => set(v.guests + 1) }, '+'));
       }
-      case 'budget':
-        return input({ type: 'number', inputmode: 'numeric', min: '100', step: '500', placeholder: { house: '15000', longrent: '60000' }[cat.id] || '3000' });
+      case 'budget': {
+        const i = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', enterkeyhint: 'next', maxlength: '12',
+          placeholder: { house: '15 000', longrent: '60 000' }[cat.id] || '3 000' });
+        const fmt = (d) => (d ? Number(d).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') : '');
+        i.value = fmt(v.budget);
+        i.addEventListener('input', () => { const d = i.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9); v.budget = d; i.value = fmt(d); refresh(); });
+        return el('div', { class: 'rub' }, i);
+      }
       case 'rooms':
         return chips([['0', 'Студия'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4+']], (k) => String(v.rooms ?? '') === k,
           (k) => { v.rooms = String(v.rooms ?? '') === k ? '' : k; });
@@ -414,12 +465,21 @@
         return (() => { const t = el('textarea', { maxlength: '1500', placeholder: f.key === 'task' ? 'Например: организовать день рождения на 15 человек' : 'Необязательно' });
           t.value = v[f.key] ?? ''; t.addEventListener('input', () => { v[f.key] = t.value; refresh(); }); return t; })();
       default:
-        return input({ type: 'text', maxlength: '300', autocomplete: 'off' });
+        return input({ type: 'text', maxlength: '300', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next' });
     }
   }
 
   const filled = (k) => k === 'dates' ? !!(values.checkIn && values.checkOut) : k === 'amenities' ? true : String(values[k] ?? '').trim() !== '';
   const missing = () => cat.fields.filter((f) => f.required && !filled(f.key));
+
+  // Из вопроса чата оставляем только пример: «Где ищем? Город… Например: …» → «Например: …»
+  function hintOf(text) {
+    const t = String(text || '').split('\n').filter((s) => !/Пропустить|Готово/.test(s)).join(' ');
+    const ex = t.match(/Например[^]*$/i);
+    if (ex) return ex[0].trim();
+    const after = t.split('?').slice(1).join('?').trim();
+    return after;
+  }
 
   function openForm(id, keep = false) {
     const c = schema.categories.find((x) => x.id === id);
@@ -428,7 +488,7 @@
     $('fEm').replaceChildren(art(c, true)); $('fTitle').textContent = c.title; $('fSub').textContent = c.subtitle;
     const box = $('fields');
     box.replaceChildren(...c.fields.map((f) => {
-      const hint = ['amenities', 'guests', 'date', 'time', 'dates', 'rooms'].includes(f.key) ? '' : (f.hint || '').split('\n').find((s) => /Например|можно/i.test(s)) || '';
+      const hint = ['amenities', 'guests', 'date', 'time', 'dates', 'rooms', 'budget'].includes(f.key) ? '' : hintOf(f.hint);
       return el('div', { class: 'field', 'data-key': f.key },
         el('label', {}, f.label, el('i', {}, f.required ? '' : 'по желанию')),
         control(f),
@@ -462,14 +522,17 @@
 
   // ---------- проверка и отправка ----------
   const amenityTitle = (k) => schema.amenities.find((a) => a.key === k)?.title || k;
+  // Текст с телефона: лишние пробелы, пробел перед запятой, первая буква заглавная
+  const tidy = (x) => { const t = String(x ?? '').replace(/[ \t]+/g, ' ').replace(/[ \t]+([,.!?])/g, '$1').replace(/\n{3,}/g, '\n\n').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const human = (iso) => iso ? new Date(iso + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }) : '';
   function display(f) {
     const v = values;
-    if (f.key === 'dates') return v.checkIn ? `${ruDay(v.checkIn)} – ${ruDay(v.checkOut)}` : '';
-    if (f.key === 'date') return ruDay(v.date);
+    if (f.key === 'dates') return v.checkIn ? `${human(v.checkIn)} – ${human(v.checkOut)}` : '';
+    if (f.key === 'date') return human(v.date);
     if (f.key === 'amenities') return (v.amenities || []).map(amenityTitle).join(', ') || 'не важно';
     if (f.key === 'budget') return v.budget ? `до ${Number(v.budget).toLocaleString('ru-RU')} ₽` : '';
     if (f.key === 'rooms') return v.rooms === '' || v.rooms == null ? '' : v.rooms === '0' ? 'студия' : v.rooms === '4' ? '4 и больше' : v.rooms;
-    return String(v[f.key] ?? '').trim();
+    return tidy(v[f.key]);
   }
 
   function openReview() {
@@ -486,7 +549,7 @@
       if (f.key === 'dates') fields.dates = v.checkIn && v.checkOut ? `${ruDay(v.checkIn)}–${ruDay(v.checkOut)}` : '';
       else if (f.key === 'date') fields.date = ruDay(v.date);
       else if (f.key === 'amenities') fields.amenities = v.amenities || [];
-      else fields[f.key] = String(v[f.key] ?? '').trim();
+      else fields[f.key] = tidy(v[f.key]);
     }
     return JSON.stringify({ v: 1, category: cat.id, fields });
   }
@@ -511,10 +574,25 @@
     setMain('На главную', home);
   }
 
+  // Поле, в котором печатают, — по центру экрана над клавиатурой
+  document.addEventListener('focusin', (e) => {
+    const f = e.target.closest && e.target.closest('.field');
+    if (f && /INPUT|TEXTAREA/.test(e.target.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+  });
+  // «Далее» на клавиатуре телефона — к следующему полю, на последнем — убрать клавиатуру
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    const all = [...document.querySelectorAll('#fields input:not([type=date]):not([type=time]), #fields textarea')];
+    const next = all[all.indexOf(e.target) + 1];
+    if (next) next.focus(); else e.target.blur();
+  });
+
   // ---------- старт ----------
   if (tg) {
     tg.ready();
     tg.expand();
+    try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch {} // свайп по анкете не закрывает приложение
     try { tg.setHeaderColor('#f3f8ff'); tg.setBackgroundColor('#e6f0ff'); tg.setBottomBarColor && tg.setBottomBarColor('#d9e8ff'); } catch {}
   }
   const fail = (why) => {
