@@ -170,14 +170,19 @@
   function setMain(text, onClick, enabled = true) {
     mainHandler = onClick;
     if (tg) {
-      tg.MainButton.setParams({ text, is_visible: !!text, is_active: enabled });
-      if (tg.MainButton.color !== undefined) tg.MainButton.setParams({ color: '#4f46e5', text_color: '#ffffff' });
-    } else {
-      const b = $('fallback');
-      b.style.display = text ? 'block' : 'none';
-      b.textContent = text || '';
-      b.disabled = !enabled;
+      try {
+        // Telegram не принимает пустой текст кнопки — прячем её отдельным вызовом
+        if (!text) return tg.MainButton.hide();
+        tg.MainButton.setParams({ text, color: '#4f46e5', text_color: '#ffffff', is_active: enabled, is_visible: true });
+        return;
+      } catch (e) {
+        console.error('MainButton:', e);
+      }
     }
+    const b = $('fallback');
+    b.style.display = text ? 'block' : 'none';
+    b.textContent = text || '';
+    b.disabled = !enabled;
   }
   if (tg) tg.MainButton.onClick(() => mainHandler && mainHandler());
   $('fallback').addEventListener('click', () => mainHandler && mainHandler());
@@ -367,12 +372,22 @@
     tg.expand();
     try { tg.setHeaderColor('#4f46e5'); tg.setBackgroundColor(getComputedStyle(document.body).backgroundColor); } catch {}
   }
-  fetch('schema.json').then((r) => r.json()).then((s) => {
-    schema = s;
-    renderCats();
-    const start = new URLSearchParams(location.search).get('cat');
-    if (start && schema.categories.some((c) => c.id === start)) openForm(start); else home();
-  }).catch(() => { document.body.textContent = 'Не удалось загрузить приложение. Закройте и откройте снова.'; });
+  const fail = (why) => {
+    console.error(why);
+    document.body.replaceChildren(el('div', { class: 'done' }, el('div', { class: 'em' }, '😕'),
+      el('p', {}, 'Не удалось открыть приложение. Закройте его и откройте снова.'),
+      el('p', { class: 'note' }, String(why && why.message || why).slice(0, 200))));
+  };
+  fetch('schema.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(`schema.json: ${r.status}`); return r.json(); })
+    .then((s) => {
+      schema = s;
+      try {
+        renderCats();
+        const start = new URLSearchParams(location.search).get('cat');
+        if (start && schema.categories.some((c) => c.id === start)) openForm(start); else home();
+      } catch (e) { fail(e); }
+    }, fail);
 })();
 </script>
 </body>
