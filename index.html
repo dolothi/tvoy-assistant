@@ -923,7 +923,19 @@
   }
 
   // Карточка заявки: статус вживую, подборка, ссылки, оценка, отмена
-  function itemCard(it, i = 0) {
+  function itemCard(it, i = 0, category = '') {
+    // Ресторан: адрес, Яндекс Карты и телефон — часы, меню и отзывы человек смотрит в карточке на карте
+    if (category === 'restaurant' && (it.mapUrl || it.phone)) {
+      const b = [];
+      if (it.mapUrl) b.push(el('button', { class: 'btn primary', type: 'button', onclick: () => openUrl(it.mapUrl) }, 'Открыть на Яндекс Картах'));
+      if (it.phone) b.push(el('a', { class: 'btn', href: 'tel:' + String(it.phone).replace(/[^\d+]/g, '') }, '📞 ' + it.phone));
+      return el('div', { class: 'card item' },
+        ...(i === 0 ? [el('span', { class: 'pill ok', style: 'margin-bottom:8px' }, '★ Лучший выбор')] : []),
+        el('h4', {}, `${i + 1}. ${it.title || 'Вариант'}`),
+        ...(it.why ? [el('p', {}, '💬 ', it.why)] : []),
+        ...(it.address ? [el('div', { class: 'meta' }, '📍 ' + it.address)] : []),
+        el('div', { class: 'btns' }, ...b));
+    }
     const cost = it.priceText || (it.price ? `${rub(it.price)}` : '');
     const meta = [it.shop, it.address, it.hours].filter(Boolean).join(' · ');
     const btns = [];
@@ -967,7 +979,7 @@
     const parts = [el('div', { class: 'card' }, el('span', { class: pillClass(r.status) }, r.statusText),
       ...(live ? [r.status === 'checking' ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Проверяем оплату.') : stages(r)] : []))];
     const items = r.items || [];
-    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map((it, i) => itemCard(it, i)));
+    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map((it, i) => itemCard(it, i, r.category)));
     // Итоги ИИ-звонков
     if ((r.calls || []).length) parts.push(el('div', { class: 'card' }, el('h3', {}, '📞 Позвонили'),
       ...r.calls.map((c) => el('div', { class: 'kv' }, el('div', {}, el('span', {}, c.statusText), el('b', {}, c.place || 'Место'),
