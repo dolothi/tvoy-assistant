@@ -269,7 +269,10 @@
           el('button', { type: 'button', 'aria-label': 'Больше', onclick: () => set(v.guests + 1) }, '+'));
       }
       case 'budget':
-        return input({ type: 'number', inputmode: 'numeric', min: '100', step: '500', placeholder: cat.id === 'house' ? '15000' : '3000' });
+        return input({ type: 'number', inputmode: 'numeric', min: '100', step: '500', placeholder: { house: '15000', longrent: '60000' }[cat.id] || '3000' });
+      case 'rooms':
+        return chips([['0', 'Студия'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4+']], (k) => String(v.rooms ?? '') === k,
+          (k) => { v.rooms = String(v.rooms ?? '') === k ? '' : k; });
       case 'amenities':
         if (!Array.isArray(v.amenities)) v.amenities = [];
         return chips(schema.amenities.map((a) => [a.key, a.title]), (k) => v.amenities.includes(k),
@@ -292,7 +295,7 @@
     $('fEm').textContent = c.emoji; $('fTitle').textContent = c.title; $('fSub').textContent = c.subtitle;
     const box = $('fields');
     box.replaceChildren(...c.fields.map((f) => {
-      const hint = ['amenities', 'guests', 'date', 'time', 'dates'].includes(f.key) ? '' : (f.hint || '').split('\n').find((s) => /Например|можно/i.test(s)) || '';
+      const hint = ['amenities', 'guests', 'date', 'time', 'dates', 'rooms'].includes(f.key) ? '' : (f.hint || '').split('\n').find((s) => /Например|можно/i.test(s)) || '';
       return el('div', { class: 'field', 'data-key': f.key },
         el('label', {}, f.label, el('i', {}, f.required ? '' : 'по желанию')),
         control(f),
@@ -325,6 +328,7 @@
     if (f.key === 'date') return ruDay(v.date);
     if (f.key === 'amenities') return (v.amenities || []).map(amenityTitle).join(', ') || 'не важно';
     if (f.key === 'budget') return v.budget ? `до ${Number(v.budget).toLocaleString('ru-RU')} ₽` : '';
+    if (f.key === 'rooms') return v.rooms === '' || v.rooms == null ? '' : v.rooms === '0' ? 'студия' : v.rooms === '4' ? '4 и больше' : v.rooms;
     return String(v[f.key] ?? '').trim();
   }
 
