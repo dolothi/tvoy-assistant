@@ -32,7 +32,7 @@
     "calls": 3,
     "days": 60
   },
-  "refDays": 7,
+  "refDays": 5,
   "amenities": [
     {
       "key": "banya",
