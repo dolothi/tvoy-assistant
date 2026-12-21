@@ -184,6 +184,68 @@
   .done .check circle { stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw .7s ease forwards; }
   .done .check path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .4s .55s ease forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
+  /* ---------- режим с API: вкладки, заявки, оплата ---------- */
+  .tabs { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: none; z-index: 5;
+    grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .94);
+    border: 1px solid var(--line); box-shadow: 0 14px 30px -14px rgba(10, 40, 90, .45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .tabs.show { display: grid; }
+  .tab { position: relative; border: 0; background: none; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--hint); padding: 7px 0 5px;
+    border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: background .15s, color .15s; }
+  .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.on { color: var(--accent); background: var(--pale); }
+  .tab .dot { position: absolute; top: 5px; left: calc(50% + 6px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; display: none; }
+  .tab .dot.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow); margin-bottom: 10px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -.01em; }
+  .req { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+  .req .ico { width: 42px; height: 42px; border-radius: 13px; }
+  .req .body { flex: 1; min-width: 0; }
+  .req b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .req small { display: block; color: var(--hint); font-size: 12.5px; margin-top: 2px; }
+  .req .pill { margin-top: 8px; }
+  .req { position: relative; padding-right: 34px; }
+  .req::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+    border-top: 1.6px solid #9db3d3; border-right: 1.6px solid #9db3d3; transform: rotate(45deg); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--pale); color: var(--accent); white-space: nowrap; }
+  .pill.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
+  .pill.ok { background: #e4f5ea; color: #187a3f; }
+  .pill.off { background: #eef1f5; color: #6b7a90; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .empty { text-align: center; color: var(--hint); padding: 36px 20px; }
+  .item h4 { margin: 0; font-size: 15.5px; letter-spacing: -.01em; }
+  .item .cost { font-weight: 700; margin-top: 4px; }
+  .item p { margin: 6px 0 0; color: #33507a; font-size: 13.5px; }
+  .item .meta { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--accent);
+    border-radius: 12px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.main { background: linear-gradient(140deg, #0d3a96, #2f7ff0); color: #fff; border: 0; padding: 14px 16px; width: 100%; font-size: 15.5px; border-radius: 15px; }
+  .btn.danger { color: #c8333a; }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: .55; }
+  .pre { white-space: pre-wrap; font-size: 14px; color: #33507a; margin: 0; }
+  .stars { display: flex; gap: 8px; margin-top: 4px; }
+  .stars button { font-size: 30px; line-height: 1; border: 0; background: none; cursor: pointer; color: #c9d6ea; padding: 0; }
+  .stars button.on { color: #f5b301; }
+  .kv { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .kv:last-child { border: 0; padding-bottom: 2px; }
+  .kv:first-child { padding-top: 2px; }
+  .kv span { color: var(--hint); font-size: 12.5px; display: block; }
+  .kv b { font-size: 16px; word-break: break-word; }
+  .kv .btn { flex: none; padding: 7px 12px; font-size: 13px; }
+  .amount { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .meter { height: 6px; border-radius: 999px; background: rgba(17, 60, 130, .1); overflow: hidden; margin: 6px 0 12px; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, #0d3a96, #3a8cf6); border-radius: inherit; }
+  .row2 { display: flex; justify-content: space-between; font-size: 13.5px; color: #33507a; }
+  .consent { font-size: 14.5px; color: #33507a; }
+  .consent p { margin: 0 0 10px; }
+  #proofFile { display: none; }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: calc(100% - 32px); background: #0b1f3a; color: #fff;
+    padding: 11px 16px; border-radius: 14px; font-size: 14px; z-index: 10; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .pill.live::before { animation: none; } }
+
   @media (prefers-reduced-motion: reduce) {
     .screen { animation: none; }
     .done .check circle, .done .check path { animation: none; stroke-dashoffset: 0; }
@@ -203,6 +265,7 @@
     <div class="perks"><span class="perk">Варианты за пару минут</span><span class="perk">ИИ-звонки</span><span class="perk">Авито, Ozon, WB, ЦИАН</span></div>
   </div>
 
+  <div id="activeBox"></div>
   <h2>С чем помочь</h2>
   <div class="grid" id="cats"></div>
 
@@ -210,7 +273,7 @@
   <div class="steps">
     <div class="step"><span class="num">01</span><div>Короткая заявка<small>Минута — и задача у нас</small></div></div>
     <div class="step"><span class="num">02</span><div>Ищем и звоним<small>Ищем на Авито, ЦИАН, Ozon, Wildberries, Яндекс Картах</small></div></div>
-    <div class="step"><span class="num">03</span><div>Готовая подборка в чате<small>ИИ отбирает лучшие варианты и объясняет выбор</small></div></div>
+    <div class="step"><span class="num">03</span><div><span id="step3">Готовая подборка в чате</span><small>ИИ отбирает лучшие варианты и объясняет выбор</small></div></div>
   </div>
   <p class="foot">Деньги за бронь вы платите напрямую — мы их не держим</p>
 </section>
@@ -227,20 +290,57 @@
   <div id="planList"></div>
   <div class="paynote">
     <p id="trialNote">Оплатить можно и во время пробного периода — пробные дни не сгорят: тариф включится сразу, а 30 дней начнутся после их окончания.</p>
-    <p>Реквизиты придут в чат. Пришлите туда скриншот перевода — после проверки тариф включится.</p>
+    <p id="payHow">Реквизиты придут в чат. Пришлите туда скриншот перевода — после проверки тариф включится.</p>
   </div>
 </section>
 
 <section class="screen" id="review">
   <div class="top"><span id="rEm"></span><div><b>Проверьте заявку</b><small id="rSub"></small></div></div>
   <div class="summary" id="sum"></div>
-  <p class="note">После отправки заявка появится в чате — там её нужно подтвердить. Данные используются только для вашей заявки.</p>
+  <p class="note" id="reviewNote">После отправки заявка появится в чате — там её нужно подтвердить. Данные используются только для вашей заявки.</p>
 </section>
 
 <section class="screen" id="sent">
   <div class="done"><svg class="check" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="40" fill="none" stroke="#1f6fe5" stroke-width="3" stroke-linecap="round"/><path d="M28 45l11 11 22-24" fill="none" stroke="#1f6fe5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 id="sentTitle">Заявка в чате</h3>
   <p class="note" id="sentNote"></p></div>
 </section>
+
+<section class="screen" id="consent">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.5v5c0 4.3 3 7.7 7 9 4-1.3 7-4.7 7-9v-5z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Добро пожаловать</b><small>Один шаг перед первой заявкой</small></div></div>
+  <div class="card consent">
+    <p>Я помощник, который берёт задачу на себя: сниму жильё, подберу ресторан, найду сеанс или товар по лучшей цене.</p>
+    <p>Чтобы принять заявку, нужно ваше согласие на обработку персональных данных: имени и ника в Telegram, параметров задачи и нашей переписки. Данные нужны только для ваших заявок, сообщения разбирает ИИ на серверах в России. Удалить их можно в любой момент командой /forget в чате.</p>
+    <div class="btns"><button class="btn" id="policyBtn" type="button" style="display:none">Политика обработки данных</button></div>
+  </div>
+</section>
+
+<section class="screen" id="requests">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg></span><div><b>Мои заявки</b><small>Статус обновляется сам</small></div></div>
+  <div id="reqList"></div>
+</section>
+
+<section class="screen" id="request">
+  <div class="top"><span id="dEm"></span><div><b id="dTitle"></b><small id="dSub"></small></div></div>
+  <div id="dBody"></div>
+</section>
+
+<section class="screen" id="account">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12l3 5-9 12-9-12z"/><path d="M3 8.5h18M9.5 3.5 8 8.5l4 12 4-12-1.5-5"/></svg></span><div><b>Тариф</b><small id="accSub">Подписка и лимиты</small></div></div>
+  <div id="accBody"></div>
+</section>
+
+<section class="screen" id="pay">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.5h4"/></svg></span><div><b>Оплата</b><small>Перевод по СБП</small></div></div>
+  <div id="payBody"></div>
+  <input type="file" id="proofFile" accept="image/*">
+</section>
+
+<nav class="tabs" id="tabs">
+  <button class="tab" type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая</button>
+  <button class="tab" type="button" data-tab="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>Заявки<i class="dot" id="reqDot"></i></button>
+  <button class="tab" type="button" data-tab="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12l3 5-9 12-9-12z"/><path d="M3 8.5h18"/></svg>Тариф</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
 
 <button id="fallback"></button>
 
@@ -261,7 +361,7 @@
   };
   const haptic = (t) => { try { tg && tg.HapticFeedback.selectionChanged(); if (t) tg.HapticFeedback.notificationOccurred(t); } catch {} };
 
-  let schema, cat, values = {}, screen = 'home', mainHandler = null;
+  let schema, cat, values = {}, screen = 'home', mainHandler = null, online = false, planFrom = 'home', poll = null, shown = null;
 
   // ---------- иконки разделов: тонкие линии (свои SVG, без внешних картинок) ----------
   const ICONS = {
@@ -303,12 +403,21 @@
   function show(id) {
     screen = id;
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = id === 'form' || id === 'review' || id === 'plans';
+    const back = ['form', 'review', 'plans', 'request', 'pay'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
+    if (id !== 'request' && id !== 'requests') clearTimeout(poll);
+    syncTabs();
     window.scrollTo({ top: 0 });
   }
-  const goBack = () => { haptic(); if (screen === 'review') openForm(cat.id, true); else home(); };
+  const goBack = () => {
+    haptic();
+    if (screen === 'review') openForm(cat.id, true);
+    else if (screen === 'request') openRequests();
+    else if (screen === 'pay') openPlans();
+    else if (screen === 'plans' && planFrom === 'account') openAccount();
+    else home();
+  };
   if (tg) tg.BackButton.onClick(goBack);
   $('back').addEventListener('click', goBack);
 
@@ -316,6 +425,9 @@
   let plan = 'standard';
   const rub = (n) => `${Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₽`;
   function openPlans() {
+    if (needConsent()) return showConsent();
+    if (screen === 'account') planFrom = 'account'; else if (screen !== 'pay') planFrom = 'home';
+    if (online && me && me.pay && me.pay.pending) return say('Ваш перевод уже на проверке — как только увидим деньги, включим тариф.', openAccount);
     const list = schema.plans || [];
     if (!list.some((p) => p.id === plan)) plan = list[0] && list[0].id;
     const draw = () => {
@@ -334,6 +446,13 @@
     show('plans');
   }
   function choose() {
+    if (online) return withBusy(async () => {
+      const r = await api('/api/plan', { method: 'POST', body: { plan } });
+      if (r.error === 'consent') return showConsent();
+      if (r.error) return say(r.text || 'Не получилось выбрать тариф');
+      haptic('success');
+      openPay(r);
+    });
     const data = JSON.stringify({ v: 1, action: 'plan', plan });
     haptic('success');
     if (tg) {
@@ -350,8 +469,10 @@
 
   // ---------- главная ----------
   function home() {
+    if (needConsent()) return showConsent();
     show('home');
     setMain('', null);
+    if (online && me) loadMe().catch(() => {});
   }
   function renderCats() {
     const box = $('cats');
@@ -482,6 +603,7 @@
   }
 
   function openForm(id, keep = false) {
+    if (needConsent()) return showConsent();
     const c = schema.categories.find((x) => x.id === id);
     if (!keep || !cat || cat.id !== id) values = {};
     cat = c;
@@ -539,7 +661,7 @@
     $('rEm').replaceChildren(art(cat, true)); $('rSub').textContent = `${cat.title} · ответ ${cat.sla}`;
     $('sum').replaceChildren(...cat.fields.filter((f) => display(f)).map((f) => el('div', {}, el('span', {}, f.label), el('b', {}, display(f)))));
     show('review');
-    setMain('Отправить в чат', submit);
+    setMain(online ? 'Отправить заявку' : 'Отправить в чат', submit);
   }
 
   function payload() {
@@ -555,6 +677,7 @@
   }
 
   function submit() {
+    if (online) return sendOnline();
     const data = payload();
     haptic('success');
     if (tg) {
@@ -588,6 +711,281 @@
     if (next) next.focus(); else e.target.blur();
   });
 
+  // ---------- режим с API: всё в приложении, без чата ----------
+  const LIVE = ['new', 'in_work', 'checking'];
+  const pillClass = (st) => 'pill ' + (LIVE.includes(st) ? 'live' : st === 'cancelled' ? 'off' : 'ok');
+  const when = (s) => { if (!s) return ''; const d = new Date(String(s).replace(' ', 'T') + (/[zZ+]/.test(s) ? '' : 'Z'));
+    return isNaN(d) ? '' : d.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+  const say = (t, then) => (tg ? tg.showAlert(t, then) : (alert(t), then && then()));
+  const ask2 = (t, yes) => (tg ? tg.showConfirm(t, (ok) => ok && yes()) : confirm(t) && yes());
+  let toastT;
+  const toast = (t) => { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('on'), 2600); };
+  const openUrl = (u) => { if (!/^https?:\/\//.test(u || '')) return; tg ? tg.openLink(u) : window.open(u, '_blank', 'noopener'); };
+  async function api(path, { method = 'GET', body, raw, type } = {}) {
+    const headers = { Authorization: 'tma ' + tg.initData };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (raw) headers['Content-Type'] = type || 'application/octet-stream';
+    let r;
+    try {
+      r = await fetch(schema.api + path, { method, headers, body: raw || (body !== undefined ? JSON.stringify(body) : undefined), cache: 'no-store' });
+    } catch {
+      throw new Error('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.');
+    }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.text || `Сервер ответил ошибкой ${r.status}. Попробуйте ещё раз.`);
+    return data;
+  }
+  let busy = false;
+  async function withBusy(fn) {
+    if (busy) return;
+    busy = true;
+    try { tg && tg.MainButton.showProgress(false); } catch {}
+    try { return await fn(); } catch (e) { haptic('error'); say(e.message); } finally {
+      busy = false;
+      try { tg && tg.MainButton.hideProgress(); } catch {}
+    }
+  }
+  const loading = (box) => box.replaceChildren(el('div', { class: 'empty' }, 'Загружаю…'));
+  const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
+
+  // Вкладки
+  const TAB_OF = { home: 'home', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account' };
+  function syncTabs() {
+    const on = online && ['home', 'requests', 'account'].includes(screen);
+    $('tabs').classList.toggle('show', on);
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === TAB_OF[screen]));
+  }
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    haptic();
+    const id = t.dataset.tab;
+    if (id === 'home') home(); else if (id === 'requests') openRequests(); else openAccount();
+  }));
+
+  // Кто я, тариф, активная заявка
+  let me = null;
+  async function loadMe() {
+    me = await api('/api/me');
+    $('reqDot').classList.toggle('on', !!me.active);
+    const a = me.access || {};
+    if (a.kind === 'sub' && a.plan) $('offer').textContent = `Тариф «${a.plan.title}» до ${a.until}`;
+    else if (a.kind === 'trial') $('offer').textContent = `Пробный период до ${a.until}`;
+    const box = $('activeBox');
+    box.replaceChildren(...(me.active ? [el('h2', {}, 'Сейчас в работе'), reqCard(me.active)] : []));
+    return me;
+  }
+
+  // Согласие на обработку данных — один раз
+  function showConsent() {
+    show('consent');
+    if (me && me.policyUrl) { $('policyBtn').style.display = ''; $('policyBtn').onclick = () => openUrl(me.policyUrl); }
+    setMain('Согласен, продолжить', () => withBusy(async () => {
+      const r = await api('/api/consent', { method: 'POST', body: {} });
+      haptic('success');
+      await loadMe();
+      home();
+      if (r.trial) toast(`Пробный период включён: ${schema.trialDays} дня бесплатно`);
+    }));
+  }
+  const needConsent = () => online && me && !me.consent;
+
+  // Список заявок
+  function reqCard(r) {
+    return el('button', { class: 'card req', type: 'button', onclick: () => { haptic(); openRequest(r.id); } },
+      art({ id: r.category }),
+      el('div', { class: 'body' }, el('b', {}, r.subject || r.title), el('small', {}, `№${r.id} · ${r.title} · ${when(r.created)}`),
+        el('span', { class: pillClass(r.status) }, r.statusText)));
+  }
+  async function openRequests() {
+    show('requests');
+    setMain('', null);
+    const box = $('reqList');
+    loading(box);
+    try {
+      const { requests } = await api('/api/requests');
+      if (screen !== 'requests') return;
+      box.replaceChildren(...(requests.length ? requests.map(reqCard)
+        : [el('div', { class: 'empty' }, el('p', {}, 'Заявок пока нет.'), el('button', { class: 'btn', type: 'button', onclick: home }, 'Оставить первую'))]));
+      if (requests.some((r) => LIVE.includes(r.status))) { clearTimeout(poll); poll = setTimeout(() => screen === 'requests' && refreshList(), 5000); }
+    } catch (e) { failBox(box, e, openRequests); }
+  }
+  async function refreshList() {
+    try {
+      const { requests } = await api('/api/requests');
+      if (screen !== 'requests') return;
+      $('reqList').replaceChildren(...requests.map(reqCard));
+      if (requests.some((r) => LIVE.includes(r.status))) poll = setTimeout(() => screen === 'requests' && refreshList(), 5000);
+    } catch {}
+  }
+
+  // Карточка заявки: статус вживую, подборка, ссылки, оценка, отмена
+  function itemCard(it) {
+    const cost = it.priceText || (it.price ? `${rub(it.price)}` : '');
+    const meta = [it.shop, it.address, it.hours].filter(Boolean).join(' · ');
+    const btns = [];
+    if (it.url) btns.push(el('button', { class: 'btn', type: 'button', onclick: () => openUrl(it.url) }, it.shop ? `Открыть · ${it.shop}` : 'Открыть'));
+    if (it.mapUrl) btns.push(el('button', { class: 'btn', type: 'button', onclick: () => openUrl(it.mapUrl) }, 'На карте'));
+    if (it.phone) btns.push(el('a', { class: 'btn', href: 'tel:' + String(it.phone).replace(/[^\d+]/g, '') }, it.phone));
+    return el('div', { class: 'card item' },
+      el('h4', {}, it.title || 'Вариант'),
+      ...(cost ? [el('div', { class: 'cost' }, cost)] : []),
+      ...(it.why || it.about ? [el('p', {}, it.why || it.about)] : []),
+      ...(meta ? [el('div', { class: 'meta' }, meta)] : []),
+      ...(btns.length ? [el('div', { class: 'btns' }, ...btns)] : []));
+  }
+  function stars(r) {
+    const box = el('div', { class: 'stars' });
+    const draw = (v, lock) => box.replaceChildren(...[1, 2, 3, 4, 5].map((n) => el('button', { type: 'button', class: n <= v ? 'on' : '', 'aria-label': `${n} из 5`,
+      onclick: lock ? () => {} : () => withBusy(async () => {
+        const res = await api(`/api/requests/${r.id}/rate`, { method: 'POST', body: { rating: n } });
+        if (res.error) return say(res.text || 'Не получилось сохранить оценку');
+        haptic('success'); draw(n, true); toast('Спасибо за оценку!');
+      }) }, '★')));
+    draw(r.rating || 0, !!r.rating);
+    return box;
+  }
+  function renderRequest(r) {
+    $('dEm').replaceChildren(art({ id: r.category }, true));
+    $('dTitle').textContent = `${r.title} · №${r.id}`;
+    $('dSub').textContent = when(r.created);
+    const live = LIVE.includes(r.status);
+    const parts = [el('div', { class: 'card' }, el('span', { class: pillClass(r.status) }, r.statusText),
+      ...(live ? [el('p', { class: 'pre', style: 'margin-top:10px' }, r.status === 'checking' ? 'Проверяем оплату.' : 'Ищем варианты — обычно пара минут. Экран обновится сам, а подборка придёт ещё и в чат.')] : []))];
+    const items = r.items || [];
+    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map(itemCard));
+    else if (r.inChat) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подборка в чате'), el('p', { class: 'pre' }, 'Эту подборку собрали вручную — она в чате с ботом.'),
+      el('div', { class: 'btns' }, el('button', { class: 'btn', type: 'button', onclick: () => tg && tg.close() }, 'Перейти в чат'))));
+    else if (r.status === 'done') parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подходящих вариантов не нашлось'), el('p', { class: 'pre' }, 'Попробуйте поискать сами по ссылкам ниже или оставьте заявку с другими параметрами.')));
+    if (r.status === 'done' && (items.length || r.inChat)) parts.push(el('div', { class: 'card' }, el('h3', {}, r.rating ? 'Ваша оценка' : 'Как вам подборка?'), stars(r)));
+    if ((r.links || []).length && !live) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Посмотреть самому'),
+      el('div', { class: 'btns' }, ...r.links.map((l) => el('button', { class: 'btn', type: 'button', onclick: () => openUrl(l.url) }, l.label)))));
+    if (r.summary) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Заявка'), el('p', { class: 'pre' }, r.summary)));
+    if (['new', 'in_work', 'ready'].includes(r.status)) parts.push(el('button', { class: 'btn danger wide', type: 'button', onclick: () => ask2(`Отменить заявку №${r.id}?`, () => withBusy(async () => {
+      const res = await api(`/api/requests/${r.id}/cancel`, { method: 'POST', body: {} });
+      if (res.error) return say(res.text || 'Не получилось отменить');
+      toast('Заявка отменена'); await loadMe(); openRequest(r.id);
+    })) }, 'Отменить заявку'));
+    $('dBody').replaceChildren(...parts);
+    setMain(live ? '' : 'Новая заявка', live ? null : home);
+  }
+  async function openRequest(id, quiet = false) {
+    clearTimeout(poll);
+    if (!quiet) { show('request'); $('dEm').replaceChildren(); $('dTitle').textContent = `Заявка №${id}`; $('dSub').textContent = ''; loading($('dBody')); setMain('', null); }
+    shown = id;
+    try {
+      const r = await api(`/api/requests/${id}`);
+      if (screen !== 'request' || shown !== id) return;
+      const wasLive = quiet && LIVE.includes(quiet);
+      renderRequest(r);
+      if (wasLive && !LIVE.includes(r.status)) { haptic('success'); loadMe().catch(() => {}); }
+      if (LIVE.includes(r.status)) poll = setTimeout(() => screen === 'request' && shown === id && openRequest(id, r.status), 4000);
+    } catch (e) {
+      if (quiet) { poll = setTimeout(() => screen === 'request' && shown === id && openRequest(id, quiet), 8000); return; }
+      failBox($('dBody'), e, () => openRequest(id));
+    }
+  }
+
+  // Тариф и лимиты
+  async function openAccount() {
+    show('account');
+    setMain('', null);
+    const box = $('accBody');
+    loading(box);
+    try { await loadMe(); } catch (e) { return failBox(box, e, openAccount); }
+    if (screen !== 'account') return;
+    const a = me.access || {}, u = me.usage;
+    const head = a.kind === 'sub' && a.plan ? [`Тариф «${a.plan.title}»`, `действует до ${a.until}`]
+      : a.kind === 'trial' ? ['Пробный период', `до ${a.until} · оплатить можно уже сейчас, пробные дни не сгорят`]
+      : ['Подписки нет', a.until ? `закончилась ${a.until}` : `тарифы от ${rub(Math.min(...(me.plans || []).map((p) => p.price)))} в месяц`];
+    $('accSub').textContent = head[0];
+    const parts = [el('div', { class: 'card' }, el('h3', {}, head[0]), el('p', { class: 'pre' }, head[1]))];
+    if (u) {
+      const meter = (label, used, limit) => [el('div', { class: 'row2' }, el('span', {}, label), el('b', {}, `${used} из ${limit ?? '∞'}`)),
+        el('div', { class: 'meter' }, el('i', { style: `width:${limit ? Math.min(100, Math.round((used / limit) * 100)) : 6}%` }))];
+      parts.push(el('div', { class: 'card' }, el('h3', {}, 'Лимиты'), ...meter('Задач сегодня', u.tasksToday, u.tasksLimit), ...meter('ИИ-звонков за 30 дней', u.callsUsed, u.callsLimit)));
+    }
+    if (me.pay && me.pay.pending) parts.push(el('div', { class: 'paynote' }, el('p', {}, '⏳ Ваш перевод на проверке. Как только увидим деньги — включим тариф и напишем в чат.')));
+    else parts.push(el('button', { class: 'btn main', type: 'button', onclick: () => { haptic(); openPlans(); } }, a.kind === 'sub' ? 'Продлить или сменить тариф' : 'Выбрать и оплатить тариф'));
+    if (me.manager) parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => tg ? tg.openTelegramLink('https://t.me/' + me.manager) : openUrl('https://t.me/' + me.manager) }, `Вопросы — @${me.manager}`));
+    box.replaceChildren(...parts);
+  }
+
+  // Реквизиты и скриншот перевода
+  const copyBtn = (text, what) => el('button', { class: 'btn', type: 'button', onclick: async () => {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const t = el('textarea', {}); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove();
+    }
+    haptic('success'); toast(`${what} скопирован${what === 'Сумма' ? 'а' : ''}`);
+  } }, 'Копировать');
+  function openPay(p) {
+    show('pay');
+    setMain('', null);
+    const phone = p.phone || '';
+    const rows = [];
+    if (phone) rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Телефон для перевода по СБП'), el('b', {}, phone)), copyBtn(phone.replace(/[^\d+]/g, ''), 'Номер')));
+    if (p.bank) rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Банк'), el('b', {}, p.bank))));
+    if (p.name) rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Получатель'), el('b', {}, p.name))));
+    rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Сумма'), el('b', {}, rub(p.amount))), copyBtn(String(p.amount), 'Сумма')));
+    const parts = [
+      el('div', { class: 'card' }, el('span', { class: 'pill' }, `Тариф «${p.plan.title}» · ${p.days} дней`), el('div', { class: 'amount', style: 'margin-top:10px' }, rub(p.amount)),
+        el('p', { class: 'pre', style: 'margin-top:4px' }, `${p.plan.tasks} · ${p.plan.calls}`)),
+      el('div', { class: 'card' }, ...rows),
+      el('div', { class: 'paynote' }, el('p', {}, 'Переведите сумму по номеру телефона через СБП в приложении банка, затем прикрепите скриншот перевода. После проверки тариф включится — напишем в чат.'),
+        ...(p.trialNote ? [el('p', {}, p.trialNote)] : [])),
+      el('label', { class: 'btn main', for: 'proofFile', style: 'margin-top:12px' }, 'Прикрепить скриншот перевода'),
+    ];
+    if (!phone) parts.splice(1, 1, el('div', { class: 'paynote' }, el('p', {}, `Реквизиты уточните у менеджера${p.manager ? `: @${p.manager}` : ''}.`)));
+    $('payBody').replaceChildren(...parts);
+  }
+  // Сжимаем скриншот до JPEG ~1600px, чтобы быстро ушёл с телефона
+  async function shrink(file) {
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+      if (blob) return blob;
+    } catch {}
+    return file;
+  }
+  $('proofFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    withBusy(async () => {
+      const lbl = document.querySelector('label[for=proofFile]');
+      if (lbl) lbl.textContent = 'Отправляю…';
+      try {
+        const blob = await shrink(f);
+        if (blob.size > 6 * 1024 * 1024) throw new Error('Картинка слишком большая. Пришлите скриншот поменьше.');
+        const r = await api('/api/pay-proof', { method: 'POST', raw: blob, type: blob.type || 'image/jpeg' });
+        if (r.error) throw new Error(r.text || 'Не получилось отправить скриншот');
+        haptic('success');
+        $('payBody').replaceChildren(el('div', { class: 'done', style: 'padding:30px 10px' },
+          el('h3', {}, 'Скриншот отправлен'), el('p', { class: 'note' }, r.text || 'Проверим перевод и включим тариф.')));
+        setMain('Мой тариф', openAccount);
+        loadMe().catch(() => {});
+      } finally { if (lbl && lbl.isConnected) lbl.textContent = 'Прикрепить скриншот перевода'; }
+    });
+  });
+
+  // Заявка из приложения — сразу в работу, без чата
+  function sendOnline() {
+    return withBusy(async () => {
+      const r = await api('/api/requests', { method: 'POST', body: JSON.parse(payload()) });
+      if (r.ok) { haptic('success'); values = {}; loadMe().catch(() => {}); toast('Заявка принята — уже ищем'); return openRequest(r.id); }
+      haptic('error');
+      if (r.error === 'consent') return showConsent();
+      if (r.error === 'active') return say(r.text, () => openRequest(r.id));
+      if (r.error === 'subscribe' || r.error === 'limit') return say(r.text, () => openPlans());
+      if (r.error === 'invalid') return say((r.problems || ['Проверьте поля заявки']).join('\n'));
+      say(r.text || 'Не получилось отправить заявку');
+    });
+  }
+
   // ---------- старт ----------
   if (tg) {
     tg.ready();
@@ -608,10 +1006,26 @@
       if (s.offer) $('offer').textContent = s.offer;
       try {
         renderCats();
-        const start = new URLSearchParams(location.search).get('cat');
+        online = !!(s.api && tg && tg.initData);
+        if (online) {
+          document.body.classList.add('online');
+          $('step3').textContent = 'Готовая подборка — здесь и в чате';
+          $('payHow').textContent = 'Реквизиты покажем здесь же, скриншот перевода тоже можно прикрепить прямо в приложении.';
+          $('reviewNote').textContent = 'Заявка сразу уйдёт в работу — статус и подборка появятся во вкладке «Заявки» и придут в чат. Данные используются только для вашей заявки.';
+        }
         const q = new URLSearchParams(location.search);
-        if (q.get('plans') !== null && schema.plans) openPlans();
-        else if (start && schema.categories.some((c) => c.id === start)) openForm(start); else home();
+        const start = q.get('cat') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+        const route = () => {
+          if (needConsent()) return showConsent();
+          const req = q.get('req') || (/^req(\d+)$/.exec(start) || [])[1];
+          if (online && req) return openRequest(Number(req));
+          if (online && (q.get('tab') === 'requests' || start === 'requests')) return openRequests();
+          if (q.get('plans') !== null && schema.plans) return openPlans();
+          if (start && schema.categories.some((c) => c.id === start)) return openForm(start);
+          home();
+        };
+        if (online) loadMe().then(route, (e) => { route(); toast(e.message); });
+        else route();
       } catch (e) { fail(e); }
     }, fail);
 })();
