@@ -230,6 +230,13 @@
   .item .cost { font-weight: 700; margin-top: 4px; }
   .item p { margin: 6px 0 0; color: #33507a; font-size: 13.5px; }
   .item .meta { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
+  .item.has-photo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; }
+  .item .photo { width: 96px; height: 128px; border-radius: 12px; object-fit: cover; background: #e6efff; display: block; cursor: pointer; }
+  .item.has-photo .btns { grid-column: 1 / -1; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 0; background: #e6efff; border-radius: 12px; overflow: hidden; position: relative; aspect-ratio: 3 / 4; cursor: pointer; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery span { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255,255,255,.92); color: #1d3b66; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 8px; }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--accent);
     border-radius: 12px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
@@ -942,13 +949,36 @@
     if (it.url) btns.push(el('button', { class: 'btn primary', type: 'button', onclick: () => openUrl(it.url) }, it.shop ? `Открыть · ${it.shop}` : 'Открыть'));
     if (it.mapUrl) btns.push(el('button', { class: 'btn', type: 'button', onclick: () => openUrl(it.mapUrl) }, 'На карте'));
     if (it.phone) btns.push(el('a', { class: 'btn', href: 'tel:' + String(it.phone).replace(/[^\d+]/g, '') }, it.phone));
-    return el('div', { class: 'card item' },
+    const body = [
       ...(i === 0 ? [el('span', { class: 'pill ok', style: 'margin-bottom:8px' }, '★ Лучший выбор')] : []),
       el('h4', {}, `${i + 1}. ${it.title || 'Вариант'}`),
       ...(cost ? [el('div', { class: 'cost' }, cost)] : []),
       ...(it.why ? [el('p', {}, '💬 ', it.why)] : it.about ? [el('p', {}, it.about)] : []),
-      ...(meta ? [el('div', { class: 'meta' }, meta)] : []),
-      ...(btns.length ? [el('div', { class: 'btns' }, ...btns)] : []));
+      ...(meta ? [el('div', { class: 'meta' }, meta)] : [])];
+    const foot = btns.length ? [el('div', { class: 'btns' }, ...btns)] : [];
+    // Фото товара — миниатюра из поиска картинок Яндекса; не загрузилась — карточка без фото
+    if (isPhoto(it.photo)) {
+      const card = el('div', { class: 'card item has-photo' });
+      const img = el('img', { class: 'photo', src: it.photo, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+        onclick: () => it.url && openUrl(it.url), onerror: () => { img.remove(); card.classList.remove('has-photo'); } });
+      card.append(img, el('div', {}, ...body), ...foot);
+      return card;
+    }
+    return el('div', { class: 'card item' }, ...body, ...foot);
+  }
+  const isPhoto = (u) => /^https:\/\/avatars\.mds\.yandex\.net\//.test(String(u || ''));
+  // «Ещё похожие — по фото»: товары из поиска картинок, нажатие открывает страницу товара
+  function galleryCard(list) {
+    const g = (list || []).filter((x) => isPhoto(x.photo) && x.url);
+    if (!g.length) return null;
+    return el('div', { class: 'card' }, el('h3', {}, '📸 Ещё похожие — по фото'),
+      el('p', { class: 'note', style: 'margin:4px 0 0' }, 'Нашли по картинке — нажмите, чтобы открыть товар.'),
+      el('div', { class: 'gallery' }, ...g.map((x) => {
+        const b = el('button', { type: 'button', 'aria-label': x.shop || 'Открыть товар', onclick: () => openUrl(x.url) },
+          el('img', { src: x.photo, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: () => b.remove() }),
+          ...(x.shop ? [el('span', {}, x.shop.replace('Яндекс Маркет', 'Маркет'))] : []));
+        return b;
+      })));
   }
   function stars(r) {
     const box = el('div', { class: 'stars' });
@@ -980,6 +1010,8 @@
       ...(live ? [r.status === 'checking' ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Проверяем оплату.') : stages(r)] : []))];
     const items = r.items || [];
     if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map((it, i) => itemCard(it, i, r.category)));
+    const gal = items.length ? galleryCard(r.gallery) : null;
+    if (gal) parts.push(gal);
     // Итоги ИИ-звонков
     if ((r.calls || []).length) parts.push(el('div', { class: 'card' }, el('h3', {}, '📞 Позвонили'),
       ...r.calls.map((c) => el('div', { class: 'kv' }, el('div', {}, el('span', {}, c.statusText), el('b', {}, c.place || 'Место'),
