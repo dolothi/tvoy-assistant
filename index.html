@@ -165,6 +165,14 @@
   .radio { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.6px solid #b8cbe6; display: grid; place-items: center; }
   .plan.on .radio { border-color: var(--accent); }
   .plan.on .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .seg { display: flex; gap: 4px; padding: 4px; margin: 0 0 14px; background: #e8f0fb; border-radius: 14px; }
+  .seg button { flex: 1; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: #4a6488; padding: 9px 6px; border-radius: 11px; cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 4px rgba(13, 58, 150, .12); }
+  .seg small { font-size: 11.5px; font-weight: 700; color: #1a8f52; margin-left: 4px; }
+  .plan .old { font-size: 12.5px; color: var(--hint); text-decoration: line-through; font-weight: 500; margin-right: 6px; }
+  .plans-or { font-size: 12.5px; color: var(--hint); text-transform: uppercase; letter-spacing: .06em; margin: 16px 2px 8px; }
+  .invite { display: flex; gap: 12px; align-items: flex-start; }
+  .invite .gift { font-size: 26px; line-height: 1; }
   .paynote { background: var(--pale); border: 1px solid rgba(31, 111, 229, .14); border-radius: 16px; padding: 13px 15px; font-size: 13px; color: #33507a; margin-top: 6px; }
   .paynote p { margin: 0; }
   .paynote p + p { margin-top: 6px; }
@@ -300,11 +308,13 @@
 </section>
 
 <section class="screen" id="plans">
-  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12l3 5-9 12-9-12z"/><path d="M3 8.5h18M9.5 3.5 8 8.5l4 12 4-12-1.5-5"/></svg></span><div><b>Тарифы</b><small>На 30 дней · оплата переводом по СБП</small></div></div>
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12l3 5-9 12-9-12z"/><path d="M3 8.5h18M9.5 3.5 8 8.5l4 12 4-12-1.5-5"/></svg></span><div><b>Тарифы</b><small>Оплата переводом по СБП · без автопродления</small></div></div>
+  <div class="seg" id="planPeriod" role="tablist" aria-label="Срок оплаты"></div>
   <div id="planList"></div>
   <div class="paynote">
-    <p id="trialNote">Оплатить можно и во время пробного периода — пробные дни не сгорят: тариф включится сразу, а 30 дней начнутся после их окончания.</p>
+    <p id="trialNote">Оплатить можно и во время пробного периода — пробные дни не сгорят: тариф включится сразу, а оплаченный срок начнётся после их окончания.</p>
     <p>1 задача — одна заявка и готовая подборка вариантов по ней. Без автопродления: ничего отменять не нужно.</p>
+    <p id="refNote" style="display:none"></p>
     <p id="payHow">Реквизиты придут в чат. Пришлите туда скриншот перевода — после проверки тариф включится.</p>
   </div>
 </section>
@@ -438,26 +448,65 @@
   $('back').addEventListener('click', goBack);
 
   // ---------- тарифы ----------
-  let plan = 'standard';
+  // plan — что оплачиваем: 'standard' (месяц), 'standard:year' (год) или 'single' (одна задача)
+  let plan = 'standard', period = 'month';
   const rub = (n) => `${Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₽`;
+  const yearMonths = () => (schema.yearMonths && schema.yearMonths < 12 ? schema.yearMonths : 0);
+  // Цена и срок того, что выбрано — для кнопки оплаты
+  function offerOf(key) {
+    if (key === 'single') return schema.single ? { price: schema.single.price } : null;
+    const [id, per] = String(key).split(':');
+    const p = (schema.plans || []).find((x) => x.id === id);
+    if (!p) return null;
+    return per === 'year' ? { price: p.price * yearMonths() } : { price: p.price };
+  }
   function openPlans() {
     if (needConsent()) return showConsent(openPlans);
     if (screen === 'account') planFrom = 'account'; else if (screen !== 'pay') planFrom = 'home';
     if (online && me && me.pay && me.pay.pending) return say('Ваш перевод уже на проверке — как только увидим деньги, включим тариф.', openAccount);
     const list = schema.plans || [];
-    if (!list.some((p) => p.id === plan)) plan = list[0] && list[0].id;
+    if (!yearMonths()) period = 'month';
+    if (plan !== 'single' && !offerOf(plan)) plan = (list[1] || list[0] || {}).id;
     const draw = () => {
-      $('planList').replaceChildren(...list.map((p) => el('button', { class: 'plan' + (p.id === plan ? ' on' : ''), type: 'button',
-        onclick: () => { haptic(); plan = p.id; draw(); } },
-        p.id === 'standard' ? el('span', { class: 'tag' }, 'Популярный') : '',
-        el('span', { class: 'radio' }),
-        el('div', { class: 'body' },
-          el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' }, rub(p.price), el('small', {}, ' / мес'))),
-          el('ul', {}, el('li', {}, p.tasks), el('li', {}, p.calls), el('li', {}, `≈ ${Math.round(p.price / 30)} ₽ в день`))))));
-      const cur = list.find((p) => p.id === plan);
+      const ym = yearMonths();
+      const seg = $('planPeriod');
+      seg.style.display = ym ? '' : 'none';
+      if (ym) seg.replaceChildren(...[['month', 'Месяц'], ['year', 'Год']].map(([k, label]) => el('button', { type: 'button', role: 'tab',
+        class: period === k ? 'on' : '', 'aria-selected': String(period === k),
+        onclick: () => { haptic(); period = k; if (plan !== 'single') plan = plan.split(':')[0] + (k === 'year' ? ':year' : ''); draw(); } },
+        label, k === 'year' ? el('small', {}, `−${Math.round((1 - ym / 12) * 100)}%`) : '')));
+      const cards = list.map((p) => {
+        const key = period === 'year' ? `${p.id}:year` : p.id;
+        const price = period === 'year' ? p.price * ym : p.price;
+        return el('button', { class: 'plan' + (key === plan ? ' on' : ''), type: 'button', 'aria-pressed': String(key === plan),
+          onclick: () => { haptic(); plan = key; draw(); } },
+          p.id === 'standard' ? el('span', { class: 'tag' }, 'Популярный') : '',
+          el('span', { class: 'radio' }),
+          el('div', { class: 'body' },
+            el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' },
+              ...(period === 'year' ? [el('span', { class: 'old' }, rub(p.price * 12))] : []), rub(price), el('small', {}, period === 'year' ? ' / год' : ' / мес'))),
+            el('ul', {}, el('li', {}, p.tasks), el('li', {}, p.calls),
+              el('li', {}, period === 'year' ? `${12 - ym} ${12 - ym === 1 ? 'месяц' : 12 - ym < 5 ? 'месяца' : 'месяцев'} в подарок · ≈ ${rub(Math.round(price / 12))} в месяц` : `≈ ${Math.round(p.price / 30)} ₽ в день`))));
+      });
+      if (schema.single) {
+        const s1 = schema.single;
+        cards.push(el('div', { class: 'plans-or' }, 'Или без подписки'),
+          el('button', { class: 'plan' + (plan === 'single' ? ' on' : ''), type: 'button', 'aria-pressed': String(plan === 'single'),
+            onclick: () => { haptic(); plan = 'single'; draw(); } },
+            el('span', { class: 'radio' }),
+            el('div', { class: 'body' },
+              el('div', { class: 'head' }, el('b', {}, 'Одна задача'), el('span', { class: 'price' }, rub(s1.price))),
+              el('ul', {}, el('li', {}, 'Одна заявка и готовая подборка'), el('li', {}, `До ${s1.calls} ИИ-звонков по ней`),
+                el('li', {}, `Использовать в течение ${s1.days} дней · пригодится и сверх лимита тарифа`)))));
+      }
+      $('planList').replaceChildren(...cards);
+      const cur = offerOf(plan);
       setMain(cur ? `Перейти к оплате · ${rub(cur.price)}` : '', choose);
     };
     $('trialNote').style.display = schema.trialDays > 0 ? '' : 'none';
+    const rn = $('refNote');
+    rn.style.display = schema.refDays && online ? '' : 'none';
+    rn.textContent = schema.refDays ? `🎁 Пригласите друга (кнопка во вкладке «Тариф»): когда он оформит тариф, вам обоим +${schema.refDays} дней.` : '';
     draw();
     show('plans');
   }
@@ -796,10 +845,14 @@
   let me = null;
   async function loadMe() {
     me = await api('/api/me');
+    // Цены — с сервера: поменяли в .env без пересборки страницы — суммы всё равно совпадут с реквизитами
+    if (Array.isArray(me.plans) && me.plans.length) schema.plans = me.plans;
+    if (me.offers) { schema.yearMonths = me.offers.yearMonths; schema.single = me.offers.single; }
     $('reqDot').classList.toggle('on', !!me.active);
     const a = me.access || {};
     if (a.kind === 'sub' && a.plan) $('offer').textContent = `Тариф «${a.plan.title}» до ${a.until}`;
     else if (a.kind === 'trial') $('offer').textContent = `Пробный период до ${a.until}`;
+    else if (a.kind === 'single') $('offer').textContent = `Разовых задач: ${me.credits ? me.credits.n : 1} · до ${a.until}`;
     const box = $('activeBox');
     box.replaceChildren(...(me.active ? [el('h2', {}, 'Сейчас в работе'), reqCard(me.active)] : []));
     return me;
@@ -991,6 +1044,7 @@
     if (screen !== 'account') return;
     const a = me.access || {}, u = me.usage;
     const head = a.kind === 'sub' && a.plan ? [`Тариф «${a.plan.title}»`, `действует до ${a.until}`]
+      : a.kind === 'single' ? ['Разовые задачи', `осталось ${me.credits ? me.credits.n : 1} · использовать до ${a.until}`]
       : a.kind === 'trial' ? ['Пробный период', `до ${a.until} · оплатить можно уже сейчас, пробные дни не сгорят`]
       : ['Подписки нет', a.until ? `закончилась ${a.until}` : `тарифы от ${rub(Math.min(...(me.plans || []).map((p) => p.price)))} в месяц`];
     $('accSub').textContent = head[0];
@@ -1000,19 +1054,34 @@
         el('div', { class: 'meter' }, el('i', { style: `width:${limit ? Math.min(100, Math.round((used / limit) * 100)) : 6}%` }))];
       parts.push(el('div', { class: 'card' }, el('h3', {}, 'Лимиты'), ...meter('Задач сегодня', u.tasksToday, u.tasksLimit), ...meter('ИИ-звонков за 30 дней', u.callsUsed, u.callsLimit)));
     }
+    if (me.credits && a.kind !== 'single') parts.push(el('div', { class: 'card' }, el('h3', {}, '🎟 Разовые задачи'),
+      el('p', { class: 'pre' }, `Осталось ${me.credits.n} — до ${me.credits.until}. Пригодятся, если дневной лимит тарифа закончится.`)));
     if (me.pay && me.pay.pending) parts.push(el('div', { class: 'paynote' }, el('p', {}, '⏳ Ваш перевод на проверке. Как только увидим деньги — включим тариф и напишем в чат.')));
     else parts.push(el('button', { class: 'btn main', type: 'button', onclick: () => { haptic(); openPlans(); } }, a.kind === 'sub' ? 'Продлить или сменить тариф' : 'Выбрать и оплатить тариф'));
+    if (me.invite) {
+      const iv = me.invite;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(iv.link)}&text=${encodeURIComponent('ИИ-ассистент: сам ищет жильё, рестораны и товары и присылает готовую подборку')}`;
+      parts.push(el('div', { class: 'card', style: 'margin-top:12px' },
+        el('div', { class: 'invite' }, el('span', { class: 'gift', 'aria-hidden': 'true' }, '🎁'),
+          el('div', {}, el('h3', { style: 'margin:0 0 4px' }, `+${iv.days} дней вам и другу`),
+            el('p', { class: 'pre' }, 'Когда друг по вашей ссылке оформит любой тариф, вы оба получите дни в подарок.' +
+              (iv.invited ? `\nПриглашено: ${iv.invited} · оформили: ${iv.paid}` : '') +
+              (iv.waiting ? `\nЖдут вашей оплаты: ${iv.waiting} дней` : '')))),
+        el('div', { class: 'btns' },
+          el('button', { class: 'btn primary', type: 'button', onclick: () => { haptic(); tg ? tg.openTelegramLink(shareUrl) : openUrl(shareUrl); } }, '📤 Пригласить друга'),
+          copyBtn(iv.link, 'Ссылка', 'Копировать ссылку'))));
+    }
     if (me.manager) parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => tg ? tg.openTelegramLink('https://t.me/' + me.manager) : openUrl('https://t.me/' + me.manager) }, `Вопросы — @${me.manager}`));
     box.replaceChildren(...parts);
   }
 
   // Реквизиты и скриншот перевода
-  const copyBtn = (text, what) => el('button', { class: 'btn', type: 'button', onclick: async () => {
+  const copyBtn = (text, what, label = 'Копировать') => el('button', { class: 'btn', type: 'button', onclick: async () => {
     try { await navigator.clipboard.writeText(text); } catch {
       const t = el('textarea', {}); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove();
     }
-    haptic('success'); toast(`${what} скопирован${what === 'Сумма' ? 'а' : ''}`);
-  } }, 'Копировать');
+    haptic('success'); toast(`${what} скопирован${['Сумма', 'Ссылка'].includes(what) ? 'а' : ''}`);
+  } }, label);
   function openPay(p) {
     show('pay');
     setMain('', null);
@@ -1023,11 +1092,12 @@
     if (p.name) rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Получатель'), el('b', {}, p.name))));
     rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Сумма'), el('b', {}, rub(p.amount))), copyBtn(String(p.amount), 'Сумма')));
     const parts = [
-      el('div', { class: 'card' }, el('span', { class: 'pill' }, `Тариф «${p.plan.title}» · ${p.days} дней`), el('div', { class: 'amount', style: 'margin-top:10px' }, rub(p.amount)),
-        el('p', { class: 'pre', style: 'margin-top:4px' }, `${p.plan.tasks} · ${p.plan.calls}`)),
+      el('div', { class: 'card' }, el('span', { class: 'pill' }, p.kind === 'single' ? (p.title || 'Одна задача') : `${p.title || `Тариф «${p.plan.title}»`} · ${p.days} дней`),
+        el('div', { class: 'amount', style: 'margin-top:10px' }, rub(p.amount)),
+        el('p', { class: 'pre', style: 'margin-top:4px' }, p.what ? p.what[0].toUpperCase() + p.what.slice(1) : `${p.plan.tasks} · ${p.plan.calls}`)),
       el('div', { class: 'card' }, ...rows),
       el('div', { class: 'paynote' }, el('p', {}, '1. Скопируйте номер. 2. Переведите сумму по СБП в приложении банка. 3. Прикрепите скриншот перевода.'),
-        el('p', {}, 'Проверяем переводы вручную: днём обычно быстро, ночью — утром. Как только увидим — включим тариф и напишем в чат.'),
+        el('p', {}, `Проверяем переводы вручную: днём обычно быстро, ночью — утром. Как только увидим — ${p.kind === 'single' ? 'задачу можно будет отправить' : 'включим тариф'} и напишем в чат.`),
         ...(p.trialNote ? [el('p', {}, p.trialNote)] : [])),
       el('label', { class: 'btn main', for: 'proofFile', style: 'margin-top:12px' }, 'Прикрепить скриншот перевода'),
     ];

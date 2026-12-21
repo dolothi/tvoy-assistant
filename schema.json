@@ -26,6 +26,13 @@
       "calls": "40 ИИ-звонков в месяц"
     }
   ],
+  "yearMonths": 10,
+  "single": {
+    "price": 290,
+    "calls": 3,
+    "days": 60
+  },
+  "refDays": 7,
   "amenities": [
     {
       "key": "banya",
