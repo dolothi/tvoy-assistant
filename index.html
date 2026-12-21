@@ -6,142 +6,142 @@
 <title>Твой ассистент</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  /* Своя светло-голубая палитра — одинаковая в светлой и тёмной теме Telegram (без чёрного фона) */
   :root {
-    --bg: var(--tg-theme-bg-color, #f4f6fb);
-    --card: var(--tg-theme-section-bg-color, var(--tg-theme-secondary-bg-color, #ffffff));
-    --text: var(--tg-theme-text-color, #0f172a);
-    --hint: var(--tg-theme-hint-color, #64748b);
-    --accent: var(--tg-theme-button-color, #4f46e5);
-    --accent-text: var(--tg-theme-button-text-color, #ffffff);
-    --line: color-mix(in srgb, var(--hint) 22%, transparent);
-    --g1: #4f46e5;
-    --g2: #0ea5e9;
-    --radius: 18px;
+    --bg-top: #f3f8ff;
+    --bg-bottom: #d9e8ff;
+    --card: rgba(255, 255, 255, .86);
+    --text: #0b1f3a;
+    --hint: #5f7391;
+    --accent: #1f6fe5;
+    --deep: #0a2f7a;
+    --pale: #e9f2ff;
+    --line: rgba(17, 60, 130, .11);
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(10, 40, 90, .04), 0 14px 34px -20px rgba(10, 40, 90, .35);
+    color-scheme: light;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
-  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .screen { display: none; padding: 16px; animation: in .28s ease; }
+  html { background: var(--bg-bottom); }
+  body { margin: 0; min-height: 100vh; color: var(--text);
+    background: radial-gradient(120% 60% at 100% 0%, #ffffff 0%, transparent 60%), linear-gradient(180deg, var(--bg-top) 0%, #e6f0ff 45%, var(--bg-bottom) 100%) fixed;
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .screen { display: none; padding: 16px 16px 8px; animation: in .35s cubic-bezier(.2, .8, .2, 1); }
   .screen.on { display: block; }
-  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .screen { animation: none; } * { transition: none !important; } }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-  .hero { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 20px 20px; color: #fff;
-    background: radial-gradient(120% 90% at 20% 0%, #6366f1 0%, var(--g1) 40%, var(--g2) 100%);
-    box-shadow: 0 12px 30px -12px rgba(79, 70, 229, .55); }
-  .hero::after { content: ""; position: absolute; inset: auto -40px -60px auto; width: 200px; height: 200px;
-    border-radius: 50%; background: rgba(255,255,255,.12); }
-  .logo { width: 52px; height: 52px; border-radius: 16px; background: #fff; display: grid; place-items: center;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, .18); }
-  .hero h1 { margin: 14px 0 4px; font-size: 24px; letter-spacing: -.02em; }
-  .hero p { margin: 0; opacity: .9; font-size: 15px; }
-  .badge { display: inline-block; margin-top: 14px; padding: 6px 12px; border-radius: 999px;
-    background: rgba(255,255,255,.18); font-size: 13px; font-weight: 600; backdrop-filter: blur(6px); }
+  /* Шапка */
+  .hero { position: relative; overflow: hidden; border-radius: 26px; padding: 24px 22px 22px; color: #fff;
+    background: linear-gradient(140deg, #082766 0%, #1450bf 55%, #3a8cf6 100%);
+    border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 24px 48px -24px rgba(8, 39, 102, .7); }
+  .hero::before { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(80% 70% at 90% 0%, rgba(255,255,255,.28), transparent 60%), radial-gradient(60% 60% at 0% 100%, rgba(120,190,255,.25), transparent 70%); }
+  .hero::after { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); }
+  .hero > * { position: relative; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .logo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+    background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); }
+  .hero h1 { margin: 18px 0 6px; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; }
+  .hero p { margin: 0; color: rgba(255, 255, 255, .82); font-size: 15px; }
+  .badge { display: inline-flex; margin-top: 18px; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; max-width: 100%;
+    color: var(--deep); background: #fff; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4); }
+  .perks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
+  .perk { display: inline-flex; align-items: center; gap: 6px; }
+  .perk::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #9fd0ff; }
 
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--hint); margin: 22px 4px 10px; font-weight: 600; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--hint); margin: 26px 6px 12px; font-weight: 600; }
+
+  /* Разделы */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .cat { background: var(--card); border: 0; border-radius: var(--radius); padding: 16px 14px; text-align: left;
-    color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 1px 0 var(--line);
-    display: flex; flex-direction: column; justify-content: flex-start;
-    transition: transform .12s ease, box-shadow .12s ease; }
-  .cat:active { transform: scale(.97); }
-  .cat.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
-  .cat .em { font-size: 30px; line-height: 1; display: block; margin-bottom: 10px; }
-  .cat.wide .em { margin: 0; }
-  .cat b { display: block; font-size: 16px; }
-  .cat small { color: var(--hint); font-size: 13px; }
+  .cat { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 16px 18px; text-align: left; color: var(--text); font: inherit; cursor: pointer; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 14px; min-height: 138px;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .cat:hover { border-color: rgba(31, 111, 229, .35); }
+  .cat:active { transform: scale(.98); }
+  .cat::after { content: ""; position: absolute; right: 16px; top: 22px; width: 7px; height: 7px;
+    border-top: 1.6px solid #9db3d3; border-right: 1.6px solid #9db3d3; transform: rotate(45deg); }
+  .cat.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; }
+  .cat.wide::after { top: 50%; margin-top: -4px; }
+  .cat b { display: block; font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; padding-right: 14px; }
+  .cat small { display: block; margin-top: 3px; color: var(--hint); font-size: 12.5px; line-height: 1.35; }
 
-  .steps { background: var(--card); border-radius: var(--radius); padding: 4px 16px; }
-  .step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  /* Иконки: тонкие линии в голубом круге */
+  .ico { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    color: var(--accent); background: linear-gradient(180deg, #f1f7ff, #e1edff); border: 1px solid rgba(31, 111, 229, .14); }
+  .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ico.big { width: 52px; height: 52px; border-radius: 16px; color: #fff; border: 0;
+    background: linear-gradient(140deg, #0d3a96, #2f7ff0); box-shadow: 0 10px 22px -10px rgba(13, 58, 150, .7); }
+  .ico.big svg { width: 25px; height: 25px; }
+
+  /* Как это работает */
+  .steps { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 18px; box-shadow: var(--shadow); }
+  .step { display: flex; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 15px; }
   .step:last-child { border: 0; }
-  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; font-size: 13px; font-weight: 700; }
+  .step small { display: block; color: var(--hint); font-size: 13px; font-weight: 400; margin-top: 2px; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid rgba(31, 111, 229, .35); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+  .foot { text-align: center; color: var(--hint); font-size: 12px; margin: 22px 0 6px; }
 
-  .top { display: flex; align-items: center; gap: 12px; margin: 4px 4px 16px; }
-  .top .em { font-size: 34px; }
-  .top b { font-size: 20px; display: block; }
-  .top small { color: var(--hint); }
-  .field { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
-  .field label { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
-  .field label i { font-style: normal; font-weight: 400; color: var(--hint); font-size: 13px; }
-  .field .hint { color: var(--hint); font-size: 13px; margin-top: 6px; }
-  .field.bad { box-shadow: inset 0 0 0 2px #ef4444; }
-  input, textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--text);
-    border-radius: 12px; padding: 12px; font: inherit; outline: none; transition: border-color .15s; }
-  input:focus, textarea:focus { border-color: var(--accent); }
-  textarea { min-height: 84px; resize: vertical; }
+  /* Анкета */
+  .top { display: flex; align-items: center; gap: 14px; margin: 4px 4px 14px; }
+  .top b { font-size: 21px; display: block; letter-spacing: -.02em; }
+  .top small { color: var(--hint); font-size: 13.5px; }
+  .progress { height: 4px; border-radius: 999px; background: rgba(17, 60, 130, .1); overflow: hidden; margin: 0 4px 16px; }
+  .progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #0d3a96, #3a8cf6); transition: width .4s ease; }
+  .field { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 16px; margin-bottom: 10px;
+    box-shadow: var(--shadow); transition: box-shadow .2s ease, border-color .2s ease; }
+  .field:focus-within { border-color: rgba(31, 111, 229, .45); box-shadow: 0 0 0 4px rgba(31, 111, 229, .12); }
+  .field label { display: flex; align-items: center; font-weight: 600; font-size: 14.5px; margin-bottom: 10px; }
+  .field label i { margin-left: auto; font-style: normal; font-weight: 400; color: var(--hint); font-size: 12.5px; }
+  .field.ok label::after { content: ""; margin-left: auto; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+  .field.ok label i { display: none; }
+  .field .hint { color: var(--hint); font-size: 12.5px; margin-top: 8px; }
+  .field.bad { border-color: #e5484d; box-shadow: 0 0 0 4px rgba(229, 72, 77, .12); }
+  input, textarea { width: 100%; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--text);
+    border-radius: 13px; padding: 12px 14px; font: inherit; outline: none; transition: border-color .15s; }
+  input::placeholder, textarea::placeholder { color: #9aabc4; }
+  input:focus, textarea:focus { border-color: var(--accent); background: #fff; }
+  textarea { min-height: 88px; resize: vertical; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; min-width: 0; }
   .row span { flex: none; align-self: center; color: var(--hint); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px;
-    padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer; transition: all .15s; }
-  .chip.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  .stepper { display: flex; align-items: center; gap: 14px; }
-  .stepper button { width: 44px; height: 44px; border-radius: 14px; border: 0; background: var(--bg);
-    color: var(--accent); font-size: 24px; cursor: pointer; }
-  .stepper output { font-size: 24px; font-weight: 700; min-width: 40px; text-align: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { border: 1px solid #d3e1f5; background: #fbfdff; color: var(--text); border-radius: 999px;
+    padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stepper { display: flex; align-items: center; gap: 16px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 14px; border: 1px solid #d3e1f5; background: #fbfdff;
+    color: var(--accent); font-size: 22px; cursor: pointer; }
+  .stepper output { font-size: 26px; font-weight: 600; min-width: 40px; text-align: center; letter-spacing: -.02em; }
 
-  .summary { background: var(--card); border-radius: var(--radius); padding: 6px 16px; }
-  .summary div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  /* Проверка */
+  .summary { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 18px; box-shadow: var(--shadow); }
+  .summary div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .summary div:last-child { border: 0; }
-  .summary span { color: var(--hint); flex: none; }
-  .summary b { font-weight: 500; text-align: right; word-break: break-word; }
-  .note { color: var(--hint); font-size: 13px; margin: 12px 4px; }
+  .summary span { color: var(--hint); flex: none; font-size: 14px; }
+  .summary b { font-weight: 600; text-align: right; word-break: break-word; }
+  .note { color: var(--hint); font-size: 12.5px; margin: 14px 6px; }
 
   /* Кнопка внизу — только вне Telegram (в Telegram её роль играет MainButton) */
   #fallback { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: none;
-    border: 0; border-radius: 14px; padding: 16px; font: inherit; font-weight: 600; color: #fff;
-    background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 10px 24px -10px rgba(79,70,229,.7); }
+    border: 0; border-radius: 16px; padding: 17px; font: inherit; font-weight: 600; letter-spacing: .01em; color: #fff;
+    background: linear-gradient(140deg, #0d3a96, #2f7ff0); box-shadow: 0 16px 30px -14px rgba(13, 58, 150, .8); }
   #fallback:disabled { opacity: .5; }
-  #back { display: none; border: 0; background: none; color: var(--accent); font: inherit; padding: 0; margin: 0 4px 10px; cursor: pointer; }
-  .done { text-align: center; padding: 48px 16px; }
-  .done .em { font-size: 56px; }
-
-  /* Иллюстрации разделов: объёмные плитки (SVG), мягкая тень, блик */
-  .art { display: block; width: 56px; height: 56px; flex: none; filter: drop-shadow(0 8px 14px rgba(15, 23, 42, .18)); }
-  .art.big { width: 64px; height: 64px; }
-  .cat { position: relative; overflow: hidden; min-height: 148px; padding: 16px; gap: 12px; border: 1px solid var(--line); box-shadow: 0 6px 18px -14px rgba(15,23,42,.35); }
-  .cat::before { content: ""; position: absolute; inset: -40% -40% auto auto; width: 140px; height: 140px; border-radius: 50%;
-    background: var(--tint, rgba(79,70,229,.10)); transition: transform .3s ease; }
-  .cat:hover::before { transform: scale(1.15); }
-  .cat > * { position: relative; }
-  .cat.wide { min-height: 0; }
-  .cat b { font-size: 16px; letter-spacing: -.01em; }
-  .cat small { display: block; margin-top: 2px; line-height: 1.3; }
-
-  .hero { padding: 24px 20px 20px; }
-  .hero .blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .55; animation: float 9s ease-in-out infinite; }
-  .hero .blob.a { width: 120px; height: 120px; right: -30px; top: -30px; background: radial-gradient(circle at 30% 30%, #a5b4fc, transparent 70%); }
-  .hero .blob.b { width: 90px; height: 90px; right: 60px; bottom: -40px; background: radial-gradient(circle at 30% 30%, #7dd3fc, transparent 70%); animation-delay: -4s; }
-  @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-10px, 8px) scale(1.06); } }
-  .hero > *:not(.blob) { position: relative; z-index: 1; }
-  .perks { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
-  .perk { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 11px; font-size: 12px; font-weight: 600;
-    background: rgba(255,255,255,.16); backdrop-filter: blur(6px); }
-
-  .step .ic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 17px;
-    background: color-mix(in srgb, var(--accent) 12%, transparent); }
-  .step small { display: block; color: var(--hint); font-size: 13px; margin-top: 2px; }
-
-  .top { margin: 4px 4px 12px; }
-  .progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 0 4px 16px; }
-  .progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--g1), var(--g2)); transition: width .35s ease; }
-  .field { border: 1px solid var(--line); transition: box-shadow .2s ease; }
-  .field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .field.ok label::after { content: "✓"; color: #10b981; font-weight: 700; margin-left: auto; }
-  .field.ok label i { display: none; }
-  .field label { justify-content: flex-start; gap: 0; }
-  .field label i { margin-left: auto; }
-  .chip.on { box-shadow: 0 6px 14px -8px var(--accent); }
-
-  .done .check { width: 88px; height: 88px; margin: 0 auto 8px; }
-  .done .check circle { stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw .6s ease forwards; }
-  .done .check path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .4s .5s ease forwards; }
+  #back { display: none; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 500; padding: 0; margin: 14px 20px 0; cursor: pointer; }
+  .done { text-align: center; padding: 56px 16px; }
+  .done h3 { font-size: 22px; letter-spacing: -.02em; margin: 14px 0 6px; }
+  .done .check { width: 84px; height: 84px; margin: 0 auto; }
+  .done .check circle { stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw .7s ease forwards; }
+  .done .check path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .4s .55s ease forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .hero .blob, .done .check circle, .done .check path { animation: none; stroke-dashoffset: 0; }
+    .screen { animation: none; }
+    .done .check circle, .done .check path { animation: none; stroke-dashoffset: 0; }
+    * { transition: none !important; }
   }
 </style>
 </head>
@@ -150,18 +150,11 @@
 
 <section class="screen on" id="home">
   <div class="hero">
-    <span class="blob a"></span><span class="blob b"></span>
-    <div class="logo">
-      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
-        <path fill="url(#lg)" d="M28 6c1.6 12.4 7.6 18.4 20 20-12.4 1.6-18.4 7.6-20 20-1.6-12.4-7.6-18.4-20-20 12.4-1.6 18.4-7.6 20-20z"/>
-        <path fill="#0ea5e9" d="M50 36c.8 5.8 3.2 8.2 9 9-5.8.8-8.2 3.2-9 9-.8-5.8-3.2-8.2-9-9 5.8-.8 8.2-3.2 9-9z"/>
-      </svg>
-    </div>
-    <h1>Твой ассистент</h1>
-    <p>Опишите задачу — мы найдём варианты, созвонимся и пришлём готовую подборку.</p>
-    <span class="badge" id="offer">✨ 7 дней бесплатно</span>
-    <div class="perks"><span class="perk">⚡ Пара минут</span><span class="perk">📞 ИИ-звонки</span><span class="perk">👀 Проверка человеком</span></div>
+    <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M11 2.5c.6 4.8 2.9 7.1 7.7 7.7-4.8.6-7.1 2.9-7.7 7.7-.6-4.8-2.9-7.1-7.7-7.7 4.8-.6 7.1-2.9 7.7-7.7z"/><path fill="#9fd0ff" d="M19 14.5c.3 2.2 1.3 3.2 3.5 3.5-2.2.3-3.2 1.3-3.5 3.5-.3-2.2-1.3-3.2-3.5-3.5 2.2-.3 3.2-1.3 3.5-3.5z"/></svg></span>Твой ассистент</div>
+    <h1>Большие задачи —<br>в одно сообщение</h1>
+    <p>Найдём варианты, созвонимся и пришлём готовую подборку.</p>
+    <span class="badge" id="offer">7 дней бесплатно</span>
+    <div class="perks"><span class="perk">Варианты за пару минут</span><span class="perk">ИИ-звонки</span><span class="perk">Проверка человеком</span></div>
   </div>
 
   <h2>С чем помочь</h2>
@@ -169,10 +162,11 @@
 
   <h2>Как это работает</h2>
   <div class="steps">
-    <div class="step"><span class="ic">📝</span><div>Короткая заявка<small>Минута — и задача у нас</small></div></div>
-    <div class="step"><span class="ic">🔎</span><div>Ищем и звоним<small>Автопоиск по сервисам, ИИ-помощник уточняет по телефону</small></div></div>
-    <div class="step"><span class="ic">✅</span><div>Готовая подборка в чате<small>Человек проверяет каждый вариант перед отправкой</small></div></div>
+    <div class="step"><span class="num">01</span><div>Короткая заявка<small>Минута — и задача у нас</small></div></div>
+    <div class="step"><span class="num">02</span><div>Ищем и звоним<small>Автопоиск по сервисам, ИИ-помощник уточняет по телефону</small></div></div>
+    <div class="step"><span class="num">03</span><div>Готовая подборка в чате<small>Человек проверяет каждый вариант перед отправкой</small></div></div>
   </div>
+  <p class="foot">Деньги за бронь вы платите напрямую — мы их не держим</p>
 </section>
 
 <section class="screen" id="form">
@@ -189,7 +183,7 @@
 </section>
 
 <section class="screen" id="sent">
-  <div class="done"><svg class="check" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="40" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/><path d="M27 45l12 12 23-25" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 style="text-transform:none;font-size:20px;color:var(--text)">Заявка в чате</h2>
+  <div class="done"><svg class="check" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="40" fill="none" stroke="#1f6fe5" stroke-width="3" stroke-linecap="round"/><path d="M28 45l11 11 22-24" fill="none" stroke="#1f6fe5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Заявка в чате</h3>
   <p class="note" id="sentNote"></p></div>
 </section>
 
@@ -214,28 +208,20 @@
 
   let schema, cat, values = {}, screen = 'home', mainHandler = null;
 
-  // ---------- иллюстрации разделов (свои SVG, без внешних картинок) ----------
-  const ART = {
-    house: ['#fb923c', '#f43f5e', '<path d="M14 33 32 17l18 16v15a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#fff"/><path d="M10 34 32 14l22 20" fill="none" stroke="#7c2d12" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="37" width="10" height="14" rx="2" fill="#fb923c"/><rect x="19" y="35" width="6" height="6" rx="1.5" fill="#fde68a"/><rect x="39" y="35" width="6" height="6" rx="1.5" fill="#fde68a"/>'],
-    longrent: ['#22d3ee', '#2563eb', '<circle cx="24" cy="26" r="10" fill="none" stroke="#fff" stroke-width="6"/><path d="M31 33 48 50M42 44l5-5M37 39l4-4" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="26" r="3" fill="#fde68a"/>'],
-    restaurant: ['#f472b6', '#e11d48', '<path d="M14 42a18 18 0 0 1 36 0z" fill="#fff"/><rect x="10" y="43" width="44" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><circle cx="32" cy="21" r="3" fill="#fff"/><path d="M22 35a12 12 0 0 1 8-8" stroke="#fda4af" stroke-width="3" fill="none" stroke-linecap="round"/>'],
-    cinema: ['#a78bfa', '#6d28d9', '<rect x="12" y="27" width="40" height="23" rx="3" fill="#fff"/><path d="M12 19.5 49 12l1.6 7.6-37 7.5z" fill="#fff"/><path d="M19 18.2l6 7M29 16.2l6 7M39 14.2l6 7" stroke="#6d28d9" stroke-width="3.5"/><path d="M28 33v11l9-5.5z" fill="#a78bfa"/>'],
-    product: ['#34d399', '#0d9488', '<path d="M16 24h32l-2 24a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z" fill="#fff"/><path d="M25 27v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="29" r="2" fill="#0d9488"/><circle cx="39" cy="29" r="2" fill="#0d9488"/><path d="M27 39h10" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>'],
-    other: ['#818cf8', '#0ea5e9', '<path fill="#fff" d="M28 12c1.4 10.6 6.4 15.6 17 17-10.6 1.4-15.6 6.4-17 17-1.4-10.6-6.4-15.6-17-17 10.6-1.4 15.6-6.4 17-17z"/><path fill="#fde68a" d="M47 38c.7 4.8 2.7 6.8 7.5 7.5-4.8.7-6.8 2.7-7.5 7.5-.7-4.8-2.7-6.8-7.5-7.5 4.8-.7 6.8-2.7 7.5-7.5z"/>'],
+  // ---------- иконки разделов: тонкие линии (свои SVG, без внешних картинок) ----------
+  const ICONS = {
+    house: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
+    longrent: '<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5M16.5 7l2.5 2.5M14 9.5l2 2"/>',
+    restaurant: '<path d="M7 3v18M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3"/><path d="M18 21V3c-2.4.8-3.8 3.6-3.8 7.4V14H18"/>',
+    cinema: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>',
+    product: '<path d="M5 8.5h14l-1.1 11.5H6.1z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+    other: '<path d="M11 3.5l1.7 5.3 5.3 1.7-5.3 1.7L11 17.5l-1.7-5.3L4 10.5l5.3-1.7z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   };
-  const TINT = { house: 'rgba(249,115,22,.12)', longrent: 'rgba(14,165,233,.12)', restaurant: 'rgba(244,63,94,.11)', cinema: 'rgba(139,92,246,.12)', product: 'rgba(16,185,129,.12)', other: 'rgba(79,70,229,.11)' };
-  let artSeq = 0;
   function art(c, big = false) {
-    const a = ART[c.id];
-    if (!a) return el('span', { class: 'em' }, c.emoji);
     const box = document.createElement('span');
-    const u = `${c.id}-${++artSeq}`; // свои id градиентов у каждой копии: ссылка на скрытый экран не рисуется
-    box.innerHTML = `<svg class="art${big ? ' big' : ''}" viewBox="0 0 64 64" aria-hidden="true"><defs>` +
-      `<linearGradient id="g-${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient>` +
-      `<radialGradient id="h-${u}" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>` +
-      `<rect width="64" height="64" rx="18" fill="url(#g-${u})"/><rect width="64" height="64" rx="18" fill="url(#h-${u})"/>` +
-      `<g transform="translate(0 1)">${a[2]}</g></svg>`;
-    return box.firstChild;
+    box.className = 'ico' + (big ? ' big' : '');
+    box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.id] || ICONS.other}</svg>`;
+    return box;
   }
 
   // ---------- главная кнопка: MainButton в Telegram, своя кнопка в браузере ----------
@@ -245,7 +231,7 @@
       try {
         // Telegram не принимает пустой текст кнопки — прячем её отдельным вызовом
         if (!text) return tg.MainButton.hide();
-        tg.MainButton.setParams({ text, color: '#4f46e5', text_color: '#ffffff', is_active: enabled, is_visible: true });
+        tg.MainButton.setParams({ text, color: '#1f6fe5', text_color: '#ffffff', is_active: enabled, is_visible: true });
         return;
       } catch (e) {
         console.error('MainButton:', e);
@@ -283,7 +269,6 @@
       const btn = el('button', { class: 'cat' + (wide ? ' wide' : ''), onclick: () => { haptic(); openForm(c.id); } },
         art(c),
         el('div', {}, el('b', {}, c.title), el('small', {}, c.subtitle)));
-      btn.style.setProperty('--tint', TINT[c.id] || '');
       box.append(btn);
     });
   }
@@ -455,11 +440,11 @@
   if (tg) {
     tg.ready();
     tg.expand();
-    try { tg.setHeaderColor('#4f46e5'); tg.setBackgroundColor(getComputedStyle(document.body).backgroundColor); } catch {}
+    try { tg.setHeaderColor('#f3f8ff'); tg.setBackgroundColor('#e6f0ff'); tg.setBottomBarColor && tg.setBottomBarColor('#d9e8ff'); } catch {}
   }
   const fail = (why) => {
     console.error(why);
-    document.body.replaceChildren(el('div', { class: 'done' }, el('div', { class: 'em' }, '😕'),
+    document.body.replaceChildren(el('div', { class: 'done' }, 
       el('p', {}, 'Не удалось открыть приложение. Закройте его и откройте снова.'),
       el('p', { class: 'note' }, String(why && why.message || why).slice(0, 200))));
   };
