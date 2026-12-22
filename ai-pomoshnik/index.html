@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Твой ассистент — ИИ-помощник в Telegram: найдёт жильё, ресторан, товар за пару минут</title>
-<meta name="description" content="ИИ-ассистент в Telegram, который берёт задачу целиком: подберёт дом или квартиру посуточно на компанию, квартиру в аренду, работающий ресторан, сеанс в кино или товар с фото. 3 дня бесплатно, от 1 190 ₽ в месяц.">
+<meta name="description" content="ИИ-ассистент в Telegram, который берёт задачу целиком: подберёт дом или квартиру посуточно на компанию, квартиру в аренду, работающий ресторан, сеанс в кино или товар с фото. Для мастеров — ИИ-сотрудник, который отвечает клиентам и ведёт запись.">
 <link rel="canonical" href="https://dolothi.github.io/tvoy-assistant/ai-pomoshnik/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
@@ -33,14 +33,16 @@
         "Подбор работающего ресторана с телефоном и ссылкой на Яндекс Карты",
         "Поиск сеансов в кино",
         "Поиск товара на маркетплейсах с фото и с учётом цвета, фасона и бюджета",
-        "Поиск сервисов и исполнителей под любую задачу"
+        "Поиск сервисов и исполнителей под любую задачу",
+        "Бизнес-ассистент: отвечает клиентам мастера в личке Telegram и ведёт запись"
       ],
       "offers": [
         {"@type": "Offer", "name": "Пробный период", "price": "0", "priceCurrency": "RUB", "description": "3 дня бесплатно"},
         {"@type": "Offer", "name": "Разовая задача", "price": "290", "priceCurrency": "RUB"},
         {"@type": "Offer", "name": "Lite", "price": "1190", "priceCurrency": "RUB", "description": "в месяц, до 5 задач в день"},
         {"@type": "Offer", "name": "Standard", "price": "2490", "priceCurrency": "RUB", "description": "в месяц, до 10 задач в день"},
-        {"@type": "Offer", "name": "Max", "price": "3990", "priceCurrency": "RUB", "description": "в месяц, без дневного лимита"}
+        {"@type": "Offer", "name": "Max", "price": "3990", "priceCurrency": "RUB", "description": "в месяц, без дневного лимита"},
+        {"@type": "Offer", "name": "Business", "price": "4990", "priceCurrency": "RUB", "description": "в месяц, бизнес-ассистент: до 300 диалогов с клиентами"}
       ]
     },
     {
@@ -53,7 +55,10 @@
         {"@type": "Question", "name": "Как быстро приходит подборка?", "acceptedAnswer": {"@type": "Answer", "text": "Обычно за 1–3 минуты. Подборка приходит в чат с ботом и сохраняется в мини-приложении."}},
         {"@type": "Question", "name": "Нужно ли что-то устанавливать?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Ассистент работает внутри Telegram: откройте @tvoy_assistant_bot и нажмите «Старт». Есть мини-приложение с удобной формой — оно открывается кнопкой в боте."}},
         {"@type": "Question", "name": "Откуда берутся варианты и законно ли это?", "acceptedAnswer": {"@type": "Answer", "text": "Варианты ищутся только через официальный поиск Яндекса (Yandex Search API) — сервис не взламывает и не парсит площадки. Вы видите ссылку на исходное объявление и сами связываетесь с владельцем или магазином."}},
-        {"@type": "Question", "name": "Как защищены мои данные?", "acceptedAnswer": {"@type": "Answer", "text": "Данные хранятся на серверах в России, согласие на обработку персональных данных запрашивается в боте. Для подбора не нужны паспорт, карта или адрес."}}
+        {"@type": "Question", "name": "Как защищены мои данные?", "acceptedAnswer": {"@type": "Answer", "text": "Данные хранятся на серверах в России, согласие на обработку персональных данных запрашивается в боте. Для подбора не нужны паспорт, карта или адрес."}},
+        {"@type": "Question", "name": "Может ли ИИ отвечать клиентам в Telegram вместо меня?", "acceptedAnswer": {"@type": "Answer", "text": "Да, для этого есть бизнес-ассистент (тариф Business). Вы один раз заполняете услуги, цены и часы работы и подключаете бота к своей личке в настройках Telegram. Он отвечает на вопросы клиентов, записывает на свободное время, переносит и отменяет записи. Чего не знает — передаёт вам."}},
+        {"@type": "Question", "name": "Сколько стоит бизнес-ассистент?", "acceptedAnswer": {"@type": "Answer", "text": "4 990 ₽ в месяц, до 300 диалогов. Диалог — это переписка с одним клиентом в течение суток. Бесплатного периода у этого тарифа нет, но настроить ассистента и проверить его ответы можно до оплаты. Telegram Premium не нужен."}},
+        {"@type": "Question", "name": "Клиент поймёт, что ему отвечает ИИ?", "acceptedAnswer": {"@type": "Answer", "text": "Да. В начале диалога ассистент сообщает, что он ИИ-помощник. Если вы ответите клиенту сами, ассистент замолчит в этом чате на несколько часов."}}
       ]
     }
   ]
@@ -111,6 +116,17 @@
   details p { margin: 10px 0 0; color: var(--soft); }
   .cta { text-align: center; background: #e6efff; border-radius: 28px; padding: 40px 20px; }
   footer { color: var(--soft); font-size: 14px; padding: 10px 0 40px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+  .biz { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 36px 32px; }
+  .biz > * { min-width: 0; }
+  .biz .chat { background: var(--bg); }
+  .biz .msg.bot { background: #fff; border: 1px solid var(--line); }
+  .tag { display: inline-block; background: #e6efff; color: var(--blue); font-weight: 600; font-size: 14px; border-radius: 999px; padding: 5px 12px; margin-bottom: 12px; }
+  .ticks { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 12px; color: var(--soft); }
+  .ticks li { position: relative; padding-left: 28px; }
+  .ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
+  .ticks b { color: var(--ink); }
+  .who { color: var(--soft); font-size: 14px; }
+  @media (max-width: 800px) { .biz { grid-template-columns: 1fr; gap: 24px; padding: 26px 20px; border-radius: 22px; } .biz .btn { width: 100%; padding-inline: 14px; } }
   @media (max-width: 600px) { header.top .btn.small { padding: 8px 12px; font-size: 13px; white-space: nowrap; } .hero { padding: 34px 22px; border-radius: 22px; } .vs td, .vs th { padding: 10px; font-size: 14px; } }
 </style>
 </head>
@@ -127,6 +143,7 @@
       <p class="lead">Напишите задачу обычными словами — «дом на 8 человек с баней под Москвой на выходные» или «чёрный спортивный костюм оверсайз до 5000». Через пару минут «Твой ассистент» пришлёт подборку лучших вариантов со ссылками и объяснит, почему они подходят.</p>
       <div class="row">
         <a class="btn main" href="https://t.me/tvoy_assistant_bot">Попробовать 3 дня бесплатно</a>
+        <a class="btn ghost" href="#business">Для бизнеса</a>
         <a class="btn ghost" href="#how">Как это работает</a>
       </div>
       <ul><li>Подборка за 1–3 минуты</li><li>Реальные объявления, а не советы</li><li>Без звонков и переписки</li><li>Деньги за аренду — владельцу напрямую</li></ul>
@@ -165,6 +182,29 @@
       </div>
     </section>
 
+    <section id="business" class="biz">
+      <div>
+        <span class="tag">Для мастеров и небольших команд</span>
+        <h2>Бизнес-ассистент отвечает клиентам за вас</h2>
+        <p class="sub">ИИ-сотрудник в вашей личке Telegram: пока вы заняты, он рассказывает об услугах и ценах и записывает клиентов на свободное время.</p>
+        <ul class="ticks">
+          <li><b>Отвечает по вашим данным.</b> Услуги, цены, адрес и правила берёт из анкеты. Чего не знает — передаёт вам.</li>
+          <li><b>Ведёт запись.</b> Предлагает свободное время, переносит и отменяет. Два клиента на одно время не попадут.</li>
+          <li><b>Не мешает вам.</b> Ответили клиенту сами — ассистент в этом чате замолчит.</li>
+        </ul>
+        <div class="price">4 990 ₽ <small>/ мес · до 300 диалогов</small></div>
+        <a class="btn main" href="https://t.me/tvoy_assistant_bot?start=business">Подключить бизнес-ассистента</a>
+        <p class="note">Настроить и проверить ответы можно до оплаты. Telegram Premium не нужен.</p>
+      </div>
+      <div class="chat" aria-label="Пример переписки клиента с бизнес-ассистентом">
+        <div class="who">Пример: личка мастера маникюра</div>
+        <div class="msg me">Здравствуйте! Сколько стоит маникюр и можно ли завтра после трёх?</div>
+        <div class="msg bot">Здравствуйте! Я ИИ-помощник Анны. Маникюр — 2 000 ₽, 1 час. Завтра свободно в 15:00, 16:30 и 18:00. Какое время удобно?</div>
+        <div class="msg me">Давайте в 16:30</div>
+        <div class="msg bot">Записал: маникюр, завтра в 16:30. Адрес: ул. Ленина, 5.</div>
+      </div>
+    </section>
+
     <section id="vs">
       <h2>Чем отличается от ChatGPT и Алисы</h2>
       <p class="sub">Нейросеть в чате отвечает текстом. Ассистент делает работу и приносит результат.</p>
@@ -180,7 +220,7 @@
 
     <section id="price">
       <h2>Тарифы</h2>
-      <p class="sub">Первые 3 дня — бесплатно, без привязки карты. Оплата переводом по СБП.</p>
+      <p class="sub">Первые 3 дня поиска — бесплатно, без привязки карты. Оплата переводом по СБП.</p>
       <div class="grid">
         <div class="card"><h3>Разовая задача</h3><div class="price">290 ₽</div><p>Одна подборка без подписки — если нужно один раз.</p></div>
         <div class="card"><h3>Lite</h3><div class="price">1 190 ₽ <small>/ мес</small></div><ul><li>до 5 задач в день</li><li>все разделы</li></ul></div>
@@ -188,6 +228,7 @@
         <div class="card"><h3>Max</h3><div class="price">3 990 ₽ <small>/ мес</small></div><ul><li>без дневного лимита</li><li>все разделы</li></ul></div>
       </div>
       <p class="note">При оплате за год — скидка около 17 % (год по цене 10 месяцев). Пригласите друга — получите 5 дней в подарок, когда он оформит тариф.</p>
+      <p class="note"><b>Business — 4 990 ₽ в месяц.</b> Отдельный тариф: ИИ-сотрудник отвечает вашим клиентам в Telegram. Поиск в него не входит, бесплатного периода нет. <a href="#business">Подробнее</a></p>
     </section>
 
     <section id="faq">
@@ -200,6 +241,9 @@
       <details><summary>Нужно ли что-то устанавливать?</summary><p>Нет. Ассистент работает внутри Telegram: откройте @tvoy_assistant_bot и нажмите «Старт». Удобная форма — в мини-приложении, оно открывается кнопкой в боте.</p></details>
       <details><summary>Откуда берутся варианты?</summary><p>Только через официальный поиск Яндекса (Yandex Search API) — сервис не взламывает и не парсит площадки. Вы видите ссылку на исходное объявление и сами связываетесь с владельцем или магазином.</p></details>
       <details><summary>Как защищены мои данные?</summary><p>Данные хранятся на серверах в России, согласие на обработку персональных данных запрашивается в боте. Для подбора не нужны паспорт, карта или адрес.</p></details>
+      <details><summary>Может ли ИИ отвечать клиентам в Telegram вместо меня?</summary><p>Да, для этого есть бизнес-ассистент (тариф Business). Вы один раз заполняете услуги, цены и часы работы и подключаете бота к своей личке в настройках Telegram. Он отвечает на вопросы клиентов, записывает на свободное время, переносит и отменяет записи. Чего не знает — передаёт вам.</p></details>
+      <details><summary>Сколько стоит бизнес-ассистент?</summary><p>4 990 ₽ в месяц, до 300 диалогов. Диалог — это переписка с одним клиентом в течение суток. Бесплатного периода у этого тарифа нет, но настроить ассистента и проверить его ответы можно до оплаты. Telegram Premium не нужен.</p></details>
+      <details><summary>Клиент поймёт, что ему отвечает ИИ?</summary><p>Да. В начале диалога ассистент сообщает, что он ИИ-помощник. Если вы ответите клиенту сами, ассистент замолчит в этом чате на несколько часов.</p></details>
     </section>
 
     <section class="cta">
