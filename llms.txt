@@ -26,4 +26,5 @@
 ## Ссылки
 - [Описание и тарифы](https://dolothi.github.io/tvoy-assistant/ai-pomoshnik/)
 - [Бот в Telegram](https://t.me/tvoy_assistant_bot)
+- [Оферта: условия и возврат](https://dolothi.github.io/tvoy-assistant/oferta.html)
 - [Политика обработки персональных данных](https://dolothi.github.io/tvoy-assistant/privacy.html)

@@ -377,6 +377,7 @@
     <p id="refNote" style="display:none"></p>
     <p id="payHow">Реквизиты придут в чат. Пришлите туда скриншот перевода — после проверки тариф включится.</p>
   </div>
+  <div class="btns"><button class="btn" id="offerBtn" type="button" style="display:none">Условия и возврат (оферта)</button></div>
 </section>
 
 <section class="screen" id="review">
@@ -953,6 +954,7 @@
     else if (a.kind === 'single') $('offer').textContent = `Разовых задач: ${me.credits ? me.credits.n : 1} · до ${a.until}`;
     const box = $('activeBox');
     box.replaceChildren(...(me.active && !chatOn() ? [el('h2', {}, 'Сейчас в работе'), reqCard(me.active)] : []));
+    if (me && me.offerUrl) { $('offerBtn').style.display = ''; $('offerBtn').onclick = () => openUrl(me.offerUrl); }
     bizCard();
     chatSetup();
     return me;
@@ -1236,7 +1238,9 @@
       el('div', { class: 'card' }, ...rows),
       el('div', { class: 'paynote' }, el('p', {}, '1. Скопируйте номер. 2. Переведите сумму по СБП в приложении банка. 3. Прикрепите скриншот перевода.'),
         el('p', {}, `Проверяем переводы вручную: днём обычно быстро, ночью — утром. Как только увидим — ${p.kind === 'single' ? 'задачу можно будет отправить' : 'включим тариф'} и напишем в чат.`),
-        ...(p.trialNote ? [el('p', {}, p.trialNote)] : [])),
+        ...(p.trialNote ? [el('p', {}, p.trialNote)] : []),
+        ...(me && me.offerUrl ? [el('p', {}, 'Оплачивая, вы принимаете условия оферты: там же — как вернуть деньги.')] : [])),
+      ...(me && me.offerUrl ? [btn('Условия и возврат (оферта)', () => openUrl(me.offerUrl))] : []),
       el('label', { class: 'btn main', for: 'proofFile', style: 'margin-top:12px' }, 'Прикрепить скриншот перевода'),
     ];
     if (!phone) parts.splice(1, 1, el('div', { class: 'paynote' }, el('p', {}, `Реквизиты уточните у менеджера${p.manager ? `: @${p.manager}` : ''}.`)));
