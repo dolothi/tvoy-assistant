@@ -1061,6 +1061,39 @@
     }
     return el('div', { class: 'card item' }, ...body, ...foot);
   }
+  // Бронь: имя и телефон прямо в карточке; ответ места придёт в чат
+  function withBook(card, r, i) {
+    const b = (r.bookings || []).filter((x) => x.idx === i).pop();
+    const row = el('div', { style: 'margin-top:10px' });
+    card.append(row);
+    if (b) row.append(el('div', { class: 'meta' }, `📅 Бронь: ${b.statusText}`));
+    if (b && ['new', 'ok'].includes(b.status)) {
+      row.append(el('div', { class: 'btns' }, el('button', { class: 'btn', type: 'button', onclick: () => ask2('Отменить бронь?', () => withBusy(async () => {
+        const res = await api(`/api/bookings/${b.id}/cancel`, { method: 'POST', body: {} });
+        if (res.error) return say(res.text || 'Не получилось отменить');
+        toast('Бронь отменена'); openRequest(r.id);
+      })) }, 'Отменить бронь')));
+      return card;
+    }
+    if (!r.book) return card;
+    const open = el('button', { class: 'btn primary', type: 'button', onclick: () => {
+      haptic();
+      const inp = (attrs) => el('input', { maxlength: '200', style: 'margin-top:8px', ...attrs });
+      const name = inp({ type: 'text', placeholder: 'Имя', 'aria-label': 'Имя', autocomplete: 'given-name' });
+      const phone = inp({ type: 'tel', placeholder: 'Телефон', 'aria-label': 'Телефон', autocomplete: 'tel' });
+      const wishes = inp({ type: 'text', placeholder: r.category === 'longrent' ? 'Когда удобно посмотреть' : 'Пожелания (по желанию)', 'aria-label': 'Пожелания' });
+      row.replaceChildren(el('div', { class: 'field' }, name, phone, wishes),
+        el('p', { class: 'note' }, 'Передадим это только выбранному месту. Ответ придёт в чат с ботом — до него брони ещё нет.'),
+        el('div', { class: 'btns' }, el('button', { class: 'btn primary', type: 'button', onclick: () => withBusy(async () => {
+          const res = await api(`/api/requests/${r.id}/book`, { method: 'POST', body: { idx: i, name: name.value, phone: phone.value, wishes: wishes.value } });
+          if (res.error) return say(res.text || 'Не получилось отправить');
+          haptic('success'); toast('Приняли, уточняем'); openRequest(r.id);
+        }) }, 'Отправить')));
+      name.focus({ preventScroll: true });
+    } }, r.book);
+    row.append(el('div', { class: 'btns' }, open));
+    return card;
+  }
   const isPhoto = (u) => /^https:\/\/avatars\.mds\.yandex\.net\//.test(String(u || ''));
   // «Ещё похожие — по фото»: товары из поиска картинок, нажатие открывает страницу товара
   function galleryCard(list) {
@@ -1104,7 +1137,7 @@
     const parts = [el('div', { class: 'card' }, el('span', { class: pillClass(r.status) }, r.statusText),
       ...(live ? [r.status === 'checking' ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Проверяем оплату.') : stages(r)] : []))];
     const items = r.items || [];
-    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map((it, i) => itemCard(it, i, r.category)));
+    if (items.length) parts.push(el('h2', {}, `Подборка · ${items.length}`), ...items.map((it, i) => withBook(itemCard(it, i, r.category), r, i)));
     const gal = items.length ? galleryCard(r.gallery) : null;
     if (gal) parts.push(gal);
     // Итоги ИИ-звонков
