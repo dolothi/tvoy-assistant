@@ -4155,6 +4155,11 @@
   <div id="accBody"></div>
 </section>
 
+<section class="screen" id="support">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/></svg></span><div><b>Сообщить о проблеме</b><small>Прочитает человек из команды</small></div></div>
+  <div id="supBody"></div>
+</section>
+
 <section class="screen" id="business">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-8l-4.5 3.5v-3.5H4z"/><path d="M8.5 11.2l2.3 2.2 4.4-4.6"/></svg></span><div><b>Бизнес-ассистент</b><small>ИИ-сотрудник в вашей личке Telegram</small></div></div>
   <div id="bizBody"></div>
@@ -4265,7 +4270,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4279,7 +4284,7 @@
     else if (screen === 'request') openRequests();
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
-    else if (screen === 'plans' && planFrom === 'account') openAccount();
+    else if ((screen === 'plans' && planFrom === 'account') || screen === 'support') openAccount();
     else if (screen === 'consent' && consentFrom === 'review') openReview();
     else home();
   };
@@ -4635,11 +4640,45 @@
   const ask2 = (t, yes) => (tg ? tg.showConfirm(t, (ok) => ok && yes()) : confirm(t) && yes());
   let toastT;
   const toast = (t) => { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('on'), 2600); };
-  // Поддержка живёт в чате с ботом: работает, даже когда у приложения нет связи с сервером
-  const openSupport = () => {
+  // Нет связи с сервером — пишем через чат. Приложение закрываем: оно лежит поверх чата, и ответа бота не видно
+  const supportChat = () => {
     const u = 'https://t.me/' + ((schema && schema.bot) || 'tvoy_assistant_bot') + '?start=support';
-    haptic(); tg && tg.openTelegramLink ? tg.openTelegramLink(u) : openUrl(u);
+    haptic();
+    if (!tg || !tg.openTelegramLink) return openUrl(u);
+    tg.openTelegramLink(u);
+    setTimeout(() => { try { tg.close(); } catch {} }, 300);
   };
+  let supDraft = '';
+  function openSupport() {
+    haptic();
+    if (!online) return supportChat();
+    if (needConsent()) return showConsent(openSupport);
+    show('support');
+    let file = null;
+    const t = el('textarea', { rows: '5', maxlength: '1500', placeholder: 'Что вы делали и что пошло не так?', 'aria-label': 'Описание проблемы', oninput: () => { supDraft = t.value; } });
+    t.value = supDraft;
+    const pick = el('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: () => { file = pick.files[0] || null; add.textContent = file ? '✓ Скриншот прикреплён' : 'Прикрепить скриншот'; } });
+    const add = el('button', { class: 'btn', type: 'button', onclick: () => pick.click() }, 'Прикрепить скриншот');
+    $('supBody').replaceChildren(el('div', { class: 'field' }, t), el('div', { class: 'btns' }, add), pick,
+      el('p', { class: 'note' }, 'Ответ придёт в чат с ботом. Пароли и данные карты не присылайте.'));
+    setMain('Отправить', () => withBusy(async () => {
+      const text = t.value.trim();
+      if (!text && !file) return say('Опишите, что случилось, или прикрепите скриншот.');
+      if (text) {
+        const r = await api('/api/support', { method: 'POST', body: { text } });
+        if (r.error) return say(r.text || 'Не получилось отправить');
+        t.value = supDraft = ''; // текст ушёл: при сбое со скриншотом второй раз его не шлём
+      }
+      if (file) {
+        const img = await shrink(file);
+        const r = await api('/api/support/photo', { method: 'POST', raw: img, type: img.type || 'image/jpeg' });
+        if (r.error) return say(r.text || 'Скриншот не отправился');
+      }
+      haptic('success');
+      $('supBody').replaceChildren(el('div', { class: 'done' }, el('h3', {}, 'Передали команде'), el('p', { class: 'note' }, 'Ответ придёт в чат с ботом.')));
+      setMain('Готово', () => openAccount());
+    }));
+  }
   const openUrl = (u) => { if (!/^https?:\/\//.test(u || '')) return; tg ? tg.openLink(u) : window.open(u, '_blank', 'noopener'); };
   async function api(path, { method = 'GET', body, raw, type } = {}) {
     const headers = { Authorization: 'tma ' + tg.initData };
@@ -4669,7 +4708,7 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account' };
+  const TAB_OF = { home: 'home', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
     const on = online && ['home', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
@@ -5646,7 +5685,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           document.querySelectorAll('.screen').forEach((n) => n.classList.remove('on'));
           $('home').classList.add('on');
           $('activeBox').replaceChildren(el('div', { class: 'card' }, el('h3', {}, 'Нет связи с сервером'), el('p', { class: 'pre' }, e.message),
-            el('div', { class: 'btns' }, el('button', { class: 'btn primary', type: 'button', onclick: () => { $('activeBox').replaceChildren(); retry(); } }, 'Повторить'), el('button', { class: 'btn', type: 'button', onclick: openSupport }, 'Сообщить о проблеме'))));
+            el('div', { class: 'btns' }, el('button', { class: 'btn primary', type: 'button', onclick: () => { $('activeBox').replaceChildren(); retry(); } }, 'Повторить'), el('button', { class: 'btn', type: 'button', onclick: supportChat }, 'Сообщить о проблеме'))));
         });
         if (online) retry();
         else route();
