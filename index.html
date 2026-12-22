@@ -358,6 +358,7 @@
     <div class="step"><span class="num">03</span><div><span id="step3">Готовая подборка в чате</span><small>ИИ отбирает лучшие варианты и объясняет выбор</small></div></div>
   </div>
   <p class="foot intro">Деньги за бронь вы платите напрямую — мы их не держим</p>
+  <div class="btns" style="justify-content:center"><button class="btn" id="helpBtn" type="button">🛟 Сообщить о проблеме</button></div>
 </section>
 
 <section class="screen" id="form">
@@ -894,6 +895,12 @@
   const ask2 = (t, yes) => (tg ? tg.showConfirm(t, (ok) => ok && yes()) : confirm(t) && yes());
   let toastT;
   const toast = (t) => { const n = $('toast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('on'), 2600); };
+  // Поддержка живёт в чате с ботом: работает, даже когда у приложения нет связи с сервером
+  const openSupport = () => {
+    const u = 'https://t.me/' + ((schema && schema.bot) || 'tvoy_assistant_bot') + '?start=support';
+    haptic(); tg && tg.openTelegramLink ? tg.openTelegramLink(u) : openUrl(u);
+  };
+  $('helpBtn').onclick = openSupport;
   const openUrl = (u) => { if (!/^https?:\/\//.test(u || '')) return; tg ? tg.openLink(u) : window.open(u, '_blank', 'noopener'); };
   async function api(path, { method = 'GET', body, raw, type } = {}) {
     const headers = { Authorization: 'tma ' + tg.initData };
@@ -1243,6 +1250,7 @@
           el('button', { class: 'btn primary', type: 'button', onclick: () => { haptic(); tg ? tg.openTelegramLink(shareUrl) : openUrl(shareUrl); } }, '📤 Пригласить друга'),
           copyBtn(iv.link, 'Ссылка', 'Копировать ссылку'))));
     }
+    parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: openSupport }, '🛟 Сообщить о проблеме'));
     if (me.manager) parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => tg ? tg.openTelegramLink('https://t.me/' + me.manager) : openUrl('https://t.me/' + me.manager) }, `Вопросы — @${me.manager}`));
     box.replaceChildren(...parts);
   }
@@ -1876,7 +1884,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           document.querySelectorAll('.screen').forEach((n) => n.classList.remove('on'));
           $('home').classList.add('on');
           $('activeBox').replaceChildren(el('div', { class: 'card' }, el('h3', {}, 'Нет связи с сервером'), el('p', { class: 'pre' }, e.message),
-            el('div', { class: 'btns' }, el('button', { class: 'btn primary', type: 'button', onclick: () => { $('activeBox').replaceChildren(); retry(); } }, 'Повторить'))));
+            el('div', { class: 'btns' }, el('button', { class: 'btn primary', type: 'button', onclick: () => { $('activeBox').replaceChildren(); retry(); } }, 'Повторить'), el('button', { class: 'btn', type: 'button', onclick: openSupport }, 'Сообщить о проблеме'))));
         });
         if (online) retry();
         else route();
