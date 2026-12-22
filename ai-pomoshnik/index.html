@@ -126,7 +126,7 @@
   .ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
   .ticks b { color: var(--ink); }
   .who { color: var(--soft); font-size: 14px; }
-  @media (max-width: 800px) { .biz { grid-template-columns: 1fr; gap: 24px; padding: 26px 20px; border-radius: 22px; } .biz .btn { width: 100%; padding-inline: 14px; } }
+  @media (max-width: 800px) { .biz { grid-template-columns: 1fr; gap: 24px; padding: 26px 20px; border-radius: 22px; } .biz .btn { width: 100%; padding-inline: 14px; } .biz .btn + .btn { margin-top: 10px; } }
   @media (max-width: 600px) { header.top .btn.small { padding: 8px 12px; font-size: 13px; white-space: nowrap; } .hero { padding: 34px 22px; border-radius: 22px; } .vs td, .vs th { padding: 10px; font-size: 14px; } }
 </style>
 </head>
@@ -146,7 +146,7 @@
         <a class="btn ghost" href="#business">Для бизнеса</a>
         <a class="btn ghost" href="#how">Как это работает</a>
       </div>
-      <ul><li>Подборка за 1–3 минуты</li><li>Реальные объявления, а не советы</li><li>Без звонков и переписки</li><li>Деньги за аренду — владельцу напрямую</li></ul>
+      <ul><li>Подборка за 1–3 минуты</li><li>Реальные объявления, а не советы</li><li>Ссылка на каждый вариант</li><li>Деньги за аренду — владельцу напрямую</li></ul>
     </div>
 
     <section id="what">
@@ -193,8 +193,9 @@
           <li><b>Не мешает вам.</b> Ответили клиенту сами — ассистент в этом чате замолчит.</li>
         </ul>
         <div class="price">4 990 ₽ <small>/ мес · до 300 диалогов</small></div>
-        <a class="btn main" href="https://t.me/tvoy_assistant_bot?start=business">Подключить бизнес-ассистента</a>
-        <p class="note">Настроить и проверить ответы можно до оплаты. Telegram Premium не нужен.</p>
+        <a class="btn main" href="https://t.me/tvoy_assistant_bot?start=demo">Попробовать пример</a>
+        <a class="btn ghost" href="https://t.me/tvoy_assistant_bot?start=business">Настроить своего</a>
+        <p class="note">Пример — без анкеты: пишете как клиент и видите, что получает мастер. Настроить и проверить ответы можно до оплаты. Telegram Premium не нужен.</p>
       </div>
       <div class="chat" aria-label="Пример переписки клиента с бизнес-ассистентом">
         <div class="who">Пример: личка мастера маникюра</div>

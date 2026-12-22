@@ -339,7 +339,7 @@
     <h1 id="heroTitle">Опишите задачу —<br>пришлём лучшие варианты</h1>
     <p id="heroText">Ищем на Авито, ЦИАН, маркетплейсах и Яндекс Картах. ИИ отбирает лучшее и объясняет, почему.</p>
     <div class="cta"><span class="badge" id="offer">3 дня бесплатно</span><button class="plans-btn" id="plansBtn" type="button">Тарифы</button></div>
-    <div class="perks"><span class="perk">Подборка за пару минут</span><span class="perk">Без звонков и переписки</span><span class="perk">Деньги — владельцу напрямую</span></div>
+    <div class="perks"><span class="perk">Подборка за пару минут</span><span class="perk">Ссылка на каждый вариант</span><span class="perk">Деньги — владельцу напрямую</span></div>
   </div>
 
   <div id="activeBox"></div>
@@ -354,7 +354,7 @@
   <h2 class="classic">Как это работает</h2>
   <div class="steps classic">
     <div class="step"><span class="num">01</span><div>Короткая заявка<small>Минута — и задача у нас</small></div></div>
-    <div class="step"><span class="num">02</span><div>Ищем и звоним<small>Ищем на Авито, ЦИАН, Ozon, Wildberries, Яндекс Картах</small></div></div>
+    <div class="step"><span class="num">02</span><div>Ищем варианты<small>Ищем на Авито, ЦИАН, Ozon, Wildberries, Яндекс Картах</small></div></div>
     <div class="step"><span class="num">03</span><div><span id="step3">Готовая подборка в чате</span><small>ИИ отбирает лучшие варианты и объясняет выбор</small></div></div>
   </div>
   <p class="foot intro">Деньги за бронь вы платите напрямую — мы их не держим</p>
@@ -582,7 +582,7 @@
           el('div', { class: 'body' },
             el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' },
               ...(period === 'year' ? [el('span', { class: 'old' }, rub(p.price * 12))] : []), rub(price), el('small', {}, period === 'year' ? ' / год' : ' / мес'))),
-            el('ul', {}, el('li', {}, p.tasks), el('li', {}, p.calls),
+            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '',
               el('li', {}, period === 'year' ? `${12 - ym} ${12 - ym === 1 ? 'месяц' : 12 - ym < 5 ? 'месяца' : 'месяцев'} в подарок · ≈ ${rub(Math.round(price / 12))} в месяц` : `≈ ${Math.round(p.price / 30)} ₽ в день`))));
       });
       if (schema.single) {
@@ -593,7 +593,7 @@
             el('span', { class: 'radio' }),
             el('div', { class: 'body' },
               el('div', { class: 'head' }, el('b', {}, 'Одна задача'), el('span', { class: 'price' }, rub(s1.price))),
-              el('ul', {}, el('li', {}, 'Одна заявка и готовая подборка'), el('li', {}, `До ${s1.calls} ИИ-звонков по ней`),
+              el('ul', {}, el('li', {}, 'Одна заявка и готовая подборка'), s1.calls ? el('li', {}, `До ${s1.calls} ИИ-звонков по ней`) : '',
                 el('li', {}, `Использовать в течение ${s1.days} дней · пригодится и сверх лимита тарифа`)))));
       }
       $('planList').replaceChildren(...cards);
@@ -1189,7 +1189,7 @@
     if (u) {
       const meter = (label, used, limit) => [el('div', { class: 'row2' }, el('span', {}, label), el('b', {}, `${used} из ${limit ?? '∞'}`)),
         el('div', { class: 'meter' }, el('i', { style: `width:${limit ? Math.min(100, Math.round((used / limit) * 100)) : 6}%` }))];
-      parts.push(el('div', { class: 'card' }, el('h3', {}, 'Лимиты'), ...meter('Задач сегодня', u.tasksToday, u.tasksLimit), ...meter('ИИ-звонков за 30 дней', u.callsUsed, u.callsLimit)));
+      parts.push(el('div', { class: 'card' }, el('h3', {}, 'Лимиты'), ...meter('Задач сегодня', u.tasksToday, u.tasksLimit), ...(u.callsLimit ? meter('ИИ-звонков за 30 дней', u.callsUsed, u.callsLimit) : [])));
     }
     if (me.credits && a.kind !== 'single') parts.push(el('div', { class: 'card' }, el('h3', {}, '🎟 Разовые задачи'),
       el('p', { class: 'pre' }, `Осталось ${me.credits.n} — до ${me.credits.until}. Пригодятся, если дневной лимит тарифа закончится.`)));
@@ -1232,7 +1232,7 @@
     const parts = [
       el('div', { class: 'card' }, el('span', { class: 'pill' }, p.kind === 'single' ? (p.title || 'Одна задача') : `${p.title || `Тариф «${p.plan.title}»`} · ${p.days} дней`),
         el('div', { class: 'amount', style: 'margin-top:10px' }, rub(p.amount)),
-        el('p', { class: 'pre', style: 'margin-top:4px' }, p.what ? p.what[0].toUpperCase() + p.what.slice(1) : `${p.plan.tasks} · ${p.plan.calls}`)),
+        el('p', { class: 'pre', style: 'margin-top:4px' }, p.what ? p.what[0].toUpperCase() + p.what.slice(1) : [p.plan.tasks, p.plan.calls].filter(Boolean).join(' · '))),
       el('div', { class: 'card' }, ...rows),
       el('div', { class: 'paynote' }, el('p', {}, '1. Скопируйте номер. 2. Переведите сумму по СБП в приложении банка. 3. Прикрепите скриншот перевода.'),
         el('p', {}, `Проверяем переводы вручную: днём обычно быстро, ночью — утром. Как только увидим — ${p.kind === 'single' ? 'задачу можно будет отправить' : 'включим тариф'} и напишем в чат.`),
@@ -1514,7 +1514,8 @@
         el('div', { class: 'card' }, el('h3', {}, 'Отвечает клиентам, пока вы работаете'),
           el('div', { class: 'stages' }, ...['Рассказывает об услугах, товарах, ценах и доставке', 'Записывает на свободное время, переносит и отменяет', 'Читает ваш сайт и отправляет клиенту нужную ссылку', 'Чего не знает — передаёт вам, а не выдумывает', 'Замолкает, если вы ответили сами'].map((t) => el('div', { class: 'stage done' }, t)))),
         el('div', { class: 'card' }, el('div', { class: 'amount' }, rub(biz.price)), el('p', { class: 'pre', style: 'margin-top:4px' }, `в месяц · до ${biz.dialogs} диалогов · без автопродления`)),
-        el('div', { class: 'paynote' }, el('p', {}, '1. Расскажите о своём деле. 2. Проверьте ассистента. 3. Оплатите. 4. Подключите к личке.'), el('p', {}, 'Настроить и проверить можно до оплаты. Telegram Premium не нужен.')));
+        el('div', { class: 'paynote' }, el('p', {}, '1. Расскажите о своём деле. 2. Проверьте ассистента. 3. Оплатите. 4. Подключите к личке.'), el('p', {}, 'Настроить и проверить можно до оплаты. Telegram Premium не нужен.')),
+        ...(biz.demo ? [el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openBizTest(true); } }, '💅 Попробовать на примере салона')] : []));
       return setMain(bizDraft ? 'Продолжить настройку' : 'Настроить', () => openBizEdit());
     }
     const shop = biz.profile.kind === 'shop';
@@ -1731,11 +1732,11 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
   }
 
   // Проверка: мастер пишет как клиент
-  function openBizTest() {
+  function openBizTest(demo = false) {
     const log = $('bizLog');
     const bubble = (cls, t) => { const n = el('div', { class: 'msg ' + cls }, t); log.append(n); n.scrollIntoView({ block: 'end' }); return n; };
-    log.replaceChildren(el('div', { class: 'msg note2' }, biz.profile.kind === 'shop' ? `Пишите как покупатель: спросите цену, размер, доставку.${biz.site && biz.site.reading ? ' Сайт ещё читаю — про товары с него спросите через пару минут.' : ''}` : 'Пишите как клиент: спросите цену или попросите записать. Настоящих записей не будет.'));
-    post('/api/business/test', { reset: true }).catch(() => {});
+    log.replaceChildren(el('div', { class: 'msg note2' }, demo ? 'Это ассистент Анны, мастера маникюра. Представьте, что вы её клиент: спросите цену, запишитесь. Запись ненастоящая.' : biz.profile.kind === 'shop' ? `Пишите как покупатель: спросите цену, размер, доставку.${biz.site && biz.site.reading ? ' Сайт ещё читаю — про товары с него спросите через пару минут.' : ''}` : 'Пишите как клиент: спросите цену или попросите записать. Настоящих записей не будет.'));
+    post('/api/business/test', { reset: true, ...(demo ? { demo } : {}) }).catch(() => {});
     show('biztest');
     setMain('', null);
     const inp = $('bizMsg');
@@ -1748,14 +1749,14 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
       bubble('me', v);
       const dots = bubble('ai', 'печатает…');
       try {
-        const r = await post('/api/business/test', { text: v });
+        const r = await post('/api/business/test', { text: v, ...(demo ? { demo } : {}) });
         if (r.error) { dots.className = 'msg note2'; dots.textContent = r.text; }
-        else { if (r.reply) dots.textContent = r.reply; else dots.remove(); if (r.note) bubble('note2', r.note); }
+        else { if (r.reply) dots.textContent = r.reply; else dots.remove(); if (r.note) bubble('note2', demo ? `Мастеру в это время приходит:\n${r.note}` : r.note); }
       } catch (e) { dots.className = 'msg note2'; dots.textContent = e.message; }
       wait = false;
     };
-    const s = biz.profile.services[0];
-    $('bizHints').replaceChildren(...(biz.profile.kind === 'shop' ? [s ? `Сколько стоит ${s.name.toLowerCase()}?` : 'Что у вас есть?', 'Как доставляете?', 'Скиньте ссылку на сайт'] : [`Сколько стоит ${s.name.toLowerCase()}?`, 'Когда есть свободное время?', 'Где вы находитесь?']).map((t) => el('button', { class: 'chip', type: 'button', onclick: () => { haptic(); send(t); } }, t)));
+    const s = demo ? null : biz.profile.services[0];
+    $('bizHints').replaceChildren(...(demo ? biz.demo.asks : biz.profile.kind === 'shop' ? [s ? `Сколько стоит ${s.name.toLowerCase()}?` : 'Что у вас есть?', 'Как доставляете?', 'Скиньте ссылку на сайт'] : [`Сколько стоит ${s.name.toLowerCase()}?`, 'Когда есть свободное время?', 'Где вы находитесь?']).map((t) => el('button', { class: 'chip', type: 'button', onclick: () => { haptic(); send(t); } }, t)));
     $('bizSend').onclick = () => { haptic(); send(); };
     inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); send(); } };
   }

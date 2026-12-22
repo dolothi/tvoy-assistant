@@ -9,27 +9,27 @@
       "title": "Lite",
       "price": 1190,
       "tasks": "до 5 задач в день",
-      "calls": "5 ИИ-звонков в месяц"
+      "calls": null
     },
     {
       "id": "standard",
       "title": "Standard",
       "price": 2490,
       "tasks": "до 10 задач в день",
-      "calls": "15 ИИ-звонков в месяц"
+      "calls": null
     },
     {
       "id": "unlimited",
       "title": "Max",
       "price": 3990,
       "tasks": "задачи без дневного лимита",
-      "calls": "25 ИИ-звонков в месяц"
+      "calls": null
     }
   ],
   "yearMonths": 10,
   "single": {
     "price": 290,
-    "calls": 3,
+    "calls": 0,
     "days": 60
   },
   "refDays": 5,
