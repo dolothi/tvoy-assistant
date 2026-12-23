@@ -3866,6 +3866,18 @@
   .pick.empty input { color: transparent; }
   .pick.empty input:focus { color: var(--text); }
   .pick.empty input:focus + .ph { display: none; }
+  .wdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .wdays .chip { padding: 10px 0; text-align: center; }
+  .part { padding: 12px 0; border-top: 1px solid var(--line); }
+  .part:first-of-type { border-top: 0; padding-top: 0; }
+  .part .row2 { align-items: center; margin-bottom: 8px; }
+  .part .row2 button { width: 40px; height: 40px; border: 0; background: none; color: var(--hint); font-size: 20px; cursor: pointer; }
+  .part textarea { min-height: 76px; }
+  .kinds { display: grid; gap: 8px; }
+  .kinds button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; text-align: left; border: 1px solid #d3e1f5; border-radius: 16px; background: #fbfdff; color: var(--text); font: inherit; cursor: pointer; }
+  .kinds i { flex: none; font-style: normal; font-size: 22px; }
+  .kinds b, .kinds small { display: block; font-size: 15px; }
+  .kinds small { color: var(--hint); font-size: 12.5px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .two small, .field small { display: block; color: var(--hint); font-size: 12px; margin: 0 0 5px 4px; }
   .nights { color: var(--accent); font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
@@ -3938,10 +3950,10 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   /* ---------- режим с API: вкладки, заявки, оплата ---------- */
   .tabs { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: none; z-index: 5;
-    grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .94);
+    grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .94);
     border: 1px solid var(--line); box-shadow: 0 14px 30px -14px rgba(10, 40, 90, .45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .tabs.show { display: grid; }
-  .tab { position: relative; border: 0; background: none; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--hint); padding: 7px 0 5px;
+  .tab { position: relative; border: 0; background: none; font: inherit; font-size: 11px; font-weight: 600; color: var(--hint); padding: 7px 0 5px;
     border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: background .15s, color .15s; }
   .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .tab.on { color: var(--accent); background: var(--pale); }
@@ -3968,6 +3980,8 @@
   .deed .w small { display: block; color: var(--hint); font-size: 12.5px; }
   .deed.off .w b { text-decoration: line-through; color: var(--hint); }
   .deed .w b { font-weight: 600; }
+  .deed.rest .w b { color: var(--hint); }
+  .deed .open { width: auto; height: auto; min-height: 44px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: left; font-size: 15px; }
   .deed button { width: 40px; height: 40px; flex: none; border-radius: 12px; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--accent); font: inherit; font-size: 16px; cursor: pointer; }
   .deed button + button { margin-left: -6px; }
   .deed button.del { color: #c8333a; }
@@ -4085,8 +4099,12 @@
   .msg .pic + span { display: block; margin-top: 6px; }
   .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .round[hidden] { display: none; }
-  #photoFile:focus-visible + textarea { outline: none; }
-  #askLine:has(#photoFile:focus-visible) #askPhoto { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .attach { display: grid; gap: 4px; padding: 2px 2px 8px; }
+  .attach label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border-radius: 16px; background: #eef4fd; color: var(--text); cursor: pointer; }
+  .attach svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .attach b, .attach small { display: block; font-size: 15px; }
+  .attach small { color: var(--hint); font-size: 12.5px; }
+  .attach:has(#photoFile:focus-visible) #attPhoto, .attach:has(#docFile:focus-visible) #attDoc { outline: 2px solid var(--accent); outline-offset: 2px; }
   .round.ghost { background: #eef4fd; color: #4a6488; }
   .round:disabled { opacity: .45; }
   .rec { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; font-size: 15px; }
@@ -4107,7 +4125,7 @@
     * { transition: none !important; }
   }
 </style>
-<script id="schema" type="application/json">{"api":"https://app.krilyaderzhavi.ru:2053","version":1,"offer":"3 дня бесплатно, тарифы от 1 190 ₽ в месяц","trialDays":3,"examples":["Дом с баней под Москвой на эти выходные, нас 8","Подбери ресторан в центре Казани завтра в 19:00 на двоих","Найди чёрный спортивный костюм оверсайз до 7000","Напомни завтра в 10 позвонить маме","Сделай презентацию о моей кофейне для арендодателя","Билеты из Москвы в Казань 15 января на поезд"],"plans":[{"id":"lite","title":"Lite","price":1190,"tasks":"до 5 задач в день","calls":null},{"id":"standard","title":"Standard","price":2490,"tasks":"до 10 задач в день","calls":null},{"id":"unlimited","title":"Max","price":3990,"tasks":"задачи без дневного лимита","calls":null}],"yearMonths":10,"single":{"price":290,"calls":0,"days":60},"refDays":5,"amenities":[{"key":"banya","title":"Баня или сауна"},{"key":"pool","title":"Бассейн"},{"key":"bbq","title":"Мангал, беседка"},{"key":"pets","title":"Можно с животными"},{"key":"kids","title":"Подходит для детей"},{"key":"parking","title":"Парковка"}],"categories":[{"id":"house","emoji":"🏡","title":"Жильё посуточно","subtitle":"Ищем дома и квартиры на Авито и Суточно.ру","sla":"за пару минут","fields":[{"key":"where","label":"Где ищем","hint":"Где ищем? Город или направление и как далеко можно ехать.\nНапример: «Подмосковье, до 100 км от МКАД» или «Казань и окрестности».","required":true},{"key":"dates","label":"Даты","hint":"Даты заезда и выезда? Например: 1.05–3.05 или 30.12–2.01.","required":true},{"key":"guests","label":"Сколько человек","hint":"Сколько человек едет (включая детей)?","required":true},{"key":"budget","label":"Бюджет за сутки, ₽","hint":"Бюджет за сутки за весь дом, в рублях? Например: 15000 или 15к.","required":true},{"key":"amenities","label":"Что обязательно","hint":"Что обязательно должно быть? Отметьте нужное и нажмите «Готово».","required":false},{"key":"wishes","label":"Пожелания","hint":"Есть ещё пожелания? Например: «отдельные спальни», «тихое место», «рядом озеро».","required":false}]},{"id":"longrent","emoji":"🔑","title":"Долгосрочная аренда","subtitle":"Ищем объявления на Авито, ЦИАН и Яндекс Недвижимости","sla":"за пару минут","fields":[{"key":"where","label":"Город и район","hint":"Где ищем? Город и район или метро.\nНапример: «Москва, рядом с метро Сокол» или «Казань, Ново-Савиновский».","required":true},{"key":"date","label":"С какого числа","hint":"С какого числа нужно заехать? Например: 15.01. Можно пропустить.","required":false},{"key":"rooms","label":"Сколько комнат","hint":"Сколько комнат? Например: «студия», 1, 2 или «не важно».","required":false},{"key":"budget","label":"Бюджет в месяц, ₽","hint":"Бюджет в месяц, в рублях? Например: 60000 или 60к.","required":true},{"key":"wishes","label":"Что ещё важно","hint":"Что ещё важно? Например: «с животными», «с мебелью», «на год», «без комиссии».","required":false}]},{"id":"restaurant","emoji":"🍽","title":"Ресторан","subtitle":"Подбираем места на Яндекс Картах — только работающие","sla":"за пару минут","fields":[{"key":"where","label":"Где","hint":"В каком городе и районе? Например: «Москва, Патриаршие» или «рядом с метро Курская».","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"time","label":"Время","hint":"Во сколько? Например: 19:30.","required":true},{"key":"guests","label":"Сколько гостей","hint":"Сколько будет гостей?","required":true},{"key":"budget","label":"Бюджет на человека, ₽","hint":"Бюджет на человека, в рублях? Например: 3000.","required":false},{"key":"wishes","label":"Кухня, повод, пожелания","hint":"Кухня, повод, пожелания? Например: «грузинская кухня, день рождения, нужен тихий зал».","required":false}]},{"id":"cinema","emoji":"🎬","title":"Кино","subtitle":"Находим сеансы на Афише и Кинопоиске","sla":"за пару минут","fields":[{"key":"where","label":"Город или кинотеатр","hint":"В каком городе? Можно указать кинотеатр или район.","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"film","label":"Фильм или жанр","hint":"Какой фильм или жанр? Например: «новый мультфильм для детей» или «что-нибудь смешное». Можно пропустить — предложим сами.","required":false},{"key":"guests","label":"Сколько билетов","hint":"Сколько нужно билетов?","required":true}]},{"id":"product","emoji":"🛍","title":"Товар","subtitle":"Ищем на сайтах магазинов, Ozon, Wildberries и Маркете, проверяем наличие","sla":"за пару минут","fields":[{"key":"item","label":"Что найти","hint":"Что нужно найти? Как можно точнее: модель, размер, цвет. Например: «робот-пылесос с влажной уборкой».","required":true},{"key":"budget","label":"До какой суммы, ₽","hint":"До какой суммы, в рублях?","required":false},{"key":"where","label":"Город доставки","hint":"Куда доставить (город)?","required":false},{"key":"wishes","label":"Характеристики и пожелания","hint":"Важные характеристики или пожелания? Например: «тихий, с гарантией, доставка до пятницы».","required":false}]},{"id":"other","emoji":"✨","title":"Другая задача","subtitle":"Находим сервисы и исполнителей","sla":"за пару минут","fields":[{"key":"task","label":"Задача","hint":"Опишите задачу своими словами: что нужно сделать, к какому сроку и на какой бюджет.\nНапример: «найти няню на вечер субботы» или «организовать день рождения на 15 человек».","required":true},{"key":"where","label":"Город","hint":"В каком городе?","required":false},{"key":"date","label":"К какому дню","hint":"К какому дню нужно? Например: 27.12.","required":false}]}]}</script>
+<script id="schema" type="application/json">{"api":"https://app.krilyaderzhavi.ru:2053","version":1,"offer":"3 дня бесплатно, тарифы от 1 190 ₽ в месяц","trialDays":3,"examples":["Дом с баней под Москвой на эти выходные, нас 8","Отель в центре Питера с завтраком на двоих с 20 по 22 января","Подбери ресторан в центре Казани завтра в 19:00 на двоих","Найди чёрный спортивный костюм оверсайз до 7000","Напомни завтра в 10 позвонить маме","Сделай презентацию о моей кофейне для арендодателя","Билеты из Москвы в Казань 15 января на поезд"],"plans":[{"id":"lite","title":"Lite","price":1190,"tasks":"до 5 задач в день","auto":false,"calls":null},{"id":"standard","title":"Standard","price":2490,"tasks":"до 10 задач в день","auto":true,"calls":null},{"id":"unlimited","title":"Max","price":3990,"tasks":"задачи без дневного лимита","auto":true,"calls":null}],"yearMonths":10,"single":{"price":290,"calls":0,"days":60},"refDays":5,"amenities":[{"key":"banya","title":"Баня или сауна"},{"key":"pool","title":"Бассейн"},{"key":"bbq","title":"Мангал, беседка"},{"key":"pets","title":"Можно с животными"},{"key":"kids","title":"Подходит для детей"},{"key":"parking","title":"Парковка"}],"categories":[{"id":"house","emoji":"🏡","title":"Жильё посуточно","subtitle":"Ищем дома и квартиры на Авито и Суточно.ру","sla":"за пару минут","fields":[{"key":"where","label":"Где ищем","hint":"Где ищем? Город или направление и как далеко можно ехать.\nНапример: «Подмосковье, до 100 км от МКАД» или «Казань и окрестности».","required":true},{"key":"dates","label":"Даты","hint":"Даты заезда и выезда? Например: 1.05–3.05 или 30.12–2.01.","required":true},{"key":"guests","label":"Сколько человек","hint":"Сколько человек едет (включая детей)?","required":true},{"key":"budget","label":"Бюджет за сутки, ₽","hint":"Бюджет за сутки за весь дом, в рублях? Например: 15000 или 15к.","required":true},{"key":"amenities","label":"Что обязательно","hint":"Что обязательно должно быть? Отметьте нужное и нажмите «Готово».","required":false},{"key":"wishes","label":"Пожелания","hint":"Есть ещё пожелания? Например: «отдельные спальни», «тихое место», «рядом озеро».","required":false}]},{"id":"longrent","emoji":"🔑","title":"Долгосрочная аренда","subtitle":"Ищем объявления на Авито, ЦИАН и Яндекс Недвижимости","sla":"за пару минут","fields":[{"key":"where","label":"Город и район","hint":"Где ищем? Город и район или метро.\nНапример: «Москва, рядом с метро Сокол» или «Казань, Ново-Савиновский».","required":true},{"key":"date","label":"С какого числа","hint":"С какого числа нужно заехать? Например: 15.01. Можно пропустить.","required":false},{"key":"rooms","label":"Сколько комнат","hint":"Сколько комнат? Например: «студия», 1, 2 или «не важно».","required":false},{"key":"budget","label":"Бюджет в месяц, ₽","hint":"Бюджет в месяц, в рублях? Например: 60000 или 60к.","required":true},{"key":"wishes","label":"Что ещё важно","hint":"Что ещё важно? Например: «с животными», «с мебелью», «на год», «без комиссии».","required":false}]},{"id":"restaurant","emoji":"🍽","title":"Ресторан","subtitle":"Подбираем места на Яндекс Картах — только работающие","sla":"за пару минут","fields":[{"key":"where","label":"Где","hint":"В каком городе и районе? Например: «Москва, Патриаршие» или «рядом с метро Курская».","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"time","label":"Время","hint":"Во сколько? Например: 19:30.","required":true},{"key":"guests","label":"Сколько гостей","hint":"Сколько будет гостей?","required":true},{"key":"budget","label":"Бюджет на человека, ₽","hint":"Бюджет на человека, в рублях? Например: 3000.","required":false},{"key":"wishes","label":"Кухня, повод, пожелания","hint":"Кухня, повод, пожелания? Например: «грузинская кухня, день рождения, нужен тихий зал».","required":false}]},{"id":"cinema","emoji":"🎬","title":"Кино","subtitle":"Находим сеансы на Афише и Кинопоиске","sla":"за пару минут","fields":[{"key":"where","label":"Город или кинотеатр","hint":"В каком городе? Можно указать кинотеатр или район.","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"film","label":"Фильм или жанр","hint":"Какой фильм или жанр? Например: «новый мультфильм для детей» или «что-нибудь смешное». Можно пропустить — предложим сами.","required":false},{"key":"guests","label":"Сколько билетов","hint":"Сколько нужно билетов?","required":true}]},{"id":"product","emoji":"🛍","title":"Товар","subtitle":"Ищем на сайтах магазинов, Ozon, Wildberries и Маркете, проверяем наличие","sla":"за пару минут","fields":[{"key":"item","label":"Что найти","hint":"Что нужно найти? Как можно точнее: модель, размер, цвет. Например: «робот-пылесос с влажной уборкой».","required":true},{"key":"budget","label":"До какой суммы, ₽","hint":"До какой суммы, в рублях?","required":false},{"key":"where","label":"Город доставки","hint":"Куда доставить (город)?","required":false},{"key":"wishes","label":"Характеристики и пожелания","hint":"Важные характеристики или пожелания? Например: «тихий, с гарантией, доставка до пятницы».","required":false}]},{"id":"other","emoji":"✨","title":"Другая задача","subtitle":"Находим сервисы и исполнителей","sla":"за пару минут","fields":[{"key":"task","label":"Задача","hint":"Опишите задачу своими словами: что нужно сделать, к какому сроку и на какой бюджет.\nНапример: «найти няню на вечер субботы» или «организовать день рождения на 15 человек».","required":true},{"key":"where","label":"Город","hint":"В каком городе?","required":false},{"key":"date","label":"К какому дню","hint":"К какому дню нужно? Например: 27.12.","required":false}]}]}</script>
 </head>
 <body>
 <button id="back">‹ Назад</button>
@@ -4194,6 +4212,16 @@
   <div id="calBody"></div>
 </section>
 
+<section class="screen" id="auto">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Автопубликации</b><small>Сами приходят вам или в ваш канал</small></div></div>
+  <div id="autoBody"></div>
+</section>
+
+<section class="screen" id="autoedit">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Настройка</b><small>Что, когда и куда присылать</small></div></div>
+  <div id="autoForm"></div>
+</section>
+
 <section class="screen" id="account">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12l3 5-9 12-9-12z"/><path d="M3 8.5h18M9.5 3.5 8 8.5l4 12 4-12-1.5-5"/></svg></span><div><b>Тариф</b><small id="accSub">Подписка и лимиты</small></div></div>
   <div id="accBody"></div>
@@ -4234,9 +4262,14 @@
 
 <div class="ask" id="ask">
   <div class="shot" id="askShot" hidden><img id="shotImg" alt="Выбранное фото"><span>Напишите, что сделать с фото, или просто отправьте</span><button type="button" id="shotDrop" aria-label="Убрать фото">×</button></div>
+  <div class="attach" id="attach" hidden>
+    <label for="photoFile" id="attPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.8-4.3 3.4 3 2.8-2.4 4 3.6"/></svg><span><b>Фото</b><small>Спросить, найти такое же, продать</small></span></label>
+    <input type="file" id="photoFile" accept="image/*" class="vh" aria-label="Прикрепить фото">
+    <label for="docFile" id="attDoc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9.5 12h5M9.5 15.5h5"/></svg><span><b>Файл</b><small>PDF, Word, Excel, CSV — до 10 МБ</small></span></label>
+    <input type="file" id="docFile" class="vh" aria-label="Прикрепить файл">
+  </div>
   <div class="line" id="askLine">
-    <label class="round ghost" id="askPhoto" for="photoFile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.4-2h5.2L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg></label>
-    <input type="file" id="photoFile" accept="image/*,.pdf,.docx,.xlsx,.csv,.txt" class="vh" aria-label="Прикрепить фото или файл">
+    <button class="round ghost" id="askPhoto" type="button" aria-label="Прикрепить фото или файл" aria-expanded="false" aria-controls="attach" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 11.3-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.4-8.4a3.5 3.5 0 0 1 4.9 4.9l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg></button>
     <textarea id="askText" rows="1" maxlength="1500" enterkeyhint="send" placeholder="Задача или вопрос" aria-label="Задача для ассистента"></textarea>
     <button class="round ghost" id="askMic" type="button" aria-label="Сказать голосом" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
     <button class="round" id="askSend" type="button" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -4250,6 +4283,7 @@
 <nav class="tabs" id="tabs">
   <button class="tab" type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-8l-4.5 3.5v-3.5H4z"/></svg>Ассистент</button>
   <button class="tab" type="button" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Планы</button>
+  <button class="tab" type="button" data-tab="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg>Авто</button>
   <button class="tab" type="button" data-tab="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>Заявки<i class="dot" id="reqDot"></i></button>
   <button class="tab" type="button" data-tab="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12l3 5-9 12-9-12z"/><path d="M3 8.5h18"/></svg>Тариф</button>
 </nav>
@@ -4318,7 +4352,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4330,6 +4364,7 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
+    else if (screen === 'autoedit' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
     else if ((screen === 'plans' && planFrom === 'account') || screen === 'support') openAccount();
@@ -4377,7 +4412,7 @@
           el('div', { class: 'body' },
             el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' },
               ...(period === 'year' ? [el('span', { class: 'old' }, rub(p.price * 12))] : []), rub(price), el('small', {}, period === 'year' ? ' / год' : ' / мес'))),
-            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '',
+            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '', p.auto ? el('li', {}, 'Автопубликации себе и в канал') : '',
               el('li', {}, period === 'year' ? `${12 - ym} ${12 - ym === 1 ? 'месяц' : 12 - ym < 5 ? 'месяца' : 'месяцев'} в подарок · ≈ ${rub(Math.round(price / 12))} в месяц` : `≈ ${Math.round(p.price / 30)} ₽ в день`))));
       });
       if (schema.single) {
@@ -4764,9 +4799,9 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', calendar: 'calendar', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', calendar: 'calendar', auto: 'auto', autoedit: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
-    const on = online && ['home', 'calendar', 'requests', 'account'].includes(screen);
+    const on = online && ['home', 'calendar', 'auto', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
     $('ask').classList.toggle('show', screen === 'home' && (me ? chatOn() : early));
     document.querySelectorAll('.tab').forEach((t) => {
@@ -4778,7 +4813,7 @@
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     haptic();
     const id = t.dataset.tab;
-    afterMe(id === 'home' ? home : id === 'requests' ? openRequests : id === 'calendar' ? () => openCalendar() : openAccount);
+    afterMe(id === 'home' ? home : id === 'requests' ? openRequests : id === 'calendar' ? () => openCalendar() : id === 'auto' ? openAuto : openAccount);
   }));
 
   // Кто я, тариф, активная заявка
@@ -4894,7 +4929,8 @@
       ...(cost ? [el('div', { class: 'cost' }, cost)] : []),
       ...(it.stockText ? [el('p', {}, (it.stock === 'yes' || it.stock === 'cart' ? '✅ ' : it.stock === 'order' ? '🕒 ' : '❔ ') + it.stockText)] : []),
       ...(it.why ? [el('p', {}, '💬 ', it.why)] : it.about ? [el('p', {}, it.about)] : []),
-      ...(meta ? [el('div', { class: 'meta' }, meta)] : [])];
+      ...(meta ? [el('div', { class: 'meta' }, meta)] : []),
+      ...(it.ad ? [el('div', { class: 'meta', style: 'font-size:11px;overflow-wrap:anywhere' }, it.ad)] : [])];
     const foot = btns.length ? [el('div', { class: 'btns' }, ...btns)] : [];
     // Фото товара — миниатюра из поиска картинок Яндекса; не загрузилась — карточка без фото
     if (isPhoto(it.photo)) {
@@ -5027,7 +5063,7 @@
   }
   // Переслать подборку: обычное «Поделиться» Telegram, с подписью бота
   function share(r) {
-    const lines = (r.items || []).slice(0, 5).map((it, i) => `${i + 1}. ${it.title}${it.priceText || it.price ? ` — ${it.priceText || rub(it.price)}` : ''}${it.url || it.mapUrl ? `\n${it.url || it.mapUrl}` : ''}`);
+    const lines = (r.items || []).slice(0, 5).map((it, i) => `${i + 1}. ${it.title}${it.priceText || it.price ? ` — ${it.priceText || rub(it.price)}` : ''}${it.url || it.mapUrl ? `\n${it.direct || it.url || it.mapUrl}` : ''}`);
     const text = `${r.title}: подборка\n\n${lines.join('\n\n')}\n\nПодобрал ИИ-ассистент`;
     const url = `https://t.me/share/url?url=${encodeURIComponent('https://t.me/' + (schema.bot || 'tvoy_assistant_bot'))}&text=${encodeURIComponent(text)}`;
     tg && tg.openTelegramLink ? tg.openTelegramLink(url) : openUrl(url);
@@ -5122,6 +5158,15 @@
       ...(me && me.offerUrl ? [btn('Условия и возврат (оферта)', () => openUrl(me.offerUrl))] : []),
       el('label', { class: 'btn main', for: 'proofFile', style: 'margin-top:12px' }, 'Прикрепить скриншот перевода'),
     ];
+    if (p.payUrl) {
+      parts.splice(1, parts.length - 1,
+        btn(`Оплатить ${rub(p.amount)}`, () => openUrl(p.payUrl), 'main'),
+        el('div', { class: 'paynote' }, el('p', {}, `Картой или по СБП. ${p.kind === 'single' ? 'Задачу можно будет отправить' : 'Тариф включится сам'} через минуту после оплаты, напишем в чат. Автопродления нет.`),
+          ...(p.trialNote ? [el('p', {}, p.trialNote)] : []),
+          ...(me && me.offerUrl ? [el('p', {}, 'Оплачивая, вы принимаете условия оферты: там же — как вернуть деньги.')] : [])),
+        ...(me && me.offerUrl ? [btn('Условия и возврат (оферта)', () => openUrl(me.offerUrl))] : []));
+      return $('payBody').replaceChildren(...parts);
+    }
     if (!phone) parts.splice(1, 1, el('div', { class: 'paynote' }, el('p', {}, `Реквизиты уточните у менеджера${p.manager ? `: @${p.manager}` : ''}.`)));
     $('payBody').replaceChildren(...parts);
   }
@@ -5155,7 +5200,8 @@
         haptic('success');
         $('payBody').replaceChildren(el('div', { class: 'done', style: 'padding:30px 10px' },
           el('h3', {}, 'Скриншот отправлен'), el('p', { class: 'note' }, r.text || 'Проверим перевод и включим тариф.')));
-        if (payFrom === 'business') setMain('К бизнес-ассистенту', openBusiness);
+        if (payFrom === 'auto') setMain('К автопубликациям', openAuto);
+        else if (payFrom === 'business') setMain('К бизнес-ассистенту', openBusiness);
         else setMain('Мой тариф', openAccount);
         loadMe().catch(() => {});
       } finally { if (lbl && lbl.isConnected) lbl.textContent = 'Прикрепить скриншот перевода'; }
@@ -5235,6 +5281,7 @@
       // Ссылки на источники в ответе — нажимаются
       dots.replaceChildren(...String(r.text || 'Готово').split(/(https?:\/\/\S+)/).map((t, i) => (i % 2 ? el('a', { href: t, onclick: (e) => { e.preventDefault(); openUrl(t); } }, t.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0]) : t)));
       if (screen === 'home' && !calm) dots.scrollIntoView({ block: dots.offsetHeight > innerHeight * 0.5 ? 'start' : 'end' }); // текст длиннее «Читаю…» — не прячем под полем ввода
+      if (r.auto) autoButtons(r.auto);
       if (r.plans) put(el('div', { class: 'btns' }, btn('Выбрать тариф', openPlans, 'primary')));
       if (r.kind === 'plan') { haptic('success'); put(el('div', { class: 'btns' }, btn('Открыть планы', () => openCalendar()))); }
       if (r.kind === 'sent') { haptic('success'); follow(r.id, dots); }
@@ -5248,6 +5295,27 @@
     }
     chatWait = false;
   }
+  // Куда присылать новую автопубликацию
+  function autoButtons(a) {
+    const go = (channel) => () => withBusy(async () => {
+      const r = await post(`/api/auto/${a.id}/on`, { channel });
+      if (r.error) return toast(r.text);
+      haptic('success');
+      box.remove();
+      bubble('ai', r.text);
+      put(el('div', { class: 'btns' }, ...(r.pay ? [btn('Оплатить', payAuto, 'primary')] : []), btn('Все автопубликации', openAuto)));
+    });
+    const box = el('div', { class: 'btns' }, btn('Присылать мне в Telegram', go(null), 'primary'), ...a.channels.map((c) => btn(`В канал «${c.title}»`, go(c.id))),
+      btn('Подключить канал', () => openTg(a.connect)));
+    put(box);
+  }
+  const openTg = (u) => (tg && tg.openTelegramLink ? tg.openTelegramLink(u) : openUrl(u));
+  const payAuto = () => withBusy(async () => {
+    const r = await post('/api/plan', { plan: 'auto' });
+    if (r.error) return say(r.text || 'Не получилось открыть оплату');
+    openPay(r);
+    payFrom = 'auto';
+  });
   // Фото: уменьшаем на телефоне и отправляем вместе с просьбой. Сами снимки нигде не храним
   let shot = null;
   function dropShot() {
@@ -5255,12 +5323,21 @@
     shot = null; $('askShot').hidden = true; $('shotImg').removeAttribute('src'); syncMic();
   }
   $('shotDrop').addEventListener('click', () => { haptic(); dropShot(); });
-  $('photoFile').addEventListener('change', (e) => {
+  // Скрепка открывает выбор: фото или файл. Файлы берём любые — что не читаем, скажет сервер
+  const attach = (on) => { $('attach').hidden = !on; $('askPhoto').setAttribute('aria-expanded', String(on)); };
+  $('askPhoto').addEventListener('click', () => {
+    haptic();
+    if (me.chat.photo && me.chat.files) return attach($('attach').hidden);
+    $(me.chat.photo ? 'photoFile' : 'docFile').click();
+  });
+  for (const id of ['photoFile', 'docFile']) $(id).addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
+    attach(false);
     if (f) takeShot(f);
   });
   async function takeShot(f) {
+    if (/^image\//.test(f.type) && !(me && me.chat && me.chat.photo)) return toast('Фото пока не разбираю — опишите словами');
     if (needConsent()) return showConsent(() => { home(); takeShot(f); }, 'Принять и продолжить');
     if (!/^image\//.test(f.type) && !/\.(?:jpe?g|png|webp|heic|heif)$/i.test(f.name)) return sendDoc(f);
     const blob = await shrink(f, 1280);
@@ -5269,7 +5346,7 @@
     shot = { blob, url: URL.createObjectURL(blob) };
     $('shotImg').src = shot.url; $('askShot').hidden = false; syncMic();
   }
-  const sendAsk = () => (shot ? sendShot : sendChat)($('askText').value);
+  const sendAsk = () => (attach(false), shot ? sendShot : sendChat)($('askText').value);
   function sendShot(raw) {
     const text = String(raw || '').trim().slice(0, 700);
     const s = shot;
@@ -5343,8 +5420,8 @@
   const syncMic = () => {
     const mic = (me ? me.chat && me.chat.voice : early) && !$('askText').value.trim() && !shot;
     $('askMic').hidden = !mic;
-    $('askPhoto').hidden = !(me && me.chat && me.chat.photo);
-    $('photoFile').disabled = $('askPhoto').hidden;
+    $('askPhoto').hidden = !(me && me.chat && (me.chat.photo || me.chat.files));
+    if ($('askPhoto').hidden) attach(false);
     $('askSend').hidden = !!mic;
   };
   const grow = () => { const t = $('askText'); t.style.height = '44px'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; syncMic(); };
@@ -5492,7 +5569,8 @@
     const dayTitle = `${calDay === d.today ? 'Сегодня, ' : ''}${Number(calDay.slice(8))} ${MONTHS_OF[m - 1]}`;
     const list = el('div', { class: 'card' }, el('h3', {}, dayTitle), ...(items.length ? items.map((p) => el('div', { class: 'deed' + (p.done ? ' off' : '') },
       el('div', { class: 't' }, p.time || 'день', ...(p.end ? [el('small', {}, p.end)] : [])),
-      el('div', { class: 'w' }, el('b', {}, p.title), ...(p.info ? [el('small', {}, p.info)] : []), ...(p.repeat || p.kind === 'reminder' ? [el('small', {}, [p.kind === 'reminder' ? 'напоминание' : '', p.repeat].filter(Boolean).join(' · '))] : [])),
+      el('div', { class: 'w' }, el('b', {}, p.title), ...(p.info ? [el('small', {}, p.info)] : []), ...(p.by ? [el('small', {}, `👥 общее дело, автор: ${p.by}`)] : p.going?.length ? [el('small', {}, `👥 идут: ${p.going.join(', ')}`)] : []), ...(p.repeat || p.kind === 'reminder' ? [el('small', {}, [p.kind === 'reminder' ? 'напоминание' : '', p.repeat].filter(Boolean).join(' · '))] : [])),
+      ...(p.can ? [el('button', { type: 'button', 'aria-label': `Позвать: ${p.title}`, onclick: () => withBusy(async () => { const r = await post(`/api/plans/${p.id}/share`, {}); if (r.error) return toast(r.text); tg && tg.openTelegramLink ? tg.openTelegramLink(r.link) : openUrl(r.link); }) }, '👥')] : []),
       ...(p.repeat ? [] : [el('button', { type: 'button', 'aria-label': p.done ? 'Вернуть в дела' : 'Готово', onclick: () => calDo(`/api/plans/${p.id}/done`, {}, p.done ? 'Вернул в дела' : 'Готово') }, p.done ? '↺' : '✓')]),
       el('button', { class: 'del', type: 'button', 'aria-label': `Удалить: ${p.title}`, onclick: () => (p.client ? dropBooking(p) : p.repeat ? sure('Удалить со всеми повторами?', () => calDo(`/api/plans/${p.id}/cancel`, {}, 'Удалил')) : calDo(`/api/plans/${p.id}/cancel`, {}, 'Удалил')) }, '×')))
       : [el('p', { class: 'pre' }, 'Ничего не записано.')]));
@@ -5549,6 +5627,126 @@
   const durText = (m) => [Math.floor(m / 60) ? `${Math.floor(m / 60)} ч` : '', m % 60 ? `${m % 60} мин` : ''].filter(Boolean).join(' ');
   const btn = (text, onclick, cls = '') => el('button', { class: 'btn ' + cls, type: 'button', onclick: () => { haptic(); onclick(); } }, text);
   const post = (path, body) => api(path, { method: 'POST', body });
+
+  // ---------- автопубликации: список и настройка ----------
+  const AUTO_KINDS = [
+    ['weather', '🌤', 'Погода', 'Прогноз на день в вашем городе'],
+    ['rates', '💱', 'Курс валют', 'Официальный, Банка России'],
+    ['news', '📰', 'Новости по теме', 'До четырёх свежих, со ссылками'],
+    ['text', '✨', 'Текст от ИИ', 'Факт, цитата, совет, рецепт — каждый раз новый'],
+    ['fixed', '📌', 'Свой текст', 'Публикуем слово в слово'],
+  ];
+  const WEEK = [[1, 'Пн'], [2, 'Вт'], [3, 'Ср'], [4, 'Чт'], [5, 'Пт'], [6, 'Сб'], [0, 'Вс']];
+  let auto = null, autoDraft = null;
+  async function openAuto() {
+    if (needConsent()) return showConsent(openAuto);
+    show('auto');
+    setMain('', null);
+    if (!auto) loading($('autoBody'));
+    try {
+      const d = await api('/api/auto');
+      if (d.error) throw new Error(d.text);
+      auto = d;
+    } catch (e) { return screen === 'auto' && failBox($('autoBody'), e, openAuto); }
+    if (screen === 'auto') drawAuto();
+  }
+  const autoDo = (path, done) => withBusy(async () => {
+    const r = await post(path, {});
+    if (r.error) return toast(r.text);
+    haptic('success');
+    toast(r.pay ? 'Нужен доступ: подключите ниже' : done);
+    await openAuto();
+  });
+  function drawAuto() {
+    const a = auto;
+    const add = () => { haptic(); autoDraft = { id: null, parts: [], time: '09:00', days: WEEK.map(([d]) => d), channel: '' }; openAutoEdit(); };
+    const edit = (p) => () => { haptic(); autoDraft = { id: p.id, parts: p.parts.map((x) => ({ ...x })), time: p.time, days: p.repeat.startsWith('week:') ? p.repeat.slice(5).split(',').map(Number) : WEEK.map(([d]) => d), keep: /^(?:month|year)$/.test(p.repeat) ? p.repeat : '', when: p.when, channel: p.channel || '' }; openAutoEdit(); };
+    const parts = [];
+    if (!a.ok) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подключить'),
+      el('p', { class: 'pre' }, `Входят в тарифы Standard, Max и Business. Или отдельно: ${rub(a.price)} за ${a.days} дней, до ${a.limit} публикаций. Настроить и посмотреть образец можно до оплаты.`),
+      el('div', { class: 'btns' }, btn(`Подключить за ${rub(a.price)}`, payAuto, 'primary'), btn('Сравнить тарифы', openPlans))));
+    if (a.list.length) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Мои публикации'), ...a.list.map((p) => el('div', { class: 'deed' + (p.status === 'on' ? '' : ' rest') },
+      el('button', { class: 'open w', type: 'button', 'aria-label': `Изменить: ${p.title}`, onclick: edit(p) }, el('b', {}, p.title), el('small', {}, `${p.when}, ${p.place}${p.status === 'pay' ? ' · ждёт оплаты' : p.status === 'off' ? ' · на паузе' : ''}`)),
+      el('button', { type: 'button', 'aria-label': p.status === 'on' ? `Пауза: ${p.title}` : `Включить: ${p.title}`, onclick: () => autoDo(`/api/auto/${p.id}/${p.status === 'on' ? 'off' : 'on'}`, p.status === 'on' ? 'На паузе' : 'Включил') }, p.status === 'on' ? '⏸' : '▶'),
+      el('button', { class: 'del', type: 'button', 'aria-label': `Удалить: ${p.title}`, onclick: () => sure('Удалить публикацию?', () => autoDo(`/api/auto/${p.id}/del`, 'Удалил')) }, '×')))));
+    else parts.push(el('div', { class: 'card' }, el('h3', {}, 'Пока пусто'), el('p', { class: 'pre' }, 'Выберите, что присылать, время и место: вам в чат или в ваш канал. Дальше всё выходит само.')));
+    if (a.list.length < a.limit) parts.push(btn('Добавить публикацию', add, 'main'));
+    if (a.ok && a.access) parts.push(el('p', { class: 'pre', style: 'margin:14px 4px 0' }, a.access));
+    if (a.ok && a.pay) parts.push(el('div', { class: 'btns' }, btn(`Продлить · ${rub(a.price)}`, payAuto)));
+    parts.push(el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Каналы'),
+      el('p', { class: 'pre' }, a.channels.length ? a.channels.map((c) => `📣 ${c.title}`).join('\n') : 'Чтобы публиковать в канал, добавьте туда бота администратором с правом публикации.'),
+      el('div', { class: 'btns' }, btn(a.channels.length ? 'Подключить ещё' : 'Подключить канал', () => openTg(a.connect)))));
+    $('autoBody').replaceChildren(...parts);
+  }
+  function openAutoEdit() {
+    show('autoedit');
+    drawAutoEdit();
+  }
+  const autoRepeat = (d) => d.keep || (d.days.length === 7 ? 'day' : `week:${d.days.join(',')}`);
+  const autoBody = () => ({ id: autoDraft.id, parts: autoDraft.parts, time: autoDraft.time, repeat: autoRepeat(autoDraft), channel: Number(autoDraft.channel) || null });
+  // Чего не хватает — словами, до отправки
+  const autoLack = (d) => {
+    if (!d.parts.length) return 'Выберите, что присылать';
+    const p = d.parts.find((x) => (x.type === 'weather' && !x.city.trim()) || (x.type === 'rates' && !x.money.length) || (['news', 'text'].includes(x.type) && !x.topic.trim()) || (x.type === 'fixed' && !x.text.trim()));
+    if (p) return { weather: 'Напишите город', rates: 'Выберите валюту', news: 'Напишите тему новостей', text: 'Напишите, о чём писать', fixed: 'Напишите свой текст' }[p.type];
+    return !d.time ? 'Выберите время' : !d.keep && !d.days.length ? 'Выберите дни' : '';
+  };
+  function drawAutoEdit() {
+    const d = autoDraft;
+    const field = (tag, key, p, attrs) => { const n = el(tag, { ...attrs }); n.value = p[key]; n.addEventListener('input', () => { p[key] = n.value; }); return n; };
+    const chip = (t, on, fn, label) => el('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on), 'aria-label': label || t, onclick: () => { haptic(); fn(); drawAutoEdit(); } }, t);
+    const input = (p) => p.type === 'weather' ? field('input', 'city', p, { type: 'text', maxlength: '60', placeholder: 'Город, например Казань', 'aria-label': 'Город' })
+      : p.type === 'rates' ? el('div', { class: 'chips' }, ...auto.money.map(([c, name]) => chip(c, p.money.includes(c), () => { p.money = p.money.includes(c) ? p.money.filter((x) => x !== c) : [...p.money, c].slice(0, 5); }, name)))
+      : p.type === 'news' ? field('input', 'topic', p, { type: 'text', maxlength: '200', placeholder: 'Тема: новости кино, события в Казани', 'aria-label': 'Тема новостей' })
+      : p.type === 'text' ? field('textarea', 'topic', p, { maxlength: '600', placeholder: 'Например: короткий факт о космосе, простым языком', 'aria-label': 'О чём писать' })
+      : field('textarea', 'text', p, { maxlength: '1500', placeholder: 'Текст, который будет выходить без изменений', 'aria-label': 'Свой текст' });
+    const kind = (t) => AUTO_KINDS.find(([k]) => k === t);
+    const blank = { weather: { city: '' }, rates: { money: ['USD', 'EUR'] }, news: { topic: '' }, text: { topic: '' }, fixed: { text: '' } };
+    const take = (k) => () => { haptic(); d.parts.push({ type: k, ...blank[k] }); drawAutoEdit(); const f = $('autoForm').querySelectorAll('.part'); f[f.length - 1].querySelector('input, textarea')?.focus(); };
+    const what = el('div', { class: 'card' }, el('h3', {}, 'Что присылать'),
+      ...d.parts.map((p, i) => el('div', { class: 'part' }, el('div', { class: 'row2' }, el('b', {}, `${kind(p.type)[1]}\u2002${kind(p.type)[2]}`),
+        el('button', { type: 'button', 'aria-label': `Убрать: ${kind(p.type)[2]}`, onclick: () => { haptic(); d.parts.splice(i, 1); drawAutoEdit(); } }, '×')), input(p))),
+      !d.parts.length ? el('div', { class: 'kinds' }, ...AUTO_KINDS.map(([k, icon, t, hint]) => el('button', { type: 'button', onclick: take(k) }, el('i', { 'aria-hidden': 'true' }, icon), el('span', {}, el('b', {}, t), el('small', {}, hint)))))
+        : d.parts.length < 3 ? el('div', {}, el('small', { style: 'color:var(--hint)' }, 'Добавить в эту же публикацию'), el('div', { class: 'chips', style: 'margin-top:6px' }, ...AUTO_KINDS.map(([k, icon, t]) => el('button', { class: 'chip', type: 'button', onclick: take(k) }, `${icon}\u2002${t}`)))) : '');
+    const time = el('input', { type: 'time', 'aria-label': 'Время' });
+    time.value = d.time;
+    time.addEventListener('input', () => { d.time = time.value; });
+    const all = d.days.length === 7, work = d.days.length === 5 && ![6, 0].some((x) => d.days.includes(x));
+    const set = (days) => () => { d.keep = ''; d.days = days; };
+    const when = el('div', { class: 'card addplan' }, el('h3', {}, 'Когда'),
+      el('div', { class: 'pick time' }, time),
+      el('div', { class: 'chips' }, ...(d.keep ? [chip(d.when.replace(/ в \d\d:\d\d$/, ''), true, () => {})] : []), chip('Каждый день', !d.keep && all, set(WEEK.map(([x]) => x))), chip('По будням', !d.keep && work, set([1, 2, 3, 4, 5]))),
+      el('div', { class: 'wdays' }, ...WEEK.map(([x, t]) => chip(t, !d.keep && d.days.includes(x), () => { d.days = d.keep ? [x] : d.days.includes(x) ? d.days.filter((y) => y !== x) : WEEK.map(([y]) => y).filter((y) => y === x || d.days.includes(y)); d.keep = ''; }))),
+      el('small', { style: 'color:var(--hint)' }, `Время: ${auto.zone}. Поменять пояс можно во вкладке «Планы».`));
+    const place = picker('Куда присылать', [['', 'Мне в чат с ботом'], ...auto.channels.map((c) => [String(c.id), `Канал «${c.title}»`])], String(d.channel || ''));
+    place.addEventListener('change', () => { d.channel = place.value; });
+    const where = el('div', { class: 'card addplan' }, el('h3', {}, 'Куда'), place, el('div', { class: 'btns' }, btn('Подключить канал', () => openTg(auto.connect))));
+    const sample = el('div', { class: 'pre', 'aria-live': 'polite', style: 'white-space:pre-wrap' }, d.sample || '');
+    const ready = () => { const no = autoLack(d); if (no) { haptic('error'); toast(no); } return !no; };
+    const look = el('div', { class: 'card' }, el('h3', {}, 'Образец'), sample, el('div', { class: 'btns' }, btn('Показать, как будет', () => ready() && withBusy(async () => {
+      sample.textContent = 'Собираю…';
+      const r = await post('/api/auto/preview', autoBody()).catch((e) => ({ text: e.message }));
+      d.sample = r.text;
+      sample.textContent = r.text;
+    }))));
+    $('autoForm').replaceChildren(what, when, where, look);
+    setMain('Сохранить', () => ready() && withBusy(async () => {
+      const r = await post('/api/auto', autoBody());
+      if (r.error) { haptic('error'); return toast(r.text); }
+      haptic('success');
+      toast(r.pay ? 'Сохранил. Начнёт выходить, когда подключите доступ' : r.text);
+      autoDraft = null;
+      await openAuto();
+    }));
+  }
+  // Подключили канал в Telegram и вернулись — показываем его сразу, введённое не теряем
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !['auto', 'autoedit'].includes(screen) || !auto) return;
+    const d = await api('/api/auto').catch(() => null);
+    if (!d || d.error || JSON.stringify(d.channels) === JSON.stringify(auto.channels)) return;
+    auto = d;
+    if (screen === 'auto') drawAuto(); else if (screen === 'autoedit') drawAutoEdit();
+  });
 
   function bizCard() {
     const on = online && me && me.business && me.business.available;
@@ -5624,13 +5822,14 @@
       el('div', {}, el('span', {}, [b.when, !bizWho && team.length ? (team.find((m) => m.id === b.master) || { name: 'все мастера' }).name : ''].filter(Boolean).join(' · ')), el('b', { style: 'font-size:15px' }, b.manual ? b.service || 'Занято' : `${b.service} — ${b.client || 'клиент'}${b.people > 1 ? `, ${b.people} чел.` : ''}`), ...(b.note && b.note !== b.service ? [el('span', {}, b.note)] : [])),
       el('div', { style: 'display:flex;gap:6px;flex:none' },
         ...(b.username ? [el('button', { class: 'btn', type: 'button', 'aria-label': 'Написать клиенту', onclick: () => tg.openTelegramLink('https://t.me/' + b.username) }, '💬')] : []),
-        el('button', { class: 'btn danger', type: 'button', 'aria-label': `Отменить: ${b.when}`, onclick: () => ask2(`Отменить: ${b.when}, ${b.service}?${b.manual ? '' : ' Клиенту напишем.'}`, () => withBusy(async () => {
+        el('button', { class: 'btn danger', type: 'button', 'aria-label': `Отменить: ${b.when}`, onclick: () => ask2(`Отменить: ${b.when}, ${b.service}?${b.silent ? '' : ' Клиенту напишем.'}`, () => withBusy(async () => {
           const r = await post(`/api/business/bookings/${b.id}/cancel`, {});
           if (r.view) biz = r.view;
           if (r.error || r.warn) say(r.text); else toast(r.text);
           if (screen === 'business') drawBusiness();
         })) }, '✕')))) : [el('p', { class: 'pre' }, 'Пока пусто. Записи клиентов появятся здесь и придут в чат.')])));
-    parts.push(busyCard());
+    parts.push(recordCard(), busyCard());
+    if (biz.past && biz.past.length) parts.push(pastCard());
     if (team.length) parts.push(el('h2', {}, 'Мастера'), teamCard(team));
     }
     parts.push(el('h2', {}, 'Что знает ассистент'), el('div', { class: 'card' },
@@ -5663,7 +5862,7 @@
       if (done) toast(done);
       if (screen === 'business') drawBusiness();
     });
-    return el('div', { class: 'card' }, ...biz.clients.map((c) => {
+    return el('div', { class: 'card' }, btn('📥 Выгрузить в Excel', () => bizDo('/api/business/export', {}), 'wide'), ...biz.clients.map((c) => {
       const open = clientOpen && clientOpen.id === c.id;
       const msg = el('textarea', { rows: '2', maxlength: '1500', placeholder: 'Ответ клиенту', 'aria-label': `Ответ клиенту ${c.name}` });
       return el('div', { class: 'kv', style: 'flex-wrap:wrap' },
@@ -5723,6 +5922,37 @@
       el('p', { class: 'pre', style: 'margin-top:10px' }, 'Мастер откроет ссылку — и записи к нему начнут сами появляться в его календаре, с напоминаниями. Он увидит имена клиентов и детали записи: отправляйте только своему сотруднику.'));
   }
 
+  // Записать клиента самому: позвонил, подошёл, написал в другом месте
+  const bizDo = (path, body, done) => withBusy(async () => {
+    const r = await post(path, body);
+    if (r.error) { haptic('error'); return say(r.text); }
+    if (r.view) biz = r.view;
+    haptic('success'); if (done) toast(done); else say(r.text);
+    if (screen === 'business') drawBusiness();
+  });
+  function recordCard() {
+    const list = biz.profile.services.filter((s) => !s.instant), team = biz.profile.masters;
+    if (!list.length) return el('span', {});
+    const d = { date: '', time: '', client: '', phone: '', service: list[0].name, master: bizWho };
+    const inp = (k, attrs) => el('input', { ...attrs, oninput: (e) => { d[k] = e.target.value; } });
+    const what = picker('Услуга', list.map((s) => [s.name, s.name]), d.service);
+    what.addEventListener('change', () => { d.service = what.value; });
+    const who = team.length ? picker('К кому записать', [['', 'Кто свободен'], ...team.map((m) => [String(m.id), m.name])], String(bizWho || '')) : null;
+    if (who) who.addEventListener('change', () => { d.master = Number(who.value) || null; });
+    return el('details', { class: 'card consent' }, el('summary', {}, '✍️ Записать клиента'),
+      el('p', { class: 'note', style: 'margin:8px 0' }, 'Для тех, кто позвонил или подошёл сам. Запись попадёт в календарь, время станет занятым.'),
+      inp('client', { type: 'text', maxlength: '40', placeholder: 'Имя клиента', 'aria-label': 'Имя клиента' }),
+      el('div', { style: 'margin-top:8px' }, what), ...(who ? [el('div', { style: 'margin-top:8px' }, who)] : []),
+      el('div', { class: 'two', style: 'margin-top:8px' }, inp('date', { type: 'date', min: biz.today || plusDays(0), 'aria-label': 'День записи' }), inp('time', { type: 'time', 'aria-label': 'Время записи' })),
+      el('div', { style: 'margin-top:8px' }, inp('phone', { type: 'tel', maxlength: '20', placeholder: 'Телефон — необязательно', 'aria-label': 'Телефон клиента' })),
+      el('div', { class: 'btns' }, btn('Записать', () => bizDo('/api/business/record', d), 'primary')));
+  }
+  function pastCard() {
+    return el('details', { class: 'card consent' }, el('summary', {}, '🕘 Прошедшие записи'),
+      ...biz.past.map((b) => el('div', { class: 'kv' }, el('div', { style: 'min-width:0' }, el('span', {}, b.when), el('b', { style: 'font-size:15px;overflow-wrap:anywhere' }, `${b.service} — ${b.client}`), ...(b.came ? [] : [el('span', { style: 'color:#b3261e' }, 'не пришёл(а)')])),
+        btn(b.came ? 'Не пришёл' : 'Вернуть', () => bizDo(`/api/business/bookings/${b.id}/came`, { came: !b.came }, b.came ? 'Отметил' : 'Вернул')))));
+  }
+
   // Занять время: записи по телефону, обед, праздники
   function busyCard() {
     const d = { date: '', until: '', from: '', to: '', allDay: false, note: '', master: bizWho };
@@ -5734,7 +5964,7 @@
     const last = el('div', { style: 'margin-top:8px;display:none' }, el('small', {}, 'Последний день — для отпуска и праздников'), inp('until', { type: 'date', min: biz.today || plusDays(0), 'aria-label': 'Последний день' }));
     const all = chips([['all', 'Весь день']], () => d.allDay, () => { d.allDay = !d.allDay; times.style.display = d.allDay ? 'none' : ''; last.style.display = d.allDay ? '' : 'none'; });
     return el('details', { class: 'card consent' }, el('summary', {}, '➕ Занять время'),
-      el('p', { class: 'note', style: 'margin:8px 0' }, 'Записи по телефону, отпуск, праздники — на это время ассистент никого не запишет.'),
+      el('p', { class: 'note', style: 'margin:8px 0' }, 'Обед, отпуск, праздники — на это время ассистент никого не запишет.'),
       ...(who ? [el('div', { style: 'margin-bottom:8px' }, who)] : []), inp('date', { type: 'date', min: biz.today || plusDays(0), 'aria-label': 'Дата' }), all, times, last,
       el('div', { style: 'margin-top:8px' }, inp('note', { type: 'text', maxlength: '60', placeholder: 'Заметка: Ольга, обед', 'aria-label': 'Заметка' })),
       el('div', { class: 'btns' }, btn('Занять', () => withBusy(async () => {
@@ -5769,7 +5999,7 @@
     const p = biz && biz.profile;
     if (!bizDraft) {
       const guess = -new Date().getTimezoneOffset();
-      bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n') }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
+      bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n') }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, review: p && p.review ? 1 : 0, back: p ? p.back : 45, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
         services: p && p.services.length ? p.services.map((s) => ({ ...s, price: String(s.price) })) : [{ name: '', price: '', from: false, min: 60 }],
         kind: p ? p.kind : 'service', links: p && p.links.length ? p.links.map((l) => ({ ...l })) : [{ title: '', url: '' }],
         hours: Object.fromEntries(DAY_NAMES.map(([d]) => { const h = p && Object.keys(p.hours).length ? p.hours[d] : [1, 2, 3, 4, 5].includes(d) ? ['10:00', '20:00'] : null; return [d, { on: !!h, from: h ? h[0] : '10:00', to: h ? h[1] : '20:00' }]; })) };
@@ -5831,6 +6061,9 @@
         el('div', {}, el('small', {}, 'Запись не позже чем за'), pickOne(d, 'lead', withNow([0, 30, 60, 120, 180, 360, 720, 1440, 2880], d.lead, (m) => (m ? minText(m) : 'в любой момент')), 'Запись не позже чем за'))),
       ...(d.masters.length ? [] : [el('div', { style: 'margin-top:8px' }, el('small', {}, d.type === 'cafe' ? 'Сколько столиков' : 'Сколько клиентов принимаете одновременно'), pickOne(d, 'staff', withNow([1, 2, 3, 4, 5, 6, 8, 10, 15, 20], d.staff, (n) => (n === 1 ? 'одного' : String(n))), 'Сколько клиентов одновременно'))]),
       el('div', { style: 'margin-top:8px' }, el('small', {}, 'Напоминать мастеру о записи'), pickOne(d, 'remind', [[15, 'за 15 минут'], [30, 'за 30 минут'], [60, 'за час'], [120, 'за 2 часа'], [1440, 'за сутки'], [-1, 'не напоминать']], 'Напоминать мастеру о записи')),
+      el('div', { class: 'two', style: 'margin-top:8px' },
+        el('div', {}, el('small', {}, 'Просить отзыв после визита'), pickOne(d, 'review', [[0, 'нет'], [1, 'через 2 часа']], 'Просить отзыв после визита')),
+        el('div', {}, el('small', {}, 'Сказать, кто давно не был'), pickOne(d, 'back', [[0, 'не нужно'], [30, 'через 30 дней'], [45, 'через 45 дней'], [60, 'через 60 дней']], 'Сказать, кто давно не был'))),
       el('div', { style: 'margin-top:8px' }, el('small', {}, 'Вопрос после записи — ответ придёт вам'), text('input', d, 'ask', { type: 'text', maxlength: '200', placeholder: 'Например: какая у вас машина?', 'aria-label': 'Вопрос после записи' })),
       ...(d.type === 'med' ? [el('div', { class: 'hint' }, 'Не просите описывать болезни в переписке: сведения о здоровье закон защищает строже. На вопросы о лечении ассистент не отвечает — передаёт вам, а при опасных признаках сразу советует звонить 103.')] : []));
     // Мастера: пустой список — принимает один человек, как раньше
@@ -5878,7 +6111,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
     setMain(biz.ready ? 'Сохранить' : 'Принять условия и сохранить', () => withBusy(async () => {
       const hours = Object.fromEntries(Object.entries(d.hours).filter(([, h]) => h.on).map(([n, h]) => [n, [h.from, h.to]]));
       const first = !biz.ready;
-      const r = await post('/api/business', { type: d.type, pay: d.pay, links: d.links, name: d.name, info: d.info, pitch: d.pitch, offer: d.offer, script: d.script, follow: d.follow, tz: d.tz, ...(shop() ? {} : { hours, ask: d.ask, buffer: d.buffer, lead: d.lead, staff: d.staff, remind: d.remind, masters: d.masters.filter((m) => m.name.trim() || m.hours.trim() || m.id), rest: d.rest.on ? [d.rest.from, d.rest.to] : null }), services: d.services.filter((s, i) => s.name.trim() || s.price || (i === 0 && !shop())), accept: true });
+      const r = await post('/api/business', { type: d.type, pay: d.pay, links: d.links, name: d.name, info: d.info, pitch: d.pitch, offer: d.offer, script: d.script, follow: d.follow, tz: d.tz, ...(shop() ? {} : { hours, ask: d.ask, buffer: d.buffer, lead: d.lead, staff: d.staff, remind: d.remind, review: d.review, back: d.back, masters: d.masters.filter((m) => m.name.trim() || m.hours.trim() || m.id), rest: d.rest.on ? [d.rest.from, d.rest.to] : null }), services: d.services.filter((s, i) => s.name.trim() || s.price || (i === 0 && !shop())), accept: true });
       if (r.error) { haptic('error'); return say(r.text); }
       biz = r.view; bizDraft = null; haptic('success'); toast('Сохранено');
       show('business'); drawBusiness();
@@ -5988,6 +6221,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           if (online && req) return openRequest(Number(req));
           if (online && (q.get('tab') === 'requests' || start === 'requests')) return openRequests();
           if (online && (q.get('tab') === 'calendar' || start === 'calendar')) return openCalendar();
+          if (online && (q.get('tab') === 'auto' || start === 'auto')) return openAuto();
           if (online && (q.get('tab') === 'business' || start === 'business')) return openBusiness();
           if (q.get('plans') !== null && schema.plans) return openPlans();
           if (start && schema.categories.some((c) => c.id === start)) return openForm(start);
@@ -6002,7 +6236,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           early = true;
           $('home').classList.add('chat');
           chatLook(true, s.examples);
-          if (deep) { const wait = q.get('tab') === 'calendar' || start === 'calendar' ? ['calendar', 'calBody'] : ['requests', 'reqList']; show(wait[0]); loading($(wait[1])); setMain('', null); }
+          if (deep) { const wait = q.get('tab') === 'calendar' || start === 'calendar' ? ['calendar', 'calBody'] : q.get('tab') === 'auto' || start === 'auto' ? ['auto', 'autoBody'] : ['requests', 'reqList']; show(wait[0]); loading($(wait[1])); setMain('', null); }
           syncTabs();
         }
         const retry = () => (meReady = loadMe()).then(route, (e) => {
