@@ -4213,13 +4213,18 @@
 </section>
 
 <section class="screen" id="auto">
-  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Автопубликации</b><small>Сами приходят вам или в ваш канал</small></div></div>
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Авто</b><small>Публикации и ответы без вас</small></div></div>
   <div id="autoBody"></div>
 </section>
 
 <section class="screen" id="autoedit">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Настройка</b><small>Что, когда и куда присылать</small></div></div>
   <div id="autoForm"></div>
+</section>
+
+<section class="screen" id="autotalk">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-8.5L7 20v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><div><b>Ответы</b><small id="talkSub">В комментариях канала</small></div></div>
+  <div id="talkForm"></div>
 </section>
 
 <section class="screen" id="account">
@@ -4352,7 +4357,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit', 'autotalk'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4364,7 +4369,7 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
-    else if (screen === 'autoedit' || (screen === 'pay' && payFrom === 'auto')) openAuto();
+    else if (screen === 'autoedit' || screen === 'autotalk' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
     else if ((screen === 'plans' && planFrom === 'account') || screen === 'support') openAccount();
@@ -4412,7 +4417,7 @@
           el('div', { class: 'body' },
             el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' },
               ...(period === 'year' ? [el('span', { class: 'old' }, rub(p.price * 12))] : []), rub(price), el('small', {}, period === 'year' ? ' / год' : ' / мес'))),
-            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '', p.auto ? el('li', {}, 'Автопубликации себе и в канал') : '',
+            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '', p.auto ? el('li', {}, 'Автопубликации и ответы в комментариях канала') : '',
               el('li', {}, period === 'year' ? `${12 - ym} ${12 - ym === 1 ? 'месяц' : 12 - ym < 5 ? 'месяца' : 'месяцев'} в подарок · ≈ ${rub(Math.round(price / 12))} в месяц` : `≈ ${Math.round(p.price / 30)} ₽ в день`))));
       });
       if (schema.single) {
@@ -4799,7 +4804,7 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', calendar: 'calendar', auto: 'auto', autoedit: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
     const on = online && ['home', 'calendar', 'auto', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
@@ -5637,7 +5642,7 @@
     ['fixed', '📌', 'Свой текст', 'Публикуем слово в слово'],
   ];
   const WEEK = [[1, 'Пн'], [2, 'Вт'], [3, 'Ср'], [4, 'Чт'], [5, 'Пт'], [6, 'Сб'], [0, 'Вс']];
-  let auto = null, autoDraft = null;
+  let auto = null, autoDraft = null, autoPart = 'posts', talk = null;
   async function openAuto() {
     if (needConsent()) return showConsent(openAuto);
     show('auto');
@@ -5661,10 +5666,12 @@
     const a = auto;
     const add = () => { haptic(); autoDraft = { id: null, parts: [], time: '09:00', days: WEEK.map(([d]) => d), channel: '' }; openAutoEdit(); };
     const edit = (p) => () => { haptic(); autoDraft = { id: p.id, parts: p.parts.map((x) => ({ ...x })), time: p.time, days: p.repeat.startsWith('week:') ? p.repeat.slice(5).split(',').map(Number) : WEEK.map(([d]) => d), keep: /^(?:month|year)$/.test(p.repeat) ? p.repeat : '', when: p.when, channel: p.channel || '' }; openAutoEdit(); };
-    const parts = [];
+    const seg = (id, t) => el('button', { class: 'chip' + (autoPart === id ? ' on' : ''), type: 'button', 'aria-pressed': String(autoPart === id), onclick: () => { haptic(); autoPart = id; drawAuto(); } }, t);
+    const parts = [el('div', { class: 'chips', style: 'margin:0 0 12px' }, seg('posts', 'Публикации'), seg('talks', 'Ответы в комментариях'))];
     if (!a.ok) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подключить'),
-      el('p', { class: 'pre' }, `Входят в тарифы Standard, Max и Business. Или отдельно: ${rub(a.price)} за ${a.days} дней, до ${a.limit} публикаций. Настроить и посмотреть образец можно до оплаты.`),
+      el('p', { class: 'pre' }, `Входят в тарифы Standard, Max и Business. Или отдельно: ${rub(a.price)} за ${a.days} дней, до ${a.limit} публикаций и ${a.talks.limit} комментариев в месяц. Настроить и проверить можно до оплаты.`),
       el('div', { class: 'btns' }, btn(`Подключить за ${rub(a.price)}`, payAuto, 'primary'), btn('Сравнить тарифы', openPlans))));
+    if (autoPart === 'talks') { drawTalks(parts); return $('autoBody').replaceChildren(...parts); }
     if (a.list.length) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Мои публикации'), ...a.list.map((p) => el('div', { class: 'deed' + (p.status === 'on' ? '' : ' rest') },
       el('button', { class: 'open w', type: 'button', 'aria-label': `Изменить: ${p.title}`, onclick: edit(p) }, el('b', {}, p.title), el('small', {}, `${p.when}, ${p.place}${p.status === 'pay' ? ' · ждёт оплаты' : p.status === 'off' ? ' · на паузе' : ''}`)),
       el('button', { type: 'button', 'aria-label': p.status === 'on' ? `Пауза: ${p.title}` : `Включить: ${p.title}`, onclick: () => autoDo(`/api/auto/${p.id}/${p.status === 'on' ? 'off' : 'on'}`, p.status === 'on' ? 'На паузе' : 'Включил') }, p.status === 'on' ? '⏸' : '▶'),
@@ -5677,6 +5684,59 @@
       el('p', { class: 'pre' }, a.channels.length ? a.channels.map((c) => `📣 ${c.title}`).join('\n') : 'Чтобы публиковать в канал, добавьте туда бота администратором с правом публикации.'),
       el('div', { class: 'btns' }, btn(a.channels.length ? 'Подключить ещё' : 'Подключить канал', () => openTg(a.connect)))));
     $('autoBody').replaceChildren(...parts);
+  }
+  // ---------- ответы в комментариях ----------
+  function drawTalks(parts) {
+    const { list, connect, used, limit } = auto.talks;
+    if (list.length) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Мои чаты'), ...list.map((t) => el('div', { class: 'deed' + (t.live ? '' : ' rest') },
+      el('button', { class: 'open w', type: 'button', 'aria-label': `Настроить: ${t.title}`, onclick: () => { haptic(); openTalk(t); } }, el('b', {}, t.title), el('small', {}, t.live ? (auto.ok ? 'отвечаю подписчикам' : 'ждёт оплаты') : 'выключено')),
+      el('button', { type: 'button', 'aria-label': t.live ? `Выключить: ${t.title}` : `Включить: ${t.title}`, onclick: () => autoDo(`/api/auto/talks/${t.id}/${t.live ? 'off' : 'on'}`, t.live ? 'Выключил' : 'Включил') }, t.live ? '⏸' : '▶'),
+      el('button', { class: 'del', type: 'button', 'aria-label': `Отключить: ${t.title}`, onclick: () => sure('Отключить чат? Я выйду из него, настройки удалятся.', () => autoDo(`/api/auto/talks/${t.id}/del`, 'Отключил')) }, '×')))));
+    parts.push(el('div', { class: 'card' }, el('h3', {}, list.length ? 'Ещё один чат' : 'Как подключить'),
+      list.length ? '' : el('p', { class: 'pre' }, 'Отвечаю подписчикам под постами, ставлю реакции на добрые слова, а жалобы и сложные вопросы передаю вам.\n\n1. В настройках канала откройте «Обсуждение» и выберите чат, если его ещё нет.\n2. Нажмите кнопку ниже, выберите этот чат и добавьте меня администратором.\n3. Вернитесь сюда и расскажите о канале.'),
+      el('div', { class: 'btns' }, btn('Подключить чат канала', () => openTg(connect), list.length ? '' : 'primary'))));
+    if (list.length) parts.push(el('p', { class: 'pre', style: 'margin:14px 4px 0' }, `В этом месяце: ${used} из ${limit} комментариев. Себе и администраторам я не отвечаю, если меня не позвать по имени.`));
+  }
+  function openTalk(t) {
+    talk = { ...t, probe: '', post: '', out: '' };
+    show('autotalk');
+    $('talkSub').textContent = t.title;
+    drawTalk();
+  }
+  function drawTalk() {
+    const d = talk;
+    const chip = (t, on, fn) => el('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on), onclick: () => { haptic(); fn(); drawTalk(); } }, t);
+    const area = (key, attrs, tag = 'textarea') => { const n = el(tag, attrs); n.value = d[key]; n.addEventListener('input', () => { d[key] = n.value; }); return n; };
+    const hint = (t) => el('small', { style: 'color:var(--hint)' }, t);
+    const out = el('div', { class: 'pre', 'aria-live': 'polite', style: 'white-space:pre-wrap' }, d.out);
+    const body = () => ({ live: d.live, mode: d.mode, likes: d.likes, tone: d.tone, facts: d.facts });
+    $('talkForm').replaceChildren(
+      el('div', { class: 'card' }, el('h3', {}, 'Отвечать подписчикам'), el('div', { class: 'chips' }, chip('Включено', d.live, () => { d.live = true; }), chip('Выключено', !d.live, () => { d.live = false; }))),
+      el('div', { class: 'card addplan' }, el('h3', {}, 'Что знать о канале'),
+        area('facts', { maxlength: '3000', rows: '6', placeholder: 'О чём канал, что продаёте и почём, адрес и часы, доставка, ссылки, частые вопросы и ответы', 'aria-label': 'Сведения о канале' }),
+        hint('Цены, даты и ссылки беру только отсюда и из поста. Чего нет — не выдумываю, а передаю вам.')),
+      el('div', { class: 'card' }, el('h3', {}, 'Как отвечать'),
+        el('div', { class: 'chips' }, chip('На все по теме', d.mode === 'all', () => { d.mode = 'all'; }), chip('Только на вопросы', d.mode === 'ask', () => { d.mode = 'ask'; })),
+        el('div', { class: 'chips', style: 'margin-top:8px' }, ...[['warm', 'Дружелюбно'], ['work', 'По-деловому'], ['fun', 'С юмором']].map(([k, t]) => chip(t, d.tone === k, () => { d.tone = k; }))),
+        el('div', { class: 'chips', style: 'margin-top:8px' }, chip('Реакции на добрые слова', d.likes, () => { d.likes = !d.likes; }))),
+      el('div', { class: 'card addplan' }, el('h3', {}, 'Проверить'),
+        area('post', { maxlength: '1500', rows: '2', placeholder: 'Текст поста (можно не писать)', 'aria-label': 'Текст поста' }),
+        area('probe', { type: 'text', maxlength: '500', placeholder: 'Комментарий: сколько стоит доставка?', 'aria-label': 'Комментарий подписчика' }, 'input'),
+        out, el('div', { class: 'btns' }, btn('Показать ответ', () => withBusy(async () => {
+          if (!d.probe.trim()) return toast('Напишите комментарий');
+          out.textContent = 'Думаю…';
+          const r = await post(`/api/auto/talks/${d.id}/test`, { ...body(), text: d.probe, post: d.post }).catch((e) => ({ text: e.message }));
+          d.out = r.text;
+          out.textContent = r.text;
+        })))));
+    setMain('Сохранить', () => withBusy(async () => {
+      const r = await post(`/api/auto/talks/${d.id}/save`, body());
+      if (r.error) { haptic('error'); return toast(r.text); }
+      haptic('success');
+      toast(r.pay ? 'Сохранил. Начну отвечать, когда подключите доступ' : r.text);
+      talk = null;
+      await openAuto();
+    }));
   }
   function openAutoEdit() {
     show('autoedit');
@@ -5743,7 +5803,7 @@
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden || !['auto', 'autoedit'].includes(screen) || !auto) return;
     const d = await api('/api/auto').catch(() => null);
-    if (!d || d.error || JSON.stringify(d.channels) === JSON.stringify(auto.channels)) return;
+    if (!d || d.error || JSON.stringify([d.channels, d.talks.list]) === JSON.stringify([auto.channels, auto.talks.list])) return;
     auto = d;
     if (screen === 'auto') drawAuto(); else if (screen === 'autoedit') drawAutoEdit();
   });
