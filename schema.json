@@ -19,7 +19,7 @@
       "id": "lite",
       "title": "Lite",
       "price": 1190,
-      "tasks": "до 5 задач в день",
+      "tasks": "до 5 задач в день, 60 минут записей в текст в месяц",
       "auto": false,
       "calls": null
     },
@@ -27,7 +27,7 @@
       "id": "standard",
       "title": "Standard",
       "price": 2490,
-      "tasks": "до 10 задач в день",
+      "tasks": "до 10 задач в день, 120 минут записей в текст в месяц",
       "auto": true,
       "calls": null
     },
@@ -35,7 +35,7 @@
       "id": "unlimited",
       "title": "Max",
       "price": 3990,
-      "tasks": "задачи без дневного лимита",
+      "tasks": "задачи без дневного лимита, 300 минут записей в текст в месяц",
       "auto": true,
       "calls": null
     }

@@ -3950,7 +3950,7 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   /* ---------- режим с API: вкладки, заявки, оплата ---------- */
   .tabs { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: none; z-index: 5;
-    grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .94);
+    grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .94);
     border: 1px solid var(--line); box-shadow: 0 14px 30px -14px rgba(10, 40, 90, .45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .tabs.show { display: grid; }
   .tab { position: relative; border: 0; background: none; font: inherit; font-size: 11px; font-weight: 600; color: var(--hint); padding: 7px 0 5px;
@@ -4075,9 +4075,26 @@
   #home.chat .hero .perks { display: none; }
   #home.chat.busy .hero { display: none; }
   #log { margin-top: 4px; }
-  #log .msg { scroll-margin-bottom: 190px; }
+  #log > * { scroll-margin-bottom: 190px; }
+  #log > .msg { scroll-margin-top: 14px; scroll-margin-bottom: 190px; }
   #log .card { scroll-margin-top: 14px; }
   #log > .btns { margin: 0 0 12px; }
+  .deals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .deal { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 64px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); font: inherit; box-shadow: var(--shadow); }
+  .deal:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .deal:active { transform: scale(.98); }
+  .deal i { flex: none; font-style: normal; font-size: 22px; line-height: 1; }
+  .deal span { min-width: 0; }
+  .deal b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
+  .deal small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.25; color: var(--hint); }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .week button { border: 0; background: none; font: inherit; padding: 4px 0; border-radius: 10px; color: var(--hint); }
+  .week button.on { background: var(--pale); color: var(--accent); }
+  .week .bar { display: flex; align-items: flex-end; height: 64px; width: 14px; margin: 0 auto 4px; border-radius: 7px; background: var(--pale); overflow: hidden; }
+  .week button.on .bar { background: #fff; }
+  .week .bar i { display: block; width: 100%; border-radius: 7px; background: var(--accent); }
+  .meter { height: 8px; border-radius: 4px; background: var(--pale); overflow: hidden; margin: 8px 0; }
+  .meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
   .try { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 16px;
     background: var(--card); color: var(--text); font: inherit; font-size: 14.5px; cursor: pointer; box-shadow: var(--shadow); }
   .more { margin-top: 18px; }
@@ -4125,7 +4142,7 @@
     * { transition: none !important; }
   }
 </style>
-<script id="schema" type="application/json">{"api":"https://app.krilyaderzhavi.ru:2053","version":1,"offer":"3 дня бесплатно, тарифы от 1 190 ₽ в месяц","trialDays":3,"examples":["Дом с баней под Москвой на эти выходные, нас 8","Отель в центре Питера с завтраком на двоих с 20 по 22 января","Подбери ресторан в центре Казани завтра в 19:00 на двоих","Найди чёрный спортивный костюм оверсайз до 7000","Напомни завтра в 10 позвонить маме","Организуй день рождения дочки в Казани 16 января: 10 детей, 40 тысяч","Нужен сантехник в Самаре: течёт кран на кухне","Сделай презентацию о моей кофейне для арендодателя","Билеты из Москвы в Казань 15 января на поезд"],"plans":[{"id":"lite","title":"Lite","price":1190,"tasks":"до 5 задач в день","auto":false,"calls":null},{"id":"standard","title":"Standard","price":2490,"tasks":"до 10 задач в день","auto":true,"calls":null},{"id":"unlimited","title":"Max","price":3990,"tasks":"задачи без дневного лимита","auto":true,"calls":null}],"yearMonths":10,"single":{"price":290,"calls":0,"days":60},"refDays":5,"amenities":[{"key":"banya","title":"Баня или сауна"},{"key":"pool","title":"Бассейн"},{"key":"bbq","title":"Мангал, беседка"},{"key":"pets","title":"Можно с животными"},{"key":"kids","title":"Подходит для детей"},{"key":"parking","title":"Парковка"}],"categories":[{"id":"house","emoji":"🏡","title":"Жильё посуточно","subtitle":"Ищем дома и квартиры на Авито и Суточно.ру","sla":"за пару минут","fields":[{"key":"where","label":"Где ищем","hint":"Где ищем? Город или направление и как далеко можно ехать.\nНапример: «Подмосковье, до 100 км от МКАД» или «Казань и окрестности».","required":true},{"key":"dates","label":"Даты","hint":"Даты заезда и выезда? Например: 1.05–3.05 или 30.12–2.01.","required":true},{"key":"guests","label":"Сколько человек","hint":"Сколько человек едет (включая детей)?","required":true},{"key":"budget","label":"Бюджет за сутки, ₽","hint":"Бюджет за сутки за весь дом, в рублях? Например: 15000 или 15к.","required":true},{"key":"amenities","label":"Что обязательно","hint":"Что обязательно должно быть? Отметьте нужное и нажмите «Готово».","required":false},{"key":"wishes","label":"Пожелания","hint":"Есть ещё пожелания? Например: «отдельные спальни», «тихое место», «рядом озеро».","required":false}]},{"id":"longrent","emoji":"🔑","title":"Долгосрочная аренда","subtitle":"Ищем объявления на Авито, ЦИАН и Яндекс Недвижимости","sla":"за пару минут","fields":[{"key":"where","label":"Город и район","hint":"Где ищем? Город и район или метро.\nНапример: «Москва, рядом с метро Сокол» или «Казань, Ново-Савиновский».","required":true},{"key":"date","label":"С какого числа","hint":"С какого числа нужно заехать? Например: 15.01. Можно пропустить.","required":false},{"key":"rooms","label":"Сколько комнат","hint":"Сколько комнат? Например: «студия», 1, 2 или «не важно».","required":false},{"key":"budget","label":"Бюджет в месяц, ₽","hint":"Бюджет в месяц, в рублях? Например: 60000 или 60к.","required":true},{"key":"wishes","label":"Что ещё важно","hint":"Что ещё важно? Например: «с животными», «с мебелью», «на год», «без комиссии».","required":false}]},{"id":"restaurant","emoji":"🍽","title":"Ресторан","subtitle":"Подбираем места на Яндекс Картах — только работающие","sla":"за пару минут","fields":[{"key":"where","label":"Где","hint":"В каком городе и районе? Например: «Москва, Патриаршие» или «рядом с метро Курская».","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"time","label":"Время","hint":"Во сколько? Например: 19:30.","required":true},{"key":"guests","label":"Сколько гостей","hint":"Сколько будет гостей?","required":true},{"key":"budget","label":"Бюджет на человека, ₽","hint":"Бюджет на человека, в рублях? Например: 3000.","required":false},{"key":"wishes","label":"Кухня, повод, пожелания","hint":"Кухня, повод, пожелания? Например: «грузинская кухня, день рождения, нужен тихий зал».","required":false}]},{"id":"cinema","emoji":"🎬","title":"Кино","subtitle":"Находим сеансы на Афише и Кинопоиске","sla":"за пару минут","fields":[{"key":"where","label":"Город или кинотеатр","hint":"В каком городе? Можно указать кинотеатр или район.","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"film","label":"Фильм или жанр","hint":"Какой фильм или жанр? Например: «новый мультфильм для детей» или «что-нибудь смешное». Можно пропустить — предложим сами.","required":false},{"key":"guests","label":"Сколько билетов","hint":"Сколько нужно билетов?","required":true}]},{"id":"product","emoji":"🛍","title":"Товар","subtitle":"Ищем на сайтах магазинов, Ozon, Wildberries и Маркете, проверяем наличие","sla":"за пару минут","fields":[{"key":"item","label":"Что найти","hint":"Что нужно найти? Как можно точнее: модель, размер, цвет. Например: «робот-пылесос с влажной уборкой».","required":true},{"key":"budget","label":"До какой суммы, ₽","hint":"До какой суммы, в рублях?","required":false},{"key":"where","label":"Город доставки","hint":"Куда доставить (город)?","required":false},{"key":"wishes","label":"Характеристики и пожелания","hint":"Важные характеристики или пожелания? Например: «тихий, с гарантией, доставка до пятницы».","required":false}]},{"id":"other","emoji":"✨","title":"Другая задача","subtitle":"Находим сервисы и исполнителей","sla":"за пару минут","fields":[{"key":"task","label":"Задача","hint":"Опишите задачу своими словами: что нужно сделать, к какому сроку и на какой бюджет.\nНапример: «найти няню на вечер субботы» или «организовать день рождения на 15 человек».","required":true},{"key":"where","label":"Город","hint":"В каком городе?","required":false},{"key":"date","label":"К какому дню","hint":"К какому дню нужно? Например: 27.12.","required":false}]}]}</script>
+<script id="schema" type="application/json">{"api":"https://app.krilyaderzhavi.ru:2053","version":1,"offer":"3 дня бесплатно, тарифы от 1 190 ₽ в месяц","trialDays":3,"examples":["Дом с баней под Москвой на эти выходные, нас 8","Отель в центре Питера с завтраком на двоих с 20 по 22 января","Подбери ресторан в центре Казани завтра в 19:00 на двоих","Найди чёрный спортивный костюм оверсайз до 7000","Напомни завтра в 10 позвонить маме","Организуй день рождения дочки в Казани 16 января: 10 детей, 40 тысяч","Нужен сантехник в Самаре: течёт кран на кухне","Сделай презентацию о моей кофейне для арендодателя","Билеты из Москвы в Казань 15 января на поезд"],"plans":[{"id":"lite","title":"Lite","price":1190,"tasks":"до 5 задач в день, 60 минут записей в текст в месяц","auto":false,"calls":null},{"id":"standard","title":"Standard","price":2490,"tasks":"до 10 задач в день, 120 минут записей в текст в месяц","auto":true,"calls":null},{"id":"unlimited","title":"Max","price":3990,"tasks":"задачи без дневного лимита, 300 минут записей в текст в месяц","auto":true,"calls":null}],"yearMonths":10,"single":{"price":290,"calls":0,"days":60},"refDays":5,"amenities":[{"key":"banya","title":"Баня или сауна"},{"key":"pool","title":"Бассейн"},{"key":"bbq","title":"Мангал, беседка"},{"key":"pets","title":"Можно с животными"},{"key":"kids","title":"Подходит для детей"},{"key":"parking","title":"Парковка"}],"categories":[{"id":"house","emoji":"🏡","title":"Жильё посуточно","subtitle":"Ищем дома и квартиры на Авито и Суточно.ру","sla":"за пару минут","fields":[{"key":"where","label":"Где ищем","hint":"Где ищем? Город или направление и как далеко можно ехать.\nНапример: «Подмосковье, до 100 км от МКАД» или «Казань и окрестности».","required":true},{"key":"dates","label":"Даты","hint":"Даты заезда и выезда? Например: 1.05–3.05 или 30.12–2.01.","required":true},{"key":"guests","label":"Сколько человек","hint":"Сколько человек едет (включая детей)?","required":true},{"key":"budget","label":"Бюджет за сутки, ₽","hint":"Бюджет за сутки за весь дом, в рублях? Например: 15000 или 15к.","required":true},{"key":"amenities","label":"Что обязательно","hint":"Что обязательно должно быть? Отметьте нужное и нажмите «Готово».","required":false},{"key":"wishes","label":"Пожелания","hint":"Есть ещё пожелания? Например: «отдельные спальни», «тихое место», «рядом озеро».","required":false}]},{"id":"longrent","emoji":"🔑","title":"Долгосрочная аренда","subtitle":"Ищем объявления на Авито, ЦИАН и Яндекс Недвижимости","sla":"за пару минут","fields":[{"key":"where","label":"Город и район","hint":"Где ищем? Город и район или метро.\nНапример: «Москва, рядом с метро Сокол» или «Казань, Ново-Савиновский».","required":true},{"key":"date","label":"С какого числа","hint":"С какого числа нужно заехать? Например: 15.01. Можно пропустить.","required":false},{"key":"rooms","label":"Сколько комнат","hint":"Сколько комнат? Например: «студия», 1, 2 или «не важно».","required":false},{"key":"budget","label":"Бюджет в месяц, ₽","hint":"Бюджет в месяц, в рублях? Например: 60000 или 60к.","required":true},{"key":"wishes","label":"Что ещё важно","hint":"Что ещё важно? Например: «с животными», «с мебелью», «на год», «без комиссии».","required":false}]},{"id":"restaurant","emoji":"🍽","title":"Ресторан","subtitle":"Подбираем места на Яндекс Картах — только работающие","sla":"за пару минут","fields":[{"key":"where","label":"Где","hint":"В каком городе и районе? Например: «Москва, Патриаршие» или «рядом с метро Курская».","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"time","label":"Время","hint":"Во сколько? Например: 19:30.","required":true},{"key":"guests","label":"Сколько гостей","hint":"Сколько будет гостей?","required":true},{"key":"budget","label":"Бюджет на человека, ₽","hint":"Бюджет на человека, в рублях? Например: 3000.","required":false},{"key":"wishes","label":"Кухня, повод, пожелания","hint":"Кухня, повод, пожелания? Например: «грузинская кухня, день рождения, нужен тихий зал».","required":false}]},{"id":"cinema","emoji":"🎬","title":"Кино","subtitle":"Находим сеансы на Афише и Кинопоиске","sla":"за пару минут","fields":[{"key":"where","label":"Город или кинотеатр","hint":"В каком городе? Можно указать кинотеатр или район.","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"film","label":"Фильм или жанр","hint":"Какой фильм или жанр? Например: «новый мультфильм для детей» или «что-нибудь смешное». Можно пропустить — предложим сами.","required":false},{"key":"guests","label":"Сколько билетов","hint":"Сколько нужно билетов?","required":true}]},{"id":"product","emoji":"🛍","title":"Товар","subtitle":"Ищем на сайтах магазинов, Ozon, Wildberries и Маркете, проверяем наличие","sla":"за пару минут","fields":[{"key":"item","label":"Что найти","hint":"Что нужно найти? Как можно точнее: модель, размер, цвет. Например: «робот-пылесос с влажной уборкой».","required":true},{"key":"budget","label":"До какой суммы, ₽","hint":"До какой суммы, в рублях?","required":false},{"key":"where","label":"Город доставки","hint":"Куда доставить (город)?","required":false},{"key":"wishes","label":"Характеристики и пожелания","hint":"Важные характеристики или пожелания? Например: «тихий, с гарантией, доставка до пятницы».","required":false}]},{"id":"other","emoji":"✨","title":"Другая задача","subtitle":"Находим сервисы и исполнителей","sla":"за пару минут","fields":[{"key":"task","label":"Задача","hint":"Опишите задачу своими словами: что нужно сделать, к какому сроку и на какой бюджет.\nНапример: «найти няню на вечер субботы» или «организовать день рождения на 15 человек».","required":true},{"key":"where","label":"Город","hint":"В каком городе?","required":false},{"key":"date","label":"К какому дню","hint":"К какому дню нужно? Например: 27.12.","required":false}]}]}</script>
 </head>
 <body>
 <button id="back">‹ Назад</button>
@@ -4141,6 +4158,7 @@
 
   <div id="activeBox"></div>
   <div id="talk">
+    <div class="intro" id="deals"></div>
     <div class="intro" id="tries"></div>
     <div id="log" role="log" aria-live="polite"></div>
   </div>
@@ -4207,6 +4225,16 @@
   <div id="dBody"></div>
 </section>
 
+<section class="screen" id="menu">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/></svg></span><div><b>Готовые дела</b><small>Выберите — подскажу, что прислать</small></div></div>
+  <div id="menuBody"></div>
+</section>
+
+<section class="screen" id="food">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M5 3.5v5M9 3.5v5M16 12.5V3.5c2.5 1 3.5 3.500 3.500 6.500 0 1.500-1.500 2.500-3.500 2.500zM16 12.500v8"/></svg></span><div><b>Дневник еды</b><small>Калории за день и неделю</small></div></div>
+  <div id="foodBody"></div>
+</section>
+
 <section class="screen" id="calendar">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14.5l2.3 2.2 4.2-4.4"/></svg></span><div><b>Планы</b><small>Дела и напоминания</small></div></div>
   <div id="calBody"></div>
@@ -4270,6 +4298,8 @@
   <div class="attach" id="attach" hidden>
     <label for="photoFile" id="attPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.8-4.3 3.4 3 2.8-2.4 4 3.6"/></svg><span><b>Фото</b><small>Спросить, найти такое же, продать</small></span></label>
     <input type="file" id="photoFile" accept="image/*" class="vh" aria-label="Прикрепить фото">
+    <input type="file" id="audioFile" accept="audio/*,video/*,.ogg,.oga,.opus,.m4a,.mp3" class="vh" aria-label="Прикрепить запись">
+    <label for="audioFile" id="attAudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span><b>Запись</b><small>Голосовое, встреча, видео — в текст, до 20 МБ</small></span></label>
     <label for="docFile" id="attDoc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9.5 12h5M9.5 15.5h5"/></svg><span><b>Файл</b><small>PDF, Word, Excel, CSV — до 10 МБ</small></span></label>
     <input type="file" id="docFile" class="vh" aria-label="Прикрепить файл">
   </div>
@@ -4286,7 +4316,8 @@
   </div>
 </div>
 <nav class="tabs" id="tabs">
-  <button class="tab" type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-8l-4.5 3.5v-3.5H4z"/></svg>Ассистент</button>
+  <button class="tab" type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-8l-4.5 3.5v-3.5H4z"/></svg>Чат</button>
+  <button class="tab" type="button" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/></svg>Дела</button>
   <button class="tab" type="button" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Планы</button>
   <button class="tab" type="button" data-tab="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg>Авто</button>
   <button class="tab" type="button" data-tab="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>Заявки<i class="dot" id="reqDot"></i></button>
@@ -4357,18 +4388,20 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit', 'autotalk'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit', 'autotalk', 'food'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
     if (id !== 'request' && id !== 'requests') clearTimeout(poll);
     syncTabs();
     window.scrollTo({ top: 0 });
+    if (id === 'home') $('log').lastElementChild?.scrollIntoView({ block: 'end' }); // вернулись в чат — к последнему сообщению
   }
   const goBack = () => {
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
+    else if (screen === 'food') openMenu();
     else if (screen === 'autoedit' || screen === 'autotalk' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
@@ -4804,9 +4837,9 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
-    const on = online && ['home', 'calendar', 'auto', 'requests', 'account'].includes(screen);
+    const on = online && ['home', 'menu', 'calendar', 'auto', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
     $('ask').classList.toggle('show', screen === 'home' && (me ? chatOn() : early));
     document.querySelectorAll('.tab').forEach((t) => {
@@ -4818,7 +4851,7 @@
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     haptic();
     const id = t.dataset.tab;
-    afterMe(id === 'home' ? home : id === 'requests' ? openRequests : id === 'calendar' ? () => openCalendar() : id === 'auto' ? openAuto : openAccount);
+    afterMe(id === 'home' ? home : id === 'menu' ? openMenu : id === 'requests' ? openRequests : id === 'calendar' ? () => openCalendar() : id === 'auto' ? openAuto : openAccount);
   }));
 
   // Кто я, тариф, активная заявка
@@ -5248,11 +5281,17 @@
     syncTabs();
     if (!chatOn()) return;
     chatLook(me.chat.voice, me.chat.examples);
+    topDeals();
     if (chatReady) return;
     chatReady = true;
     chatResume();
   }
   let looked = false;
+  function topDeals() {
+    const { top, groups } = itemsOf();
+    const all = groups.flatMap((g) => g.items);
+    $('deals').replaceChildren(...(top.length ? [el('h2', {}, 'Готовые дела'), el('div', { class: 'deals' }, ...top.map((id) => tile(all.find((x) => x.id === id)))), btn('Все дела', openMenu, 'wide')] : []));
+  }
   function chatLook(voice, examples) {
     syncMic();
     if (looked) return;
@@ -5304,13 +5343,74 @@
       else if (r.kind === 'block' && ['subscribe', 'limit'].includes(r.code)) put(el('div', { class: 'btns' }, btn('Выбрать тариф', openPlans, 'primary')));
       else if (r.kind === 'steps' || r.error === 'steps') put(el('div', { class: 'btns' }, ...(r.category ? [btn('Заполнить форму', () => openForm(r.category))]
         : schema.categories.map((c) => btn(c.title, () => openForm(c.id))))));
+      if (r.need && r.need !== 'text' && r.need !== 'link') put(el('div', { class: 'btns' }, pickBtn(r.need)));
+      if (r.quick) { const box = el('div', { class: 'btns quick' }, ...r.quick.map((t) => btn(t, () => { if (chatWait) return; box.remove(); sendChat(t); }))); put(box); }
+      if (r.open === 'food') put(el('div', { class: 'btns' }, btn('Открыть дневник', () => openFood())));
       if (r.same) put(el('div', { class: 'btns' }, btn('🔎 Найти такое же', () => sendChat('Найди такое же')), btn('🏷 Продать', () => sendChat('Помоги продать это'))));
+      if (screen === 'home' && !calm && dots.offsetHeight > innerHeight * 0.5 && r.kind !== 'sent') dots.scrollIntoView({ block: 'start' }); // длинный ответ читают с начала, кнопки под ним
     } catch (e) {
       dots.className = 'msg note2'; dots.textContent = e.message;
       back();
     }
     chatWait = false;
   }
+  // ---------- готовые дела: что можно попросить ----------
+  const PICK = { photo: ['photoFile', '📷 Выбрать фото'], audio: ['audioFile', '🎙 Выбрать запись'], file: ['docFile', '📄 Выбрать файл'] };
+  const pickBtn = (need) => btn(PICK[need][1], () => { const x = $(PICK[need][0]); x.click(); }, 'primary');
+  const itemsOf = () => ((me && me.chat && me.chat.menu) || { groups: [], top: [] });
+  const tile = (x) => el('button', { class: 'deal', type: 'button', onclick: () => { haptic(); doItem(x); } }, el('i', { 'aria-hidden': 'true' }, x.emoji), el('span', {}, el('b', {}, x.title), el('small', {}, x.sub)));
+  function doItem(x) {
+    if (needConsent()) return showConsent(() => doItem(x), 'Принять и продолжить');
+    if (x.open === 'food') return openFood();
+    if (chatWait) return toast('Ещё отвечаю на прошлое сообщение');
+    show('home');
+    setMain('', null);
+    if (x.say) return sendChat(x.say);
+    bubble('me', `${x.emoji} ${x.title}`);
+    return answerTo(() => post(`/api/do/${x.id}`, {}), 'Секунду…', () => {}).then(() => { if (x.need === 'text' || x.need === 'link') $('askText').focus({ preventScroll: true }); });
+  }
+  function openMenu() {
+    show('menu');
+    setMain('', null);
+    const { groups } = itemsOf();
+    $('menuBody').replaceChildren(...groups.flatMap((g) => [el('h2', {}, g.title), el('div', { class: 'deals' }, ...g.items.map(tile))]));
+  }
+
+  // ---------- дневник еды ----------
+  const kcal = (n) => `${Math.round(n).toLocaleString('ru-RU')} ккал`;
+  async function openFood(day = null) {
+    if (needConsent()) return showConsent(() => openFood(day));
+    show('food');
+    setMain('', null);
+    if (!$('foodBody').children.length) loading($('foodBody'));
+    let d;
+    try { d = await api(`/api/food${day ? `?day=${day}` : ''}`); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'food' && failBox($('foodBody'), e, () => openFood(day)); }
+    if (screen === 'food') drawFood(d);
+  }
+  function drawFood(d) {
+    const act = (path, body) => withBusy(async () => { const r = await post(path, { ...body, day: d.day }); if (r.error) return toast(r.text); haptic('success'); drawFood(r); });
+    const max = Math.max(d.goal || 0, ...d.week.map((w) => w.kcal), 1);
+    const name = (k) => ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][new Date(`${k}T12:00:00`).getDay()];
+    const title = d.day === d.today ? 'Сегодня' : `${Number(d.day.slice(8))} ${MONTHS_OF[Number(d.day.slice(5, 7)) - 1]}`;
+    const share = d.goal ? Math.min(100, Math.round((d.total.kcal / d.goal) * 100)) : 0;
+    const goal = el('input', { type: 'number', inputmode: 'numeric', min: '1200', max: '6000', placeholder: 'Например, 2000', 'aria-label': 'Норма калорий в день' });
+    if (d.goal) goal.value = d.goal;
+    $('foodBody').replaceChildren(
+      el('div', { class: 'card' },
+        el('div', { class: 'week' }, ...d.week.map((w) => el('button', { type: 'button', class: w.day === d.day ? 'on' : '', 'aria-label': `${name(w.day)}: ${kcal(w.kcal)}`, 'aria-pressed': String(w.day === d.day), onclick: () => { haptic(); openFood(w.day); } }, el('span', { class: 'bar' }, el('i', { style: `height:${w.kcal ? Math.max(6, Math.round((w.kcal / max) * 100)) : 0}%` })), el('small', {}, name(w.day))))),
+        el('h3', { style: 'margin-top:14px' }, `${title}: ${kcal(d.total.kcal)}${d.goal ? ` из ${d.goal.toLocaleString('ru-RU')}` : ''}`),
+        d.goal ? el('div', { class: 'meter', role: 'progressbar', 'aria-valuenow': String(share), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Доля дневной нормы' }, el('i', { style: `width:${share}%` })) : '',
+        el('p', { class: 'pre' }, `Белки ${d.total.p} г · жиры ${d.total.f} г · углеводы ${d.total.c} г`)),
+      el('div', { class: 'card' }, el('h3', {}, 'Что ели'),
+        ...(d.list.length ? d.list.map((x) => el('div', { class: 'deed' }, el('div', { class: 'open w' }, el('b', {}, x.title), el('small', {}, kcal(x.kcal))), el('button', { class: 'del', type: 'button', 'aria-label': `Убрать: ${x.title}`, onclick: () => act('/api/food/del', { id: x.id }) }, '×')))
+          : [el('p', { class: 'pre' }, 'Записей нет. Пришлите фото тарелки или напишите, что съели.')])),
+      ...(d.day === d.today ? [btn('Добавить еду', () => doItem({ id: 'kcal', emoji: '📸', title: 'Посчитать калории', need: 'photo' }), 'main')] : []),
+      el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Норма в день'), goal,
+        el('div', { class: 'btns' }, btn('Сохранить', () => act('/api/food/goal', { kcal: Number(goal.value) || 0 }), 'primary'), d.goal ? btn('Убрать', () => act('/api/food/goal', { kcal: null })) : '')),
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Калории считаю на глаз, это не медицинский совет.'));
+  }
+
   // Куда присылать новую автопубликацию
   function autoButtons(a) {
     const go = (channel) => () => withBusy(async () => {
@@ -5340,13 +5440,13 @@
   }
   $('shotDrop').addEventListener('click', () => { haptic(); dropShot(); });
   // Скрепка открывает выбор: фото или файл. Файлы берём любые — что не читаем, скажет сервер
-  const attach = (on) => { $('attach').hidden = !on; $('askPhoto').setAttribute('aria-expanded', String(on)); };
+  const attach = (on) => { $('attach').hidden = !on; $('attAudio').hidden = !(me && me.chat && me.chat.audio); $('askPhoto').setAttribute('aria-expanded', String(on)); };
   $('askPhoto').addEventListener('click', () => {
     haptic();
     if (me.chat.photo && me.chat.files) return attach($('attach').hidden);
     $(me.chat.photo ? 'photoFile' : 'docFile').click();
   });
-  for (const id of ['photoFile', 'docFile']) $(id).addEventListener('change', (e) => {
+  for (const id of ['photoFile', 'docFile', 'audioFile']) $(id).addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     attach(false);
@@ -5376,14 +5476,18 @@
     });
   }
   // Документ уходит сразу, вместе с тем, что написано в строке; сам файл нигде не храним
+  const AUDIO = /\.(?:ogg|oga|opus|mp3|wav|m4a|aac|mp4|mov|webm|flac|3gp)$/i;
   function sendDoc(f) {
     if (chatWait) return toast('Ещё отвечаю на прошлое сообщение');
     if (!(me && me.chat && me.chat.files)) return toast('Файлы пока не разбираю');
-    if (f.size > 1e7) return toast('Файл больше 10 МБ. Пришлите нужную часть');
+    const sound = /^(?:audio|video)\//.test(f.type) || AUDIO.test(f.name);
+    if (sound && !me.chat.audio) return toast('Записи пока не разбираю');
+    if (sound && f.size > 2e7) return toast('Запись больше 20 МБ. Пришлите её частями');
+    if (!sound && f.size > 1e7) return toast('Файл больше 10 МБ. Пришлите нужную часть');
     const text = $('askText').value.trim().slice(0, 700);
     $('askText').value = ''; grow(); haptic();
-    bubble('me', `📄 ${f.name}${text ? `\n${text}` : ''}`);
-    return answerTo(() => api('/api/file', { method: 'POST', raw: f, type: 'application/octet-stream', extra: { 'X-Name': encodeURIComponent(f.name.slice(-100)), ...(text ? { 'X-Caption': encodeURIComponent(text) } : {}) } }), 'Читаю файл…', () => { if (!$('askText').value) { $('askText').value = text; grow(); } });
+    bubble('me', `${sound ? '🎙' : '📄'} ${f.name}${text ? `\n${text}` : ''}`);
+    return answerTo(() => api('/api/file', { method: 'POST', raw: f, type: 'application/octet-stream', extra: { 'X-Name': encodeURIComponent(sound && !AUDIO.test(f.name) ? 'zapis.m4a' : f.name.slice(-100)), ...(text ? { 'X-Caption': encodeURIComponent(text) } : {}) } }), sound ? 'Слушаю запись…' : 'Читаю файл…', () => { if (!$('askText').value) { $('askText').value = text; grow(); } });
   }
   // Следим за заявкой и выкладываем подборку прямо в чат
   function follow(id) {
