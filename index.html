@@ -4081,6 +4081,34 @@
   #log > .btns { margin: 0 0 12px; }
   .deals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .deal { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 64px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); font: inherit; box-shadow: var(--shadow); }
+  .week b { display: block; font-size: 12.5px; color: var(--text); }
+  .week + .pre { margin: 10px 0; }
+  .sp { margin-top: 12px; }
+  .sp:first-child { margin-top: 0; }
+  .sp > small { display: block; color: var(--hint); font-size: 12.5px; margin-bottom: 6px; }
+  .sp .chips { margin-top: 0; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .three small { display: block; color: var(--hint); font-size: 12px; margin: 0 0 5px 4px; }
+  .three input { width: 100%; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; text-align: center; }
+  .nums div { padding: 9px 2px; border-radius: 12px; background: #eef4fd; }
+  .nums b { display: block; font-size: 16px; }
+  .nums small { color: var(--hint); font-size: 11.5px; }
+  .gym { border-top: 1px solid var(--line); }
+  .gym:first-of-type { border-top: 0; }
+  .gym summary { min-height: 44px; padding: 11px 0; font-weight: 600; font-size: 15px; cursor: pointer; line-height: 1.3; }
+  .gym summary em { font-style: normal; font-weight: 600; font-size: 12px; color: var(--accent); }
+  .gym ol { margin: 0 0 12px; padding-left: 22px; }
+  .gym li { margin-bottom: 9px; font-size: 14.5px; line-height: 1.35; }
+  .gym li small { display: block; color: var(--hint); font-size: 12.5px; }
+  .gym .mv summary { min-height: 0; padding: 4px 0; font-weight: 500; font-size: 14.5px; list-style: none; }
+  .gym .mv summary::-webkit-details-marker { display: none; }
+  .gym .mv summary u { text-decoration: none; color: var(--accent); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  .gym .mv ol { margin: 8px 0; }
+  .gym .mv li { font-size: 13.5px; margin-bottom: 5px; }
+  .mvpic { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 14px; background: #fff; margin-top: 8px; }
+  .strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 0 12px; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+  .strip .mvpic { flex: 0 0 min(300px, 82%); width: min(300px, 82%); margin: 0; scroll-snap-align: start; }
   .deal:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .deal:active { transform: scale(.98); }
   .deal i { flex: none; font-style: normal; font-size: 22px; line-height: 1; }
@@ -4233,6 +4261,11 @@
 <section class="screen" id="food">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v7a2 2 0 0 0 2 2v8M5 3.5v5M9 3.5v5M16 12.5V3.5c2.5 1 3.5 3.500 3.500 6.500 0 1.500-1.500 2.500-3.500 2.500zM16 12.500v8"/></svg></span><div><b>Дневник еды</b><small>Калории за день и неделю</small></div></div>
   <div id="foodBody"></div>
+</section>
+
+<section class="screen" id="sport">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2M19 12h2M8.500 12h7M5 8.500v7M8.500 6v12M15.500 6v12M19 8.500v7"/></svg></span><div><b>Спорт</b><small>Тренировки, питание и вес</small></div></div>
+  <div id="sportBody"></div>
 </section>
 
 <section class="screen" id="calendar">
@@ -4388,7 +4421,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit', 'autotalk', 'food'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4401,7 +4434,7 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
-    else if (screen === 'food') openMenu();
+    else if (screen === 'food' || screen === 'sport') openMenu();
     else if (screen === 'autoedit' || screen === 'autotalk' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
@@ -4837,7 +4870,7 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
     const on = online && ['home', 'menu', 'calendar', 'auto', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
@@ -5345,6 +5378,8 @@
         : schema.categories.map((c) => btn(c.title, () => openForm(c.id))))));
       if (r.need && r.need !== 'text' && r.need !== 'link') put(el('div', { class: 'btns' }, pickBtn(r.need)));
       if (r.quick) { const box = el('div', { class: 'btns quick' }, ...r.quick.map((t) => btn(t, () => { if (chatWait) return; box.remove(); sendChat(t); }))); put(box); }
+      if (r.cards) { const box = el('div', { class: 'strip' }, ...r.cards.map(movePic)); put(box); }
+      if (r.open === 'sport') put(el('div', { class: 'btns' }, btn('Открыть «Спорт»', () => openSport())));
       if (r.open === 'food') put(el('div', { class: 'btns' }, btn('Открыть дневник', () => openFood())));
       if (r.same) put(el('div', { class: 'btns' }, btn('🔎 Найти такое же', () => sendChat('Найди такое же')), btn('🏷 Продать', () => sendChat('Помоги продать это'))));
       if (screen === 'home' && !calm && dots.offsetHeight > innerHeight * 0.5 && r.kind !== 'sent') dots.scrollIntoView({ block: 'start' }); // длинный ответ читают с начала, кнопки под ним
@@ -5362,6 +5397,7 @@
   function doItem(x) {
     if (needConsent()) return showConsent(() => doItem(x), 'Принять и продолжить');
     if (x.open === 'food') return openFood();
+    if (x.open === 'sport') return openSport();
     if (chatWait) return toast('Ещё отвечаю на прошлое сообщение');
     show('home');
     setMain('', null);
@@ -5409,6 +5445,118 @@
       el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Норма в день'), goal,
         el('div', { class: 'btns' }, btn('Сохранить', () => act('/api/food/goal', { kcal: Number(goal.value) || 0 }), 'primary'), d.goal ? btn('Убрать', () => act('/api/food/goal', { kcal: null })) : '')),
       el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Калории считаю на глаз, это не медицинский совет.'));
+  }
+
+  // ---------- спорт ----------
+  const movePic = (x) => el('img', { class: 'mvpic', loading: 'lazy', src: `${schema.api}/api/move/${x.id}.jpg`, alt: `${x.name}: рисунок движения и схема мышц` });
+  const EMPTY_SPORT = { goal: 'gain', sex: '', age: '', height: '', weight: '', place: 'gym', days: 3, level: 'new' };
+  async function openSport() {
+    if (needConsent()) return showConsent(() => openSport());
+    show('sport');
+    setMain('', null);
+    if (!$('sportBody').children.length) loading($('sportBody'));
+    let d;
+    try { d = await api('/api/sport'); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'sport' && failBox($('sportBody'), e, openSport); }
+    if (screen === 'sport') (d.ready || d.program || d.young || d.care ? drawSport : editSport)(d);
+  }
+  const sportAct = (act, body, done) => withBusy(async () => {
+    const r = await post(`/api/sport/${act}`, body || {});
+    if (r.error) return toast(r.text || 'Не получилось, попробуйте ещё раз');
+    haptic('success');
+    if (screen === 'sport') (act === 'wipe' ? editSport : drawSport)(r);
+    if (done) toast(done);
+  });
+  function editSport(d) {
+    const p = { ...EMPTY_SPORT, ...Object.fromEntries(Object.entries(d.profile || {}).filter(([, v]) => v !== null)) };
+    const pick = (label, key, opts) => {
+      const box = el('div', { class: 'chips', role: 'group', 'aria-label': label });
+      const draw = () => box.replaceChildren(...opts.map(([v, t]) => el('button', { type: 'button', class: 'chip' + (p[key] === v ? ' on' : ''), 'aria-pressed': String(p[key] === v), onclick: () => { haptic(); p[key] = v; draw(); } }, t)));
+      draw();
+      return el('div', { class: 'sp' }, el('small', {}, label), box);
+    };
+    const num = (label, key, ph) => { const n = el('input', { type: 'text', inputmode: 'decimal', maxlength: '5', placeholder: ph, 'aria-label': label }); n.value = p[key]; n.addEventListener('input', () => { p[key] = n.value; }); return el('div', {}, el('small', {}, label), n); };
+    const cap = (s) => s[0].toUpperCase() + s.slice(1);
+    const list = (o) => Object.entries(o).map(([k, v]) => [k, cap(v)]);
+    $('sportBody').replaceChildren(
+      el('div', { class: 'card' }, el('h3', {}, 'О вас'),
+        pick('Цель', 'goal', list(d.goals)), pick('Пол', 'sex', [['m', 'Мужской'], ['f', 'Женский']]),
+        el('div', { class: 'sp three' }, num('Возраст', 'age', '25'), num('Рост, см', 'height', '178'), num('Вес, кг', 'weight', '74'))),
+      el('div', { class: 'card' }, el('h3', {}, 'Тренировки'),
+        pick('Где', 'place', list(d.places)), pick('Раз в неделю', 'days', [1, 2, 3, 4, 5, 6].map((n) => [n, String(n)])), pick('Опыт', 'level', list(d.levels))),
+      btn('Сохранить', () => sportAct('save', { ...p, age: String(p.age).replace(',', '.'), height: String(p.height).replace(',', '.'), weight: String(p.weight).replace(',', '.') }), 'main'),
+      ...(d.profile ? [el('div', { class: 'btns', style: 'margin-top:10px' }, btn('Не менять', openSport), btn('Удалить всё о спорте', () => sure('Удалить цель, программу, рацион и записи веса?', () => sportAct('wipe', {}, 'Удалил'))))] : []),
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Травму или беременность отметите на следующем экране. Расчёты примерные, это не медицинский совет.'));
+  }
+  // Что беречь: программа пересобирается без этого места; «Я выздоровел» возвращает прежнюю
+  function careCard(d) {
+    if (d.care) { const now = el('div', { class: 'card' }, el('h3', {}, '🩹 Бережём себя'), el('p', { class: 'pre' }, `${d.care.line}. Когда ${d.care.soft ? 'ограничений не будет' : 'всё пройдёт'}, верну прежнюю программу.`),
+      el('div', { class: 'btns' }, btn(`✓ ${d.care.well}`, () => sure(d.care.soft ? 'Врач разрешил обычные тренировки? Верну полную программу.' : 'Ничего не болит? Верну полную программу.', () => sportAct('well', {}, 'Вернул полную программу')), 'primary'), btn('Изменить', () => now.replaceWith(careCard({ ...d, care: null, old: d.care })))));
+      return now; }
+    const pick = new Set(d.old ? d.old.areas : []);
+    let soft = !!(d.old && d.old.soft);
+    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Что беречь' });
+    const draw = () => chips.replaceChildren(...Object.entries(d.areas).map(([k, t]) => el('button', { type: 'button', class: 'chip' + (pick.has(k) ? ' on' : ''), 'aria-pressed': String(pick.has(k)), onclick: () => { haptic(); pick.has(k) ? pick.delete(k) : pick.add(k); draw(); } }, t[0].toUpperCase() + t.slice(1))),
+      el('button', { type: 'button', class: 'chip' + (soft ? ' on' : ''), 'aria-pressed': String(soft), onclick: () => { haptic(); soft = !soft; draw(); } }, 'Беременность, давление, другая болезнь'));
+    draw();
+    const go = () => { if (!pick.size && !soft) return toast('Отметьте, что беречь'); const send = () => sportAct('care', { areas: [...pick], soft, ok: true }, 'Составил программу'); return soft ? sure('Врач разрешил вам тренировки? Без этого щадящую программу лучше не начинать.', send) : send(); };
+    return el('div', { class: 'card' }, el('h3', {}, '🩹 Травма или беременность'), el('p', { class: 'pre' }, 'Отметьте, что беречь: уберу упражнения, где это место работает.'), el('div', { class: 'sp' }, chips), el('div', { class: 'btns' }, btn('Составить без этой нагрузки', go)));
+  }
+  let sportPoll = 0;
+  function drawSport(d) {
+    clearTimeout(sportPoll);
+    // Долгая работа: заглядываем, пока открыт этот экран
+    const watch = () => { sportPoll = setTimeout(async () => {
+      if (screen !== 'sport') return;
+      const r = await api('/api/sport').catch(() => null);
+      if (screen !== 'sport') return;
+      if (r && !r.pending) { haptic('success'); drawSport(r); } else watch();
+    }, 5000); };
+    if (d.pending) watch();
+    const p = d.profile;
+    const gram = (n) => `${n} г`;
+    const w = el('input', { type: 'text', inputmode: 'decimal', maxlength: '5', placeholder: 'Например, 74,5', 'aria-label': 'Вес сегодня, кг' });
+    const kgs = d.weights.map((x) => x.kg);
+    const [lo, hi] = [Math.min(...kgs), Math.max(...kgs)];
+    const date = (k) => `${Number(k.slice(8))}.${k.slice(5, 7)}`;
+    const make = (act, wait) => { toast(wait); sportAct(act); };
+    const wish = el('input', { type: 'text', maxlength: '200', placeholder: 'Например: замени выпады', 'aria-label': 'Что поменять в программе' });
+    const diet = el('input', { type: 'text', maxlength: '200', placeholder: 'Чего не едите? Например, рыбу', 'aria-label': 'Пожелания к рациону' });
+    $('sportBody').replaceChildren(
+      d.pending ? el('div', { class: 'card', role: 'status' }, el('h3', {}, d.pending === 'program' ? '⏳ Составляю программу' : '⏳ Составляю рацион'), el('p', { class: 'pre' }, 'До пары минут. Экран обновится сам, копию пришлю в чат с ботом.')) : '',
+      el('div', { class: 'card' },
+        el('h3', {}, p.goal ? `Цель: ${d.goals[p.goal]}` : 'Цель не выбрана'),
+        ...(d.norm ? [el('div', { class: 'nums' }, ...[[d.norm.kcal.toLocaleString('ru-RU'), 'ккал в день'], [gram(d.norm.p), 'белки'], [gram(d.norm.f), 'жиры'], [gram(d.norm.c), 'углеводы']].map(([a, b]) => el('div', {}, el('b', {}, a), el('small', {}, b)))),
+          ...(d.norm.note ? [el('p', { class: 'pre' }, d.norm.note)] : [])]
+          : [el('p', { class: 'pre' }, d.care?.soft ? 'В щадящем режиме норму калорий не считаю: питание подскажет ваш врач.' : d.young ? 'До 18 лет норму калорий не считаю: тут нужен врач или тренер. Программу тренировок составлю.' : 'Расскажите о себе — посчитаю норму калорий и белка.')]),
+        el('div', { class: 'btns' }, btn(d.norm || d.young || p.weight ? 'Изменить данные' : 'Рассказать о себе', () => { editSport(d); window.scrollTo({ top: 0 }); }), d.norm ? btn('Дневник еды', () => openFood()) : '')),
+      el('div', { class: 'card' }, el('h3', {}, 'Тренировки'),
+        ...(d.program ? [
+          el('p', { class: 'pre' }, `За неделю: ${d.week} из ${d.program.days.length}`),
+          ...d.program.days.map((x, i) => el('details', { class: 'gym', ...(i === d.next ? { open: '' } : {}) },
+            el('summary', {}, `${x.when[0].toUpperCase()}${x.when.slice(1)}. ${x.name} `, i === d.next ? el('em', {}, 'следующая') : ''),
+            el('ol', {}, ...x.items.map((y) => el('li', {}, el('details', { class: 'mv', ontoggle: (e) => { const box = e.currentTarget; if (box.open && box.children.length < 2) box.append(movePic(y), el('ol', {}, ...y.how.map((t) => el('li', {}, t))), el('small', {}, `Частая ошибка: ${y.err}`)); } },
+              el('summary', {}, `${y.name} — ${y.sets} × ${y.reps} `, el('u', {}, 'как делать'), el('small', {}, [y.muscles, y.restText && `отдых ${y.restText}`].filter(Boolean).join(' · '))))))))),
+          d.program.progress ? el('p', { class: 'pre' }, d.program.progress) : '',
+          el('div', { class: 'btns' }, d.done ? el('span', { class: 'pre' }, '✅ Сегодня отмечена') : btn('Отметить тренировку', () => sportAct('done', { n: d.next }, 'Отметил'), 'primary')),
+          el('div', { class: 'sp' }, el('small', {}, 'Поменять программу'), wish),
+          el('div', { class: 'btns' }, btn('Поменять', () => { if (!wish.value.trim()) return toast('Напишите, что поменять'); toast('Меняю, это до минуты…'); sportAct('program', { ask: wish.value }); }), btn('Напоминать', () => { show('home'); setMain('', null); sendChat('Напоминай о тренировках'); })),
+        ] : [el('p', { class: 'pre' }, 'Составлю упражнения по дням: подходы, повторы, отдых.'), el('div', { class: 'btns' }, btn('Составить программу', () => make('program', 'Составляю, это до минуты…'), 'primary'))])),
+      careCard(d),
+      ...(d.norm ? [el('div', { class: 'card' }, el('h3', {}, 'Рацион'),
+        ...(d.ration ? [
+          d.ration.kcal !== d.norm.kcal ? el('p', { class: 'pre' }, `Составлен на ${kcal(d.ration.kcal)}, а норма уже ${kcal(d.norm.kcal)}. Лучше обновить.`) : el('p', { class: 'pre' }, 'Три дня — чередуйте их всю неделю.'),
+          ...d.ration.days.map((x, i) => el('details', { class: 'gym' }, el('summary', {}, `День ${i + 1} — ${kcal(x.total.kcal)}, белки ${x.total.p} г`),
+            el('ol', {}, ...x.meals.map((m) => el('li', {}, m.title ? `${m.meal}: ${m.title}` : m.meal, el('small', {}, m.items.map((y) => `${y.name} ${y.grams} г`).join(', '))))))),
+          el('details', { class: 'gym' }, el('summary', {}, 'Купить на неделю'), el('ol', {}, ...d.ration.shop.map((x) => el('li', {}, `${x.name} — ${x.amount}`)))),
+        ] : [el('p', { class: 'pre' }, 'Блюда и порции под вашу норму и список покупок на неделю.')]),
+        el('div', { class: 'sp' }, diet),
+        el('div', { class: 'btns' }, btn(d.ration ? 'Составить другой' : 'Составить рацион', () => { toast('Составляю, это до минуты…'); sportAct('ration', { ask: diet.value }); }, d.ration ? '' : 'primary')))] : []),
+      ...(d.norm ? [el('div', { class: 'card' }, el('h3', {}, 'Вес'),
+        d.weights.length > 1 ? el('div', { class: 'week', style: `grid-template-columns:repeat(${Math.min(7, d.weights.length)},1fr)` }, ...d.weights.slice(-7).map((x) => el('button', { type: 'button', tabindex: '-1', 'aria-label': `${date(x.day)}: ${x.kg} кг` }, el('span', { class: 'bar' }, el('i', { style: `height:${hi === lo ? 60 : 25 + Math.round(((x.kg - lo) / (hi - lo)) * 75)}%` })), el('b', {}, x.kg.toLocaleString('ru-RU')), el('small', {}, date(x.day))))) : '',
+        d.advice ? el('p', { class: 'pre' }, d.advice) : el('p', { class: 'pre' }, 'Записывайте раз в неделю, утром: через две недели подскажу, верный ли темп.'),
+        w, el('div', { class: 'btns' }, btn('Записать вес', () => sportAct('weight', { kg: w.value.replace(',', '.') }, 'Записал'), 'primary')))] : []),
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, d.safe));
   }
 
   // Куда присылать новую автопубликацию
