@@ -4046,7 +4046,7 @@
   .amount { font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
   .meter { height: 6px; border-radius: 999px; background: rgba(17, 60, 130, .1); overflow: hidden; margin: 6px 0 12px; }
   .meter i { display: block; height: 100%; background: linear-gradient(90deg, #0d3a96, #3a8cf6); border-radius: inherit; }
-  .row2 { display: flex; justify-content: space-between; font-size: 13.5px; color: #33507a; }
+  .row2 { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; color: #33507a; }
   .consent { font-size: 14.5px; color: #33507a; }
   .consent p { margin: 0 0 10px; }
   .consent summary { color: var(--accent); font-weight: 600; cursor: pointer; }
@@ -4090,6 +4090,21 @@
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .three small { display: block; color: var(--hint); font-size: 12px; margin: 0 0 5px 4px; }
   .three input { width: 100%; }
+  .three.two { grid-template-columns: repeat(2, 1fr); }
+  .now { margin-top: 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .now b { font-size: 24px; }
+  .now small { color: var(--hint); }
+  .chart svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; }
+  .chart line { stroke: rgba(17, 60, 130, .14); stroke-dasharray: 3 4; }
+  .chart text { fill: var(--hint); font-size: 11px; }
+  .chart polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart polygon { fill: var(--accent); opacity: .09; }
+  .chart circle { fill: var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .pair > div { min-width: 0; }
+  .pair select { width: 100%; margin-top: 6px; }
+  .ppic { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: var(--pale); }
+  .plain { border: 0; background: none; font: inherit; font-size: 13px; color: var(--hint); min-height: 44px; padding: 0 4px; }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; text-align: center; }
   .nums div { padding: 9px 2px; border-radius: 12px; background: #eef4fd; }
   .nums b { display: block; font-size: 16px; }
@@ -4277,7 +4292,7 @@
 </section>
 
 <section class="screen" id="auto">
-  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Авто</b><small>Бизнес-чат, группы и публикации</small></div></div>
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Авто</b><small>Ответы в чатах, группах и публикации</small></div></div>
   <div id="autoBody"></div>
 </section>
 
@@ -4321,6 +4336,21 @@
 <section class="screen" id="bizconnect">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11h-8l-4.5 3.5v-3.5H4z"/><path d="M8.5 11.2l2.3 2.2 4.4-4.6"/></svg></span><div><b>Подключение к личке</b><small>Один раз, около минуты</small></div></div>
   <div id="bizConn"></div>
+</section>
+
+<section class="screen" id="personal">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 19.5c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><div><b>Личный ассистент</b><small>Отвечает на ваши личные сообщения</small></div></div>
+  <div id="meBody"></div>
+</section>
+
+<section class="screen" id="pgroup">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 19.5c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><div><b id="pgTitle">Блок</b><small>С кем и как общаться</small></div></div>
+  <div id="pgBody"></div>
+</section>
+
+<section class="screen" id="pconnect">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 19.5c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><div><b>Подключение</b><small>Один раз, дальше всё здесь</small></div></div>
+  <div id="pcBody"></div>
 </section>
 
 <section class="screen" id="pay">
@@ -4389,6 +4419,7 @@
     restaurant: '<path d="M7 3v18M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3"/><path d="M18 21V3c-2.4.8-3.8 3.6-3.8 7.4V14H18"/>',
     cinema: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>',
     product: '<path d="M5 8.5h14l-1.1 11.5H6.1z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+    me: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 19.5c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/>',
     business: '<path d="M4 5.5h16v11h-8l-4.5 3.5v-3.5H4z"/><path d="M8.5 11.2l2.3 2.2 4.4-4.6"/>',
     other: '<path d="M11 3.5l1.7 5.3 5.3 1.7-5.3 1.7L11 17.5l-1.7-5.3L4 10.5l5.3-1.7z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   };
@@ -4424,7 +4455,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4438,7 +4469,8 @@
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
     else if (screen === 'food' || screen === 'sport') openMenu();
-    else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || (screen === 'pay' && payFrom === 'auto')) openAuto();
+    else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || screen === 'personal' || (screen === 'pay' && payFrom === 'auto')) openAuto();
+    else if (screen === 'pgroup' || screen === 'pconnect') { if (my) { show('personal'); drawPersonal(); } else openPersonal(); }
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
     else if ((screen === 'plans' && planFrom === 'account') || screen === 'support') openAccount();
@@ -4486,7 +4518,7 @@
           el('div', { class: 'body' },
             el('div', { class: 'head' }, el('b', {}, p.title), el('span', { class: 'price' },
               ...(period === 'year' ? [el('span', { class: 'old' }, rub(p.price * 12))] : []), rub(price), el('small', {}, period === 'year' ? ' / год' : ' / мес'))),
-            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '', p.auto ? el('li', {}, 'Автопубликации и ответы в комментариях канала') : '',
+            el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '', p.auto ? el('li', {}, 'Автопубликации и ответы в комментариях канала') : '', p.personal ? el('li', {}, 'Личный ассистент сам отвечает друзьям и семье') : '',
               el('li', {}, period === 'year' ? `${12 - ym} ${12 - ym === 1 ? 'месяц' : 12 - ym < 5 ? 'месяца' : 'месяцев'} в подарок · ≈ ${rub(Math.round(price / 12))} в месяц` : `≈ ${Math.round(p.price / 30)} ₽ в день`))));
       });
       if (schema.single) {
@@ -4837,12 +4869,11 @@
     }));
   }
   const openUrl = (u) => { if (!/^https?:\/\//.test(u || '')) return; tg ? tg.openLink(u) : window.open(u, '_blank', 'noopener'); };
-  async function api(path, { method = 'GET', body, raw, type, extra } = {}) {
+  async function api(path, { method = 'GET', body, raw, type, extra, waits = method === 'GET' ? [5000, 7000, 10000] : [90000] } = {}) {
     const headers = { ...extra, Authorization: 'tma ' + tg.initData };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (raw) headers['Content-Type'] = type || 'application/octet-stream';
     // Мобильные сети иногда молча теряют соединение: чтение обрываем и повторяем сами, отправку — никогда (сделали бы дважды)
-    const waits = method === 'GET' ? [5000, 7000, 10000] : [90000];
     let r, data;
     for (let i = 0; !r; i++) {
       const stop = new AbortController();
@@ -4873,7 +4904,7 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
     const on = online && ['home', 'menu', 'calendar', 'auto', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
@@ -5362,12 +5393,26 @@
     bubble('me', text);
     await answerTo(() => post('/api/chat', { text }), 'Читаю…', () => { if (!$('askText').value) { $('askText').value = text; grow(); } });
   }
+  // Долгая работа (картинка, файл, запись): сервер дал номер — спрашиваем, пока не готово. Обрыв связи не страшен
+  async function ready(r, dots) {
+    const t0 = Date.now();
+    for (let miss = 0; r && r.job;) {
+      const s = (Date.now() - t0) / 1000;
+      dots.textContent = s < 12 ? 'Делаю…' : s < 45 ? 'Ещё немного…' : 'Долгая работа, но я не бросил…';
+      if (s > 900) throw new Error('Не дождался ответа. Он придёт в чат с ботом.');
+      try { r = await api(`/api/job/${r.job}`, { waits: [25000] }); miss = 0; } catch (e) {
+        if (++miss > 8) throw new Error('Связь пропала. Готовый ответ придёт в чат с ботом.');
+        await new Promise((ok) => setTimeout(ok, 1500));
+      }
+    }
+    return r;
+  }
   // Ждём ответ и показываем его: текст, ссылки, кнопки, ход заявки
   async function answerTo(ask, wait, back) {
     chatWait = true;
     const dots = bubble('ai', wait);
     try {
-      const r = await ask();
+      const r = await ready(await ask(), dots);
       // Ссылки на источники в ответе — нажимаются
       dots.replaceChildren(...String(r.text || 'Готово').split(/(https?:\/\/\S+)/).map((t, i) => (i % 2 ? el('a', { href: t, onclick: (e) => { e.preventDefault(); openUrl(t); } }, t.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0]) : t)));
       if (screen === 'home' && !calm) dots.scrollIntoView({ block: dots.offsetHeight > innerHeight * 0.5 ? 'start' : 'end' }); // текст длиннее «Читаю…» — не прячем под полем ввода
@@ -5379,10 +5424,12 @@
       else if (r.kind === 'steps' || r.error === 'steps') put(el('div', { class: 'btns' }, ...(r.category ? [btn('Заполнить форму', () => openForm(r.category))]
         : schema.categories.map((c) => btn(c.title, () => openForm(c.id))))));
       if (r.need && r.need !== 'text' && r.need !== 'link') put(el('div', { class: 'btns' }, pickBtn(r.need)));
-      if (r.quick) { const box = el('div', { class: 'btns quick' }, ...r.quick.map((t) => btn(t, () => { if (chatWait) return; box.remove(); sendChat(t); }))); put(box); }
-      if (r.image) put(el('img', { class: 'mvpic', style: 'aspect-ratio:auto;margin:0 0 12px', src: r.image, alt: 'Картинка, нарисованная ИИ' }));
+      if (r.image) put(el('img', { class: 'mvpic', style: 'aspect-ratio:auto;margin:0 0 12px', src: r.image, alt: 'Картинка, нарисованная ИИ', onload: () => { if (screen === 'home' && !calm) $('log').lastElementChild.scrollIntoView({ block: 'end' }); } }));
+      if (r.quick) { const box = el('div', { class: 'btns quick' }, ...(r.image ? [btn('Сохранить в чат с ботом', () => withBusy(async () => { const x = await post('/api/art', {}); toast(x.error ? x.text : 'Отправил в чат'); }))] : []), ...r.quick.map((t) => btn(t, () => { if (chatWait) return; box.remove(); sendChat(t); }))); put(box); }
       if (r.cards) { const box = el('div', { class: 'strip' }, ...r.cards.map(movePic)); put(box); }
       if (r.open === 'sport') put(el('div', { class: 'btns' }, btn('Открыть «Спорт»', () => openSport())));
+      if (r.open === 'personal') put(el('div', { class: 'btns' }, btn('⚙️ Настроить', () => openPersonal(), 'primary')));
+      if (r.open === 'business') put(el('div', { class: 'btns' }, btn('Открыть настройки', () => openBusiness())));
       if (r.open === 'food') put(el('div', { class: 'btns' }, btn('Открыть дневник', () => openFood())));
       if (r.same) put(el('div', { class: 'btns' }, btn('🔎 Найти такое же', () => sendChat('Найди такое же')), btn('🏷 Продать', () => sendChat('Помоги продать это'))));
       if (screen === 'home' && !calm && dots.offsetHeight > innerHeight * 0.5 && r.kind !== 'sent') dots.scrollIntoView({ block: 'start' }); // длинный ответ читают с начала, кнопки под ним
@@ -5401,6 +5448,7 @@
     if (needConsent()) return showConsent(() => doItem(x), 'Принять и продолжить');
     if (x.open === 'food') return openFood();
     if (x.open === 'sport') return openSport();
+    if (x.open === 'personal') return openPersonal();
     if (chatWait) return toast('Ещё отвечаю на прошлое сообщение');
     show('home');
     setMain('', null);
@@ -5468,6 +5516,7 @@
     if (r.error) return toast(r.text || 'Не получилось, попробуйте ещё раз');
     haptic('success');
     if (screen === 'sport') (act === 'wipe' ? editSport : drawSport)(r);
+    if (act === 'save' && screen === 'sport' && !r.progress.started) $('progressCard').scrollIntoView({ block: 'start' }); // анкета готова — точка старта
     if (done) toast(done);
   });
   function editSport(d) {
@@ -5488,8 +5537,98 @@
       el('div', { class: 'card' }, el('h3', {}, 'Тренировки'),
         pick('Где', 'place', list(d.places)), pick('Раз в неделю', 'days', [1, 2, 3, 4, 5, 6].map((n) => [n, String(n)])), pick('Опыт', 'level', list(d.levels))),
       btn('Сохранить', () => sportAct('save', { ...p, age: String(p.age).replace(',', '.'), height: String(p.height).replace(',', '.'), weight: String(p.weight).replace(',', '.') }), 'main'),
-      ...(d.profile ? [el('div', { class: 'btns', style: 'margin-top:10px' }, btn('Не менять', openSport), btn('Удалить всё о спорте', () => sure('Удалить цель, программу, рацион и записи веса?', () => sportAct('wipe', {}, 'Удалил'))))] : []),
-      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Травму или беременность отметите на следующем экране. Расчёты примерные, это не медицинский совет.'));
+      ...(d.profile ? [el('div', { class: 'btns', style: 'margin-top:10px' }, btn('Не менять', openSport), btn('Удалить всё о спорте', () => sure('Удалить цель, программу, рацион, замеры и фото?', () => sportAct('wipe', {}, 'Удалил'))))] : []),
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'На следующем экране добавите фото и замеры, чтобы видеть прогресс, и отметите травму или беременность. Расчёты примерные, это не медицинский совет.'));
+  }
+  // ---------- прогресс: график, фото «было — стало», замеры ----------
+  let progKey = 'weight', progPair = null;
+  const picCache = new Map(); // фото уже загружали: второй раз не просим
+  const dayRu = (k) => `${Number(k.slice(8))} ${MONTHS_OF[Number(k.slice(5, 7)) - 1]}`;
+  const ruNum = (n) => Number(n).toLocaleString('ru-RU');
+  function chart(list, name, unit) {
+    const [W, H, L, R, T, B] = [320, 150, 38, 12, 14, 24];
+    const t = list.map((x) => Date.parse(x.day)), v = list.map((x) => x.v);
+    let lo = Math.min(...v), hi = Math.max(...v);
+    const pad = Math.max((hi - lo) * 0.15, 0.5);
+    lo -= pad; hi += pad;
+    const x = (i) => (t.length < 2 || t[0] === t[t.length - 1] ? (L + W - R) / 2 : L + ((t[i] - t[0]) / (t[t.length - 1] - t[0])) * (W - L - R));
+    const y = (n) => T + (1 - (n - lo) / (hi - lo)) * (H - T - B);
+    const pts = v.map((n, i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`);
+    const short = (k) => `${Number(k.slice(8))}.${k.slice(5, 7)}`;
+    const grid = [Math.max(...v), Math.min(...v)].filter((n, i, a) => a.indexOf(n) === i).map((n) => `<line x1="${L}" x2="${W - R}" y1="${y(n)}" y2="${y(n)}"/><text x="${L - 6}" y="${y(n) + 4}" text-anchor="end">${ruNum(n)}</text>`).join('');
+    const box = el('div', { class: 'chart', role: 'img', 'aria-label': `${name}: ${list.map((p) => `${dayRu(p.day)} — ${ruNum(p.v)} ${unit}`).slice(-12).join(', ')}` });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid}${pts.length > 1 ? `<polygon points="${x(0)},${H - B} ${pts.join(' ')} ${x(v.length - 1)},${H - B}"/><polyline points="${pts.join(' ')}"/>` : ''}${pts.map((p, i) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="${i === v.length - 1 ? 5 : v.length > 20 ? 0 : 3.2}"/>`).join('')}<text x="${pts.length > 1 ? L : x(0)}" y="${H - 6}" text-anchor="${pts.length > 1 ? 'start' : 'middle'}">${short(list[0].day)}</text>${pts.length > 1 ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${short(list[list.length - 1].day)}</text>` : ''}</svg>`;
+    return box;
+  }
+  function progPic(id, day) {
+    const img = el('img', { class: 'ppic', alt: `Фото, ${dayRu(day)}` });
+    const got = picCache.get(id);
+    if (got) img.src = got;
+    else api(`/api/sport/photo/${id}`).then((r) => { if (r.src) { picCache.set(id, r.src); img.src = r.src; } }).catch(() => { img.alt = 'Фото не загрузилось'; });
+    return img;
+  }
+  function progressCard(d) {
+    const g = d.progress;
+    const card = el('div', { class: 'card', id: 'progressCard' });
+    const draw = () => {
+      const have = Object.keys(g.keys).filter((k) => g.series[k]);
+      if (!have.includes(progKey)) progKey = have.find((k) => g.series[k].length > 1) || have[0] || 'weight';
+      const list = g.series[progKey];
+      const parts = [el('h3', {}, 'Прогресс')];
+      if (!g.started) parts.push(el('p', { class: 'pre' }, 'Сделайте точку старта: впишите замеры и добавьте фото. Потом спрошу новые, и вы увидите разницу.'));
+      else if (g.due) parts.push(el('p', { class: 'pre' }, `📏 Пора обновить: прошлый раз был ${dayRu(g.last)}.`));
+      if (g.started && list) {
+        const { name, unit } = g.keys[progKey];
+        const [a, b] = [list[0], list[list.length - 1]];
+        const diff = Math.round((b.v - a.v) * 10) / 10;
+        if (have.length > 1) parts.push(el('div', { class: 'chips', role: 'group', 'aria-label': 'Что показать на графике' }, ...have.map((k) => el('button', { type: 'button', class: 'chip' + (k === progKey ? ' on' : ''), 'aria-pressed': String(k === progKey), onclick: () => { haptic(); progKey = k; draw(); } }, g.keys[k].name))));
+        parts.push(el('div', { class: 'now' }, el('b', {}, `${ruNum(b.v)} ${unit}`), el('small', {}, list.length > 1 ? `${diff ? `${diff > 0 ? '+' : '−'}${ruNum(Math.abs(diff))} ${unit}` : 'без изменений'} с ${dayRu(a.day)}` : `${name}, ${dayRu(b.day)}`)), chart(list, name, unit));
+        if (progKey === 'weight' && d.advice) parts.push(el('p', { class: 'pre' }, d.advice));
+      }
+      if (g.photos.length) {
+        const by = (id) => g.photos.find((x) => x.id === id);
+        if (!progPair || !by(progPair[0]) || !by(progPair[1])) progPair = [g.photos[0].id, g.photos[g.photos.length - 1].id];
+        const side = (i) => {
+          const pic = by(progPair[i]);
+          const s = el('select', { 'aria-label': i ? 'Фото «Стало»' : 'Фото «Было»' }, ...g.photos.map((x, n) => el('option', { value: x.id }, `${dayRu(x.day)}${g.photos.filter((y) => y.day === x.day).length > 1 ? ` · ${n + 1}` : ''}`)));
+          s.value = pic.id;
+          s.addEventListener('change', () => { progPair[i] = s.value; draw(); });
+          return el('div', {}, el('small', { class: 'lbl' }, i ? 'Стало' : g.photos.length > 1 ? 'Было' : 'Старт'), progPic(pic.id, pic.day), g.photos.length > 1 ? s : el('small', { class: 'lbl' }, dayRu(pic.day)),
+            el('button', { type: 'button', class: 'plain', 'aria-label': `Удалить фото, ${dayRu(pic.day)}`, onclick: () => sure('Удалить это фото?', () => { picCache.delete(pic.id); progPair = null; return sportAct('delphoto', { id: pic.id }, 'Удалил'); }) }, 'Удалить'));
+        };
+        parts.push(el('div', { class: 'pair' }, side(0), ...(g.photos.length > 1 ? [side(1)] : [])));
+      }
+      const inputs = {};
+      const cell = (k) => {
+        const last = g.series[k] && g.series[k][g.series[k].length - 1];
+        inputs[k] = el('input', { type: 'text', inputmode: 'decimal', maxlength: '5', placeholder: last ? ruNum(last.v) : '—', 'aria-label': `${g.keys[k].name}, ${g.keys[k].unit}` });
+        return el('div', {}, el('small', {}, `${g.keys[k].name}, ${g.keys[k].unit}`), inputs[k]);
+      };
+      const strength = ['bench', 'squat', 'dead', 'pull'];
+      const file = el('input', { type: 'file', accept: 'image/*', class: 'vh', id: 'progFile', 'aria-label': 'Фото прогресса' });
+      file.addEventListener('change', () => {
+        const f = file.files[0];
+        file.value = '';
+        if (f) withBusy(async () => {
+          toast('Сохраняю фото…');
+          const r = await api('/api/sport/photo', { method: 'POST', raw: await shrink(f, 1080), type: 'image/jpeg' });
+          if (r.error) return toast(r.text || 'Не получилось, попробуйте ещё раз');
+          haptic('success'); progPair = null; toast('Фото добавлено');
+          if (screen === 'sport') drawSport(r);
+        });
+      });
+      parts.push(el('details', { class: 'gym', ...(!g.started || g.due ? { open: '' } : {}) }, el('summary', {}, g.started ? 'Новые замеры' : 'Мои замеры'),
+        el('p', { class: 'pre' }, 'Заполните, что знаете. Мерить лучше утром, в одном и том же месте.'),
+        el('div', { class: 'three' }, ...Object.keys(g.keys).filter((k) => !strength.includes(k)).map(cell)),
+        el('small', { class: 'lbl' }, 'Силовые: рабочий вес или число раз'), el('div', { class: 'three two' }, ...strength.map(cell)),
+        el('div', { class: 'btns' }, btn('Записать', () => { const b = Object.fromEntries(Object.entries(inputs).filter(([, n]) => n.value.trim()).map(([k, n]) => [k, n.value.trim()])); if (!Object.keys(b).length) return toast('Впишите хотя бы один замер'); return sportAct('measure', b, 'Записал'); }, 'primary'))));
+      if (g.canPhoto) parts.push(el('div', { class: 'btns' }, btn('📷 Добавить фото', () => (g.adult ? file.click() : toast(g.age ? 'Фото храню только с 18 лет' : 'Сначала укажите возраст в «Рассказать о себе»')))), file,
+        el('small', { class: 'lbl' }, 'Фото видите только вы. ИИ их не смотрит, удалить можно в любой момент.'));
+      if (g.started) parts.push(el('small', { class: 'lbl' }, 'Спрашивать о новых замерах'), el('div', { class: 'chips', role: 'group', 'aria-label': 'Как часто спрашивать о замерах' }, ...[[14, 'Раз в 2 недели'], [30, 'Раз в месяц'], [0, 'Не надо']].map(([n, t]) => el('button', { type: 'button', class: 'chip' + (g.every === n ? ' on' : ''), 'aria-pressed': String(g.every === n), onclick: () => sportAct('every', { days: n }, n ? 'Спрошу в чате' : 'Не буду спрашивать') }, t))));
+      card.replaceChildren(...parts);
+    };
+    draw();
+    return card;
   }
   // Что беречь: программа пересобирается без этого места; «Я выздоровел» возвращает прежнюю
   function careCard(d) {
@@ -5552,10 +5691,6 @@
     if (d.pending) watch();
     const p = d.profile;
     const gram = (n) => `${n} г`;
-    const w = el('input', { type: 'text', inputmode: 'decimal', maxlength: '5', placeholder: 'Например, 74,5', 'aria-label': 'Вес сегодня, кг' });
-    const kgs = d.weights.map((x) => x.kg);
-    const [lo, hi] = [Math.min(...kgs), Math.max(...kgs)];
-    const date = (k) => `${Number(k.slice(8))}.${k.slice(5, 7)}`;
     const make = (act, wait) => { toast(wait); sportAct(act); };
     const wish = el('input', { type: 'text', maxlength: '200', placeholder: 'Например: замени выпады', 'aria-label': 'Что поменять в программе' });
     const diet = el('input', { type: 'text', maxlength: '200', placeholder: 'Чего не едите? Например, рыбу', 'aria-label': 'Пожелания к рациону' });
@@ -5567,6 +5702,7 @@
           ...(d.norm.note ? [el('p', { class: 'pre' }, d.norm.note)] : [])]
           : [el('p', { class: 'pre' }, d.care?.soft ? 'В щадящем режиме норму калорий не считаю: питание подскажет ваш врач.' : d.young ? 'До 18 лет норму калорий не считаю: тут нужен врач или тренер. Программу тренировок составлю.' : 'Расскажите о себе — посчитаю норму калорий и белка.')]),
         el('div', { class: 'btns' }, btn(d.norm || d.young || p.weight ? 'Изменить данные' : 'Рассказать о себе', () => { editSport(d); window.scrollTo({ top: 0 }); }), d.norm ? btn('Дневник еды', () => openFood()) : '')),
+      progressCard(d),
       el('div', { class: 'card' }, el('h3', {}, 'Тренировки'),
         ...(d.program ? [
           el('p', { class: 'pre' }, `За неделю: ${d.week} из ${d.program.days.length}`),
@@ -5590,10 +5726,6 @@
         ] : [el('p', { class: 'pre' }, 'Блюда и порции под вашу норму и список покупок на неделю.')]),
         el('div', { class: 'sp' }, diet),
         el('div', { class: 'btns' }, btn(d.ration ? 'Составить другой' : 'Составить рацион', () => { toast('Составляю, это до минуты…'); sportAct('ration', { ask: diet.value }); }, d.ration ? '' : 'primary')))] : []),
-      ...(d.norm ? [el('div', { class: 'card' }, el('h3', {}, 'Вес'),
-        d.weights.length > 1 ? el('div', { class: 'week', style: `grid-template-columns:repeat(${Math.min(7, d.weights.length)},1fr)` }, ...d.weights.slice(-7).map((x) => el('button', { type: 'button', tabindex: '-1', 'aria-label': `${date(x.day)}: ${x.kg} кг` }, el('span', { class: 'bar' }, el('i', { style: `height:${hi === lo ? 60 : 25 + Math.round(((x.kg - lo) / (hi - lo)) * 75)}%` })), el('b', {}, x.kg.toLocaleString('ru-RU')), el('small', {}, date(x.day))))) : '',
-        d.advice ? el('p', { class: 'pre' }, d.advice) : el('p', { class: 'pre' }, 'Записывайте раз в неделю, утром: через две недели подскажу, верный ли темп.'),
-        w, el('div', { class: 'btns' }, btn('Записать вес', () => sportAct('weight', { kg: w.value.replace(',', '.') }, 'Записал'), 'primary')))] : []),
       el('p', { class: 'pre', style: 'margin:14px 4px 0' }, d.safe));
   }
 
@@ -5952,10 +6084,11 @@
     try {
       // Бизнес-чат — на этом же экране; не ответил — остальное всё равно показываем
       const on = me && me.business && me.business.available;
-      const [d, b] = await Promise.all([api('/api/auto'), on ? api('/api/business').catch(() => null) : null]);
+      const [d, b, p] = await Promise.all([api('/api/auto'), on ? api('/api/business').catch(() => null) : null, me && me.personal ? api('/api/personal').catch(() => null) : null]);
       if (d.error) throw new Error(d.text);
       auto = d;
       if (b && !b.error) biz = b;
+      if (p && !p.error) my = p;
     } catch (e) { return screen === 'auto' && failBox($('autoBody'), e, openAuto); }
     if (screen === 'auto') drawAuto();
   }
@@ -5970,7 +6103,8 @@
     const a = auto;
     const add = () => { haptic(); autoDraft = { id: null, parts: [], time: '09:00', days: WEEK.map(([d]) => d), channel: '' }; openAutoEdit(); };
     const edit = (p) => () => { haptic(); autoDraft = { id: p.id, parts: p.parts.map((x) => ({ ...x })), time: p.time, days: p.repeat.startsWith('week:') ? p.repeat.slice(5).split(',').map(Number) : WEEK.map(([d]) => d), keep: /^(?:month|year)$/.test(p.repeat) ? p.repeat : '', when: p.when, channel: p.channel || '' }; openAutoEdit(); };
-    const parts = bizCard();
+    const parts = [...bizCard(), ...myCard()];
+    if (parts.length) parts.unshift(el('h2', {}, 'Отвечает за вас'));
     parts.push(el('h2', {}, 'Группы и каналы'));
     drawTalks(parts);
     parts.push(el('h2', {}, 'Публикации'));
@@ -6123,10 +6257,241 @@
     const b = biz && biz.ready ? biz : null;
     const st = b && bizState(b);
     const wait = b ? (b.clients || []).filter((c) => c.wait).length : 0;
-    return [el('h2', {}, 'Чат с клиентами'), el('button', { class: 'cat wide', type: 'button', onclick: () => { haptic(); openBusiness(); } }, art({ id: 'business' }),
+    return [el('button', { class: 'cat wide', type: 'button', onclick: () => { haptic(); openBusiness(); } }, art({ id: 'business' }),
       el('div', {}, el('b', {}, b ? b.profile.name : 'Бизнес-ассистент'),
         el('small', {}, b ? (wait ? `Ждут вашего ответа: ${wait}` : b.clients && b.clients.length ? `Клиентов: ${b.clients.length}` : 'Настройки, клиенты и проверка') : 'ИИ-сотрудник отвечает клиентам в вашей личке Telegram: записывает на услуги, рассказывает о товарах'),
         st ? el('span', { class: 'pill ' + (st.live ? 'live ok' : 'off'), style: 'margin-top:8px' }, st.text) : ''))];
+  }
+
+  // ---------- личный ассистент ----------
+  let my = null, mg = null, myPoll = 0, myDirty = false;
+  const MODE_RU = { auto: 'Отвечает сам', draft: 'С подсказкой', mute: 'Не отвечает' };
+  const PRESETS = [
+    ['😎 Друзья', { title: 'Друзья', mode: 'auto', how: 'На «ты», коротко и с шутками', can: 'Где я, когда свободен, как дела', call: 'Просят помочь, ссоры, важные решения' }],
+    ['🏠 Семья', { title: 'Семья', mode: 'draft', how: 'Тепло и ласково', can: 'Как дела, когда приеду', call: 'Здоровье, деньги, важные решения' }],
+    ['💼 Работа', { title: 'Работа', mode: 'draft', how: 'На «вы», вежливо и по делу', can: 'Когда я на связи, к кому обратиться', call: 'Сроки, деньги, новые задачи' }],
+    ['🤐 Не отвечать', { title: 'Не отвечать', mode: 'mute' }],
+    ['＋ Свой', { title: '', mode: 'draft' }],
+  ];
+  const myState = (d) => (!d.connected ? { live: false, text: 'Осталось подключить' } : !d.canReply ? { live: false, text: 'Нет права отвечать' } : !d.live ? { live: false, text: 'Выключен' } : !d.groups.some((g) => g.mode !== 'mute' && (g.people.length || d.rest === g.id)) ? { live: false, text: 'Выберите людей' } : { live: true, text: 'Работает' });
+  function myCard() {
+    if (!(me && me.personal)) return [];
+    const st = my && my.started ? myState(my) : null;
+    return [el('button', { class: 'cat wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openPersonal(); } }, art({ id: 'me' }),
+      el('div', {}, el('b', {}, 'Личный ассистент'), el('small', {}, st ? (my.groups.map((g) => g.title).join(', ') || 'Добавьте первый блок') : 'Отвечает за вас друзьям, семье и коллегам: с каждым так, как вы скажете'),
+        st ? el('span', { class: 'pill ' + (st.live ? 'live ok' : 'off'), style: 'margin-top:8px' }, st.text) : ''))];
+  }
+  async function openPersonal() {
+    if (needConsent()) return showConsent(openPersonal);
+    show('personal');
+    setMain('', null);
+    if (!my) loading($('meBody'));
+    try { const d = await api('/api/personal'); if (d.error) throw new Error(d.text); my = d; } catch (e) { return screen === 'personal' && failBox($('meBody'), e, openPersonal); }
+    myDirty = false;
+    if (screen === 'personal') drawPersonal();
+  }
+  // Сохраняем на сервере; keep — не трогать недописанное в полях
+  const myDo = (act, body, done) => withBusy(async () => {
+    const r = await post(`/api/personal/${act}`, body);
+    if (r.error) { haptic('error'); toast(r.text); return null; }
+    if (r.groups) { const old = my; my = r; if (myDirty && act !== 'save') for (const k of ['name', 'about', 'facts', 'taboo', 'hello', 'wait', 'from', 'to']) my[k] = old[k]; }
+    haptic('success');
+    if (done) toast(done);
+    if (screen === 'personal') drawPersonal();
+    return r;
+  });
+  const chipOf = (t, on, fn) => el('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(!!on), onclick: () => { haptic(); fn(); } }, t);
+  const lbl = (t) => el('small', { class: 'lbl' }, t);
+  function drawPersonal() {
+    const d = my;
+    const st = myState(d);
+    const touch = () => { if (!myDirty) { myDirty = true; setMain('Сохранить', saveMy); } };
+    const field = (key, tag, attrs) => { const n = el(tag, attrs); n.value = d[key] || ''; n.addEventListener('input', () => { d[key] = n.value; touch(); }); return n; };
+    const parts = [el('div', { class: 'card' }, el('span', { class: 'pill ' + (st.live ? 'live ok' : 'off') }, d.started ? st.text : 'Не настроен'),
+      el('p', { class: 'pre', style: 'margin-top:10px' }, d.started ? `${d.rest ? 'Отвечаю людям из блоков и всем остальным.' : 'Отвечаю только людям из ваших блоков.'} Вы написали в чат сами — час молчу.` : 'Отвечаю на личные сообщения за вас. Вы раскладываете людей по блокам и говорите, как общаться с каждым.'),
+      el('div', { class: 'btns' }, ...(d.connected && d.canReply ? [btn(d.live ? '⏸ Выключить' : '▶️ Включить', () => myDo('save', { live: !d.live }, d.live ? 'Выключил' : 'Включил'), d.live ? '' : 'primary')] : [btn('Подключить к Telegram', openMyConnect, 'primary')])))];
+    if (!d.full) parts.push(el('div', { class: 'paynote', style: 'margin-bottom:10px' }, el('p', {}, `Сам отвечает на тарифах Max и Business. Сейчас присылаю вам готовые ответы на одобрение, до ${d.cap} в день.`), el('div', { class: 'btns' }, btn('Сравнить тарифы', openPlans))));
+    parts.push(el('h2', {}, 'С кем как общаться'));
+    for (const g of d.groups) parts.push(el('button', { class: 'cat wide', type: 'button', style: 'margin-bottom:10px', onclick: () => { haptic(); openGroup(g); } }, el('div', {}, el('b', {}, g.title),
+      el('small', {}, `${MODE_RU[g.mode]}${g.mode === 'auto' && g.meet === 'auto' ? ', принимает приглашения' : ''}`),
+      el('small', {}, g.people.length ? `${g.people.slice(0, 4).map((p) => p.name).join(', ')}${g.people.length > 4 ? ` и ещё ${g.people.length - 4}` : ''}` : 'Людей пока нет'))));
+    parts.push(el('div', { class: 'card' }, el('h3', {}, d.groups.length ? 'Ещё блок' : 'Добавьте первый блок'), el('div', { class: 'chips' }, ...PRESETS.filter(([, g]) => !g.title || !d.groups.some((x) => x.title === g.title)).map(([t, g]) => chipOf(t, false, () => openGroup({ how: '', can: '', call: '', facts: '', label: 'ask', meet: 'ask', people: [], ...g, mode: g.mode === 'auto' && !d.full ? 'draft' : g.mode }))))));
+    if (d.groups.length) {
+      if (d.recent.length) parts.push(el('div', { class: 'card addplan' }, el('h3', {}, 'Недавно писали'), el('p', { class: 'pre' }, 'Этих людей в блоках нет, им не отвечаю.'), ...d.recent.slice(0, 8).map((p) => {
+        const s = el('select', { 'aria-label': `Блок для ${p.name}` }, el('option', { value: '' }, 'Выбрать блок'), ...d.groups.map((g) => el('option', { value: String(g.id) }, g.title)));
+        s.addEventListener('change', () => s.value && myDo('assign', { chat: p.id, group: Number(s.value) }, 'Добавил'));
+        return el('div', { class: 'row2' }, el('span', { style: 'overflow-wrap:anywhere;min-width:0' }, p.name), el('div', { style: 'flex:0 0 52%' }, s));
+      })));
+      parts.push(el('div', { class: 'card' }, el('h3', {}, 'Все остальные'), el('p', { class: 'pre' }, d.biz ? 'Кого нет в блоках, тем отвечает ваш бизнес-ассистент.' : 'Как быть с теми, кого нет ни в одном блоке.'),
+        ...(d.biz ? [] : [el('div', { class: 'chips', style: 'margin-top:8px' }, chipOf('Не отвечать', !d.rest, () => myDo('save', { rest: null })), ...d.groups.filter((g) => g.mode !== 'mute').map((g) => chipOf(`Как «${g.title}»`, d.rest === g.id, () => myDo('save', { rest: g.id }))))])));
+    }
+    const file = el('input', { type: 'file', accept: '.json,.html,application/json,text/html', class: 'vh', id: 'styleFile', 'aria-label': 'Выгрузка чата' });
+    file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) learnFile(f); });
+    const paste = el('textarea', { rows: '4', maxlength: '6000', placeholder: 'Каждое сообщение с новой строки', 'aria-label': 'Мои сообщения' });
+    parts.push(el('h2', {}, 'О вас'), el('div', { class: 'card addplan' }, el('h3', {}, 'Как вы пишете'),
+      field('about', 'textarea', { rows: '4', maxlength: '1500', placeholder: 'Например: коротко, с маленькой буквы, без точек, часто ставлю скобки, друзей зову бро', 'aria-label': 'Как вы пишете' }),
+      el('details', { class: 'gym' }, el('summary', {}, 'Определить по моим сообщениям'),
+        el('p', { class: 'pre' }, 'Вставьте 10–30 своих сообщений. Или загрузите выгрузку чата: Telegram на компьютере → чат → «⋮» → «Экспорт истории чата», формат JSON. Беру только ваши сообщения, слова собеседника остаются на устройстве, файл не хранится.'),
+        paste, el('div', { class: 'btns' }, btn('Определить', () => learn(paste.value.split('\n')), 'primary'), btn('Загрузить выгрузку', () => file.click())), file)),
+    el('div', { class: 'card addplan' }, el('h3', {}, 'Что можно рассказывать всем'),
+      field('facts', 'textarea', { rows: '5', maxlength: '3000', placeholder: 'Например: до 5 января в Казани. Вернусь 6-го. Адрес: Лесная, 12. На звонки отвечаю после 18:00', 'aria-label': 'Что можно рассказывать' }),
+      el('small', { style: 'color:var(--hint)' }, 'Для одного блока сведения пишите в самом блоке. Чего нет, не выдумываю, а зову вас.')),
+    el('div', { class: 'card addplan' }, el('h3', {}, 'О чём молчать'), field('taboo', 'textarea', { rows: '2', maxlength: '1000', placeholder: 'Например: что меняю работу, сколько зарабатываю', 'aria-label': 'О чём молчать' })),
+    el('div', { class: 'card addplan' }, el('h3', {}, 'Когда отвечать'), lbl('Сколько ждать, не ответите ли вы сами'),
+      el('div', { class: 'chips' }, ...d.waits.map((n) => chipOf(n ? `${n} мин` : 'Сразу', d.wait === n, () => { d.wait = n; touch(); drawPersonal(); }))),
+      lbl('В какие часы'), el('div', { class: 'chips' }, chipOf('Всегда', !d.from, () => { d.from = d.to = ''; touch(); drawPersonal(); }), chipOf('По часам', !!d.from, () => { d.from = d.from || '22:00'; d.to = d.to || '09:00'; touch(); drawPersonal(); })),
+      ...(d.from ? [el('div', { class: 'row2' }, field('from', 'input', { type: 'time', 'aria-label': 'С какого часа' }), field('to', 'input', { type: 'time', 'aria-label': 'До какого часа' }))] : [])),
+    el('div', { class: 'card addplan' }, el('h3', {}, 'Как представляться'), lbl('Ваше имя'), field('name', 'input', { type: 'text', maxlength: '40', 'aria-label': 'Ваше имя' }),
+      lbl('Что сказать, если спросят, кто пишет'), field('hello', 'input', { type: 'text', maxlength: '200', placeholder: d.helloNow, 'aria-label': 'Первая фраза' }),
+      el('small', { style: 'color:var(--hint)' }, 'Когда её говорить, решаете в каждом блоке. По умолчанию — только если спросят.')),
+    el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Деньги, коды, пароли и беда — всегда вам. Переписку из блоков храню 14 дней, чтобы помнить разговор; ответы пишет ИИ Яндекса.'),
+    ...(d.started ? [el('div', { class: 'btns' }, btn('Удалить всё', () => sure('Удалить блоки, людей и сведения? Ассистент замолчит.', async () => { await myDo('wipe', {}, 'Удалил'); })))] : []));
+    $('meBody').replaceChildren(...parts);
+    setMain(myDirty ? 'Сохранить' : '', myDirty ? saveMy : null);
+  }
+  async function saveMy() {
+    const { name, about, facts, taboo, hello, wait, from, to } = my;
+    const r = await myDo('save', { name, about, facts, taboo, hello, wait, from, to }, 'Сохранил');
+    if (r) { myDirty = false; if (screen === 'personal') drawPersonal(); }
+  }
+  async function learn(list) {
+    const samples = list.map((x) => x.trim()).filter(Boolean).slice(-250);
+    if (samples.length < 5) return toast('Нужно хотя бы пять ваших сообщений');
+    toast('Читаю, это до минуты…');
+    const r = await myDo('learn', { samples: samples.map((x) => x.slice(0, 200)) });
+    if (!r || !r.about) return;
+    my.about = r.about; myDirty = true;
+    toast('Описал, проверьте и сохраните');
+    if (screen === 'personal') drawPersonal();
+  }
+  // Выгрузку разбираем на устройстве: на сервер уходят только ваши сообщения
+  async function learnFile(f) {
+    if (f.size > 80e6) return toast('Файл слишком большой. Выгрузите один чат без фото и видео');
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    let mine = [];
+    try {
+      const raw = await f.text();
+      if (/^\s*[{[]/.test(raw)) {
+        const j = JSON.parse(raw);
+        const chats = j.messages ? [j] : (j.chats && j.chats.list) || [];
+        const flat = (t) => (typeof t === 'string' ? t : (t || []).map((x) => (typeof x === 'string' ? x : x.text || '')).join(''));
+        mine = chats.flatMap((c) => (c.messages || []).filter((m) => m.type === 'message' && m.from_id === `user${u.id}` && !m.forwarded_from).map((m) => flat(m.text)));
+      } else {
+        const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        let who = '';
+        new DOMParser().parseFromString(raw, 'text/html').querySelectorAll('.message.default').forEach((m) => {
+          const n = m.querySelector('.body > .from_name'), t = m.querySelector('.body > .text');
+          if (n) who = n.textContent.trim();
+          if (t && who === name && !m.querySelector('.forwarded')) mine.push(t.textContent.trim());
+        });
+      }
+    } catch { return toast('Не похоже на выгрузку Telegram. Нужен файл result.json или messages.html'); }
+    if (mine.filter((x) => x.trim()).length < 5) return toast('Не нашёл ваших сообщений в этом файле');
+    return learn(mine);
+  }
+
+  // Блок: люди, режим, как общаться
+  function openGroup(g) {
+    mg = { ...g, people: g.people, log: [] };
+    show('pgroup');
+    drawGroup();
+  }
+  const groupBody = () => ({ id: mg.id, title: mg.title, mode: mg.mode, how: mg.how, can: mg.can, call: mg.call, facts: mg.facts, label: mg.label, meet: mg.meet });
+  async function keepGroup(done) {
+    if (!mg.title.trim()) { toast('Назовите блок'); return null; }
+    const r = await myDo('group', groupBody(), done);
+    if (!r) return null;
+    const g = my.groups.find((x) => x.id === r.saved);
+    mg = { ...g, log: mg.log };
+    return r;
+  }
+  function drawGroup() {
+    const g = mg;
+    $('pgTitle').textContent = g.title || 'Новый блок';
+    const field = (key, tag, attrs) => { const n = el(tag, attrs); n.value = g[key] || ''; n.addEventListener('input', () => { g[key] = n.value; }); return n; };
+    const mode = (id, t) => chipOf(t, g.mode === id, () => { if (id === 'auto' && !my.full) toast('Пока без тарифа Max или Business буду присылать ответ вам на одобрение'); g.mode = id; drawGroup(); });
+    const parts = [el('div', { class: 'card addplan' }, lbl('Название'), field('title', 'input', { type: 'text', maxlength: '40', placeholder: 'Например, Друзья', 'aria-label': 'Название блока' }),
+      lbl('Что делать, когда пишут'), el('div', { class: 'chips' }, mode('auto', 'Отвечать самому'), mode('draft', 'Подсказывать мне ответ'), mode('mute', 'Не отвечать')),
+      el('small', { style: 'color:var(--hint)' }, { auto: 'Пишу за вас. Чего не знаю — зову вас.', draft: 'Присылаю готовый ответ в чат с ботом: отправить, поменять или написать свой.', mute: 'Этим людям не пишу никогда.' }[g.mode])),
+    el('div', { class: 'card' }, el('h3', {}, 'Люди'), g.people.length ? el('div', { class: 'chips' }, ...g.people.map((p) => el('button', { type: 'button', class: 'chip', 'aria-label': `Убрать из блока: ${p.name}`, onclick: () => sure(`Убрать из блока: ${p.name}?`, async () => { const r = await myDo('assign', { chat: p.id, group: null }, 'Убрал'); if (r) { g.people = g.people.filter((x) => x.id !== p.id); drawGroup(); } }) }, `${p.name} ×`))) : el('p', { class: 'pre' }, 'Выберите, кому это подходит. До 10 человек за раз.'),
+      el('div', { class: 'btns' }, btn('👥 Выбрать из контактов', pickPeople, g.people.length ? '' : 'primary')))];
+    if (g.mode !== 'mute') {
+      if (g.mode === 'auto') parts.push(
+        el('div', { class: 'card' }, el('h3', {}, 'Если куда-то зовут'), el('div', { class: 'chips' }, ...[['auto', 'Соглашаться, если свободен'], ['ask', 'Спрашивать меня']].map(([k, t]) => chipOf(t, g.meet === k, () => { g.meet = k; drawGroup(); }))),
+          el('small', { class: 'lbl', style: 'margin-top:8px' }, g.meet === 'auto' ? 'Время в «Планах» свободно — коротко соглашусь вашими словами, запишу дело и сообщу вам. Занято или это поездка — решаете вы.' : 'Пришлю приглашение вам: покажу, свободны ли вы, и дам кнопки «Согласиться» и «Отказаться». Согласитесь — запишу в «Планы».')),
+        el('div', { class: 'card' }, el('h3', {}, 'Представляться ассистентом'), el('div', { class: 'chips' }, ...[['ask', 'Только если спросят'], ['first', 'В начале разговора'], ['never', 'Никогда']].map(([k, t]) => chipOf(t, g.label === k, () => { g.label = k; drawGroup(); }))),
+          el('small', { class: 'lbl', style: 'margin-top:8px' }, { ask: `Отвечаю сразу по делу. Спросят «ты кто?» — скажу: «${my.hello || my.helloNow}»`, first: `Раз в сутки начну так: «${my.hello || my.helloNow}»`, never: 'Отвечаю по делу. Спросят «это ты?» — промолчу и позову вас.' }[g.label])));
+      parts.push(el('div', { class: 'card addplan' }, el('h3', {}, 'Как общаться'),
+        field('how', 'textarea', { rows: '3', maxlength: '1000', placeholder: 'На ты или на вы, шутить ли, как обращаться', 'aria-label': 'Как общаться' }),
+        lbl('На что отвечать самому'), field('can', 'textarea', { rows: '2', maxlength: '1000', placeholder: 'Где я, когда свободен, адрес', 'aria-label': 'На что отвечать' }),
+        lbl('Когда звать меня'), field('call', 'textarea', { rows: '2', maxlength: '1000', placeholder: 'Просьбы, деньги, ссоры', 'aria-label': 'Когда звать меня' }),
+        lbl('Что рассказать только этим людям'), field('facts', 'textarea', { rows: '3', maxlength: '2000', placeholder: 'Например: собираемся 31-го у меня в 20:00', 'aria-label': 'Сведения для блока' })));
+      const msg = el('input', { type: 'text', maxlength: '500', placeholder: 'Например: ты где сейчас?', 'aria-label': 'Сообщение от собеседника' });
+      parts.push(el('div', { class: 'card addplan' }, el('h3', {}, 'Проверить'), ...g.log.map((m) => el('p', { class: 'pre', style: 'white-space:pre-wrap;overflow-wrap:anywhere' }, el('b', {}, `${{ them: 'Вам пишут', ai: 'Ассистент', note: '→' }[m.who]}${m.who === 'note' ? ' ' : ': '}`), m.text)), msg,
+        el('div', { class: 'btns' }, btn('Показать ответ', async () => {
+          const text = msg.value.trim();
+          if (!text) return toast('Напишите сообщение');
+          if (!(await keepGroup())) return;
+          toast('Думаю…');
+          const log = [...mg.log.filter((m) => m.who !== 'note'), { who: 'them', text }];
+          const r = await myDo('test', { group: mg.id, log });
+          if (r) { mg.log = [...mg.log, { who: 'them', text }, { who: r.do === 'answer' ? 'ai' : 'note', text: r.text }, ...(r.note ? [{ who: 'note', text: r.note }] : [])].slice(-10); if (screen === 'pgroup') drawGroup(); }
+        }), g.log.length ? btn('Начать заново', () => { g.log = []; drawGroup(); }) : '')));
+    }
+    if (g.id) parts.push(el('div', { class: 'btns' }, btn('Удалить блок', () => sure('Удалить блок? Люди из него останутся без ответов.', async () => { if (await myDo('delgroup', { id: g.id }, 'Удалил')) { show('personal'); drawPersonal(); } }))));
+    $('pgBody').replaceChildren(...parts);
+    setMain('Сохранить блок', async () => { if (await keepGroup('Сохранил')) { show('personal'); drawPersonal(); } });
+  }
+  // Окно контактов Telegram; в старых версиях — кнопка в чате с ботом
+  async function pickPeople() {
+    if (!(await keepGroup())) return;
+    drawGroup();
+    const id = mg.id;
+    const wait = () => {
+      const before = mg.people.length, until = Date.now() + 5 * 60_000;
+      clearTimeout(myPoll);
+      const look = async () => {
+        if (screen !== 'pgroup' || !mg || mg.id !== id || Date.now() > until) return;
+        const d = document.hidden ? null : await api('/api/personal').catch(() => null);
+        const g = d && d.groups && d.groups.find((x) => x.id === id);
+        if (g && mg && mg.id === id && g.people.length !== before) { my = { ...my, groups: d.groups, recent: d.recent }; mg.people = g.people; haptic('success'); toast('Добавил'); if (screen === 'pgroup') drawGroup(); return; }
+        myPoll = setTimeout(look, 2500);
+      };
+      myPoll = setTimeout(look, 1200);
+    };
+    const inChat = async () => { const r = await myDo('pick', { group: id, chat: true }); if (r) { wait(); say('В чат с ботом пришла кнопка «Выбрать людей». Нажмите её, отметьте людей и вернитесь сюда.'); } };
+    if (!(tg && tg.requestChat && tg.isVersionAtLeast && tg.isVersionAtLeast('9.6'))) return inChat();
+    const r = await myDo('pick', { group: id });
+    if (!r) return;
+    if (!r.req) return inChat();
+    try { tg.requestChat(r.req, (ok) => ok && wait()); } catch { return inChat(); }
+  }
+  async function openMyConnect() {
+    // Строку настроек создаём заранее, чтобы бот узнал подключение
+    if (!my.started && !(await myDo('save', {}))) return;
+    const at = '@' + (my.bot || schema.bot || 'tvoy_assistant_bot');
+    const step = (n, t, sub, extra) => el('div', { class: 'step' }, el('span', { class: 'num' }, n), el('div', {}, t, el('small', {}, sub), extra || ''));
+    const status = el('span', { class: 'pill live' }, 'Ждём подключения');
+    $('pcBody').replaceChildren(el('div', { class: 'steps' },
+      step('1', 'Скопируйте имя бота', at, el('div', { class: 'btns' }, copyBtn(at, 'Имя бота', 'Копировать ' + at))),
+      step('2', 'Откройте настройки Telegram', 'Настройки → «Изм.» (изменить профиль) → «Автоматизация чатов». Нет пункта — обновите Telegram'),
+      step('3', 'Вставьте имя и нажмите «Добавить»', 'Проверьте, что имя совпадает: в поиске бывают похожие боты'),
+      step('4', 'Выберите «Все личные чаты»', 'Кому отвечать, а кому нет, решаете здесь, в блоках. Остальным не пишу и их сообщения не храню'),
+      step('5', 'Оставьте «Ответы на сообщения» и нажмите «Готово»', 'Остальные разрешения можно выключить')),
+    el('div', { class: 'card', style: 'margin-top:12px' }, status, el('p', { class: 'pre', style: 'margin-top:8px' }, 'Это единственный шаг в настройках Telegram: разрешить боту писать за вас можно только там. Вернитесь сюда — экран обновится сам.')));
+    show('pconnect');
+    setMain('', null);
+    const until = Date.now() + 10 * 60_000;
+    clearTimeout(myPoll);
+    const tick = async () => {
+      if (screen !== 'pconnect' || Date.now() > until) return;
+      const d = document.hidden ? null : await api('/api/personal').catch(() => null);
+      if (screen !== 'pconnect') return;
+      if (d && d.connected && d.canReply) { my = d; haptic('success'); toast('Подключено'); show('personal'); return drawPersonal(); }
+      if (d && d.connected) { status.className = 'pill'; status.textContent = 'Подключено, но нет права отвечать — включите его'; }
+      myPoll = setTimeout(tick, 4000);
+    };
+    myPoll = setTimeout(tick, 4000);
   }
 
   async function openBusiness() {
@@ -6595,6 +6960,8 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           if (online && (q.get('tab') === 'requests' || start === 'requests')) return openRequests();
           if (online && (q.get('tab') === 'calendar' || start === 'calendar')) return openCalendar();
           if (online && (q.get('tab') === 'auto' || start === 'auto')) return openAuto();
+          if (online && (q.get('tab') === 'personal' || start === 'personal')) return openPersonal();
+          if (online && (q.get('tab') === 'sport' || start === 'sport')) return openSport();
           if (online && (q.get('tab') === 'business' || start === 'business')) return openBusiness();
           if (q.get('plans') !== null && schema.plans) return openPlans();
           if (start && schema.categories.some((c) => c.id === start)) return openForm(start);
