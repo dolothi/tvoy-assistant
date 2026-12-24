@@ -3917,7 +3917,7 @@
   .plan.on .radio { border-color: var(--accent); }
   .plan.on .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
   .seg { display: flex; gap: 4px; padding: 4px; margin: 0 0 14px; background: #e8f0fb; border-radius: 14px; }
-  .seg button { flex: 1; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: #4a6488; padding: 9px 6px; border-radius: 11px; cursor: pointer; }
+  .seg button { flex: 1 1 auto; white-space: nowrap; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: #4a6488; padding: 9px 6px; border-radius: 11px; cursor: pointer; }
   .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 4px rgba(13, 58, 150, .12); }
   .seg small { font-size: 11.5px; font-weight: 700; color: #1a8f52; margin-left: 4px; }
   .plan .old { font-size: 12.5px; color: var(--hint); text-decoration: line-through; font-weight: 500; margin-right: 6px; }
@@ -4189,7 +4189,7 @@
     * { transition: none !important; }
   }
 </style>
-<script id="schema" type="application/json">{"api":"https://app.krilyaderzhavi.ru:2053","version":1,"offer":"3 дня бесплатно, тарифы от 1 190 ₽ в месяц","trialDays":3,"examples":["Дом с баней под Москвой на эти выходные, нас 8","Отель в центре Питера с завтраком на двоих с 20 по 22 января","Подбери ресторан в центре Казани завтра в 19:00 на двоих","Найди чёрный спортивный костюм оверсайз до 7000","Напомни завтра в 10 позвонить маме","Организуй день рождения дочки в Казани 16 января: 10 детей, 40 тысяч","Нужен сантехник в Самаре: течёт кран на кухне","Сделай презентацию о моей кофейне для арендодателя","Билеты из Москвы в Казань 15 января на поезд"],"plans":[{"id":"lite","title":"Lite","price":1190,"tasks":"до 5 задач в день, 60 минут записей в текст в месяц","auto":false,"calls":null},{"id":"standard","title":"Standard","price":2490,"tasks":"до 10 задач в день, 120 минут записей в текст в месяц","auto":true,"calls":null},{"id":"unlimited","title":"Max","price":3990,"tasks":"задачи без дневного лимита, 300 минут записей в текст в месяц","auto":true,"calls":null}],"yearMonths":10,"single":{"price":290,"calls":0,"days":60},"refDays":5,"amenities":[{"key":"banya","title":"Баня или сауна"},{"key":"pool","title":"Бассейн"},{"key":"bbq","title":"Мангал, беседка"},{"key":"pets","title":"Можно с животными"},{"key":"kids","title":"Подходит для детей"},{"key":"parking","title":"Парковка"}],"categories":[{"id":"house","emoji":"🏡","title":"Жильё посуточно","subtitle":"Ищем дома и квартиры на Авито и Суточно.ру","sla":"за пару минут","fields":[{"key":"where","label":"Где ищем","hint":"Где ищем? Город или направление и как далеко можно ехать.\nНапример: «Подмосковье, до 100 км от МКАД» или «Казань и окрестности».","required":true},{"key":"dates","label":"Даты","hint":"Даты заезда и выезда? Например: 1.05–3.05 или 30.12–2.01.","required":true},{"key":"guests","label":"Сколько человек","hint":"Сколько человек едет (включая детей)?","required":true},{"key":"budget","label":"Бюджет за сутки, ₽","hint":"Бюджет за сутки за весь дом, в рублях? Например: 15000 или 15к.","required":true},{"key":"amenities","label":"Что обязательно","hint":"Что обязательно должно быть? Отметьте нужное и нажмите «Готово».","required":false},{"key":"wishes","label":"Пожелания","hint":"Есть ещё пожелания? Например: «отдельные спальни», «тихое место», «рядом озеро».","required":false}]},{"id":"longrent","emoji":"🔑","title":"Долгосрочная аренда","subtitle":"Ищем объявления на Авито, ЦИАН и Яндекс Недвижимости","sla":"за пару минут","fields":[{"key":"where","label":"Город и район","hint":"Где ищем? Город и район или метро.\nНапример: «Москва, рядом с метро Сокол» или «Казань, Ново-Савиновский».","required":true},{"key":"date","label":"С какого числа","hint":"С какого числа нужно заехать? Например: 15.01. Можно пропустить.","required":false},{"key":"rooms","label":"Сколько комнат","hint":"Сколько комнат? Например: «студия», 1, 2 или «не важно».","required":false},{"key":"budget","label":"Бюджет в месяц, ₽","hint":"Бюджет в месяц, в рублях? Например: 60000 или 60к.","required":true},{"key":"wishes","label":"Что ещё важно","hint":"Что ещё важно? Например: «с животными», «с мебелью», «на год», «без комиссии».","required":false}]},{"id":"restaurant","emoji":"🍽","title":"Ресторан","subtitle":"Подбираем места на Яндекс Картах — только работающие","sla":"за пару минут","fields":[{"key":"where","label":"Где","hint":"В каком городе и районе? Например: «Москва, Патриаршие» или «рядом с метро Курская».","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"time","label":"Время","hint":"Во сколько? Например: 19:30.","required":true},{"key":"guests","label":"Сколько гостей","hint":"Сколько будет гостей?","required":true},{"key":"budget","label":"Бюджет на человека, ₽","hint":"Бюджет на человека, в рублях? Например: 3000.","required":false},{"key":"wishes","label":"Кухня, повод, пожелания","hint":"Кухня, повод, пожелания? Например: «грузинская кухня, день рождения, нужен тихий зал».","required":false}]},{"id":"cinema","emoji":"🎬","title":"Кино","subtitle":"Находим сеансы на Афише и Кинопоиске","sla":"за пару минут","fields":[{"key":"where","label":"Город или кинотеатр","hint":"В каком городе? Можно указать кинотеатр или район.","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"film","label":"Фильм или жанр","hint":"Какой фильм или жанр? Например: «новый мультфильм для детей» или «что-нибудь смешное». Можно пропустить — предложим сами.","required":false},{"key":"guests","label":"Сколько билетов","hint":"Сколько нужно билетов?","required":true}]},{"id":"product","emoji":"🛍","title":"Товар","subtitle":"Ищем на сайтах магазинов, Ozon, Wildberries и Маркете, проверяем наличие","sla":"за пару минут","fields":[{"key":"item","label":"Что найти","hint":"Что нужно найти? Как можно точнее: модель, размер, цвет. Например: «робот-пылесос с влажной уборкой».","required":true},{"key":"budget","label":"До какой суммы, ₽","hint":"До какой суммы, в рублях?","required":false},{"key":"where","label":"Город доставки","hint":"Куда доставить (город)?","required":false},{"key":"wishes","label":"Характеристики и пожелания","hint":"Важные характеристики или пожелания? Например: «тихий, с гарантией, доставка до пятницы».","required":false}]},{"id":"other","emoji":"✨","title":"Другая задача","subtitle":"Находим сервисы и исполнителей","sla":"за пару минут","fields":[{"key":"task","label":"Задача","hint":"Опишите задачу своими словами: что нужно сделать, к какому сроку и на какой бюджет.\nНапример: «найти няню на вечер субботы» или «организовать день рождения на 15 человек».","required":true},{"key":"where","label":"Город","hint":"В каком городе?","required":false},{"key":"date","label":"К какому дню","hint":"К какому дню нужно? Например: 27.12.","required":false}]}]}</script>
+<script id="schema" type="application/json">{"api":"https://app.krilyaderzhavi.ru:2053","version":1,"offer":"3 дня бесплатно, тарифы от 1 190 ₽ в месяц","trialDays":3,"examples":["Дом с баней под Москвой на эти выходные, нас 8","Отель в центре Питера с завтраком на двоих с 20 по 22 января","Подбери ресторан в центре Казани завтра в 19:00 на двоих","Найди чёрный спортивный костюм оверсайз до 7000","Напомни завтра в 10 позвонить маме","Организуй день рождения дочки в Казани 16 января: 10 детей, 40 тысяч","Нужен сантехник в Самаре: течёт кран на кухне","Сделай презентацию о моей кофейне для арендодателя","Билеты из Москвы в Казань 15 января на поезд"],"plans":[{"id":"lite","title":"Lite","price":1190,"tasks":"до 5 задач в день, 60 минут записей в текст в месяц","auto":false,"calls":null},{"id":"standard","title":"Standard","price":2490,"tasks":"до 10 задач в день, 120 минут записей в текст в месяц","auto":true,"calls":null},{"id":"unlimited","title":"Max","price":3990,"tasks":"задачи без дневного лимита, 300 минут записей в текст в месяц","auto":true,"calls":null}],"duos":[{"id":"biz+lite","title":"Business + Lite","price":5690,"full":6180,"off":490,"dialogs":300,"tasks":"до 5 задач в день, 60 минут записей в текст в месяц"},{"id":"biz+standard","title":"Business + Standard","price":6690,"full":7480,"off":790,"dialogs":300,"tasks":"до 10 задач в день, 120 минут записей в текст в месяц"},{"id":"biz+unlimited","title":"Business + Max","price":7690,"full":8980,"off":1290,"dialogs":300,"tasks":"задачи без дневного лимита, 300 минут записей в текст в месяц"}],"yearMonths":10,"single":{"price":290,"calls":0,"days":60},"refDays":5,"amenities":[{"key":"banya","title":"Баня или сауна"},{"key":"pool","title":"Бассейн"},{"key":"bbq","title":"Мангал, беседка"},{"key":"pets","title":"Можно с животными"},{"key":"kids","title":"Подходит для детей"},{"key":"parking","title":"Парковка"}],"categories":[{"id":"house","emoji":"🏡","title":"Жильё посуточно","subtitle":"Ищем дома и квартиры на Авито и Суточно.ру","sla":"за пару минут","fields":[{"key":"where","label":"Где ищем","hint":"Где ищем? Город или направление и как далеко можно ехать.\nНапример: «Подмосковье, до 100 км от МКАД» или «Казань и окрестности».","required":true},{"key":"dates","label":"Даты","hint":"Даты заезда и выезда? Например: 1.05–3.05 или 30.12–2.01.","required":true},{"key":"guests","label":"Сколько человек","hint":"Сколько человек едет (включая детей)?","required":true},{"key":"budget","label":"Бюджет за сутки, ₽","hint":"Бюджет за сутки за весь дом, в рублях? Например: 15000 или 15к.","required":true},{"key":"amenities","label":"Что обязательно","hint":"Что обязательно должно быть? Отметьте нужное и нажмите «Готово».","required":false},{"key":"wishes","label":"Пожелания","hint":"Есть ещё пожелания? Например: «отдельные спальни», «тихое место», «рядом озеро».","required":false}]},{"id":"longrent","emoji":"🔑","title":"Долгосрочная аренда","subtitle":"Ищем объявления на Авито, ЦИАН и Яндекс Недвижимости","sla":"за пару минут","fields":[{"key":"where","label":"Город и район","hint":"Где ищем? Город и район или метро.\nНапример: «Москва, рядом с метро Сокол» или «Казань, Ново-Савиновский».","required":true},{"key":"date","label":"С какого числа","hint":"С какого числа нужно заехать? Например: 15.01. Можно пропустить.","required":false},{"key":"rooms","label":"Сколько комнат","hint":"Сколько комнат? Например: «студия», 1, 2 или «не важно».","required":false},{"key":"budget","label":"Бюджет в месяц, ₽","hint":"Бюджет в месяц, в рублях? Например: 60000 или 60к.","required":true},{"key":"wishes","label":"Что ещё важно","hint":"Что ещё важно? Например: «с животными», «с мебелью», «на год», «без комиссии».","required":false}]},{"id":"restaurant","emoji":"🍽","title":"Ресторан","subtitle":"Подбираем места на Яндекс Картах — только работающие","sla":"за пару минут","fields":[{"key":"where","label":"Где","hint":"В каком городе и районе? Например: «Москва, Патриаршие» или «рядом с метро Курская».","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"time","label":"Время","hint":"Во сколько? Например: 19:30.","required":true},{"key":"guests","label":"Сколько гостей","hint":"Сколько будет гостей?","required":true},{"key":"budget","label":"Бюджет на человека, ₽","hint":"Бюджет на человека, в рублях? Например: 3000.","required":false},{"key":"wishes","label":"Кухня, повод, пожелания","hint":"Кухня, повод, пожелания? Например: «грузинская кухня, день рождения, нужен тихий зал».","required":false}]},{"id":"cinema","emoji":"🎬","title":"Кино","subtitle":"Находим сеансы на Афише и Кинопоиске","sla":"за пару минут","fields":[{"key":"where","label":"Город или кинотеатр","hint":"В каком городе? Можно указать кинотеатр или район.","required":true},{"key":"date","label":"Когда","hint":"На какой день? Например: 27.12, «сегодня» или «завтра».","required":true},{"key":"film","label":"Фильм или жанр","hint":"Какой фильм или жанр? Например: «новый мультфильм для детей» или «что-нибудь смешное». Можно пропустить — предложим сами.","required":false},{"key":"guests","label":"Сколько билетов","hint":"Сколько нужно билетов?","required":true}]},{"id":"product","emoji":"🛍","title":"Товар","subtitle":"Ищем на сайтах магазинов, Ozon, Wildberries и Маркете, проверяем наличие","sla":"за пару минут","fields":[{"key":"item","label":"Что найти","hint":"Что нужно найти? Как можно точнее: модель, размер, цвет. Например: «робот-пылесос с влажной уборкой».","required":true},{"key":"budget","label":"До какой суммы, ₽","hint":"До какой суммы, в рублях?","required":false},{"key":"where","label":"Город доставки","hint":"Куда доставить (город)?","required":false},{"key":"wishes","label":"Характеристики и пожелания","hint":"Важные характеристики или пожелания? Например: «тихий, с гарантией, доставка до пятницы».","required":false}]},{"id":"other","emoji":"✨","title":"Другая задача","subtitle":"Находим сервисы и исполнителей","sla":"за пару минут","fields":[{"key":"task","label":"Задача","hint":"Опишите задачу своими словами: что нужно сделать, к какому сроку и на какой бюджет.\nНапример: «найти няню на вечер субботы» или «организовать день рождения на 15 человек».","required":true},{"key":"where","label":"Город","hint":"В каком городе?","required":false},{"key":"date","label":"К какому дню","hint":"К какому дню нужно? Например: 27.12.","required":false}]}]}</script>
 </head>
 <body>
 <button id="back">‹ Назад</button>
@@ -4489,7 +4489,7 @@
   function offerOf(key) {
     if (key === 'single') return schema.single ? { price: schema.single.price } : null;
     const [id, per] = String(key).split(':');
-    const p = (schema.plans || []).find((x) => x.id === id);
+    const p = [...(schema.plans || []), ...(schema.duos || [])].find((x) => x.id === id);
     if (!p) return null;
     return per === 'year' ? { price: p.price * yearMonths() } : { price: p.price };
   }
@@ -4498,17 +4498,27 @@
     if (screen === 'account') planFrom = 'account'; else if (screen !== 'pay') planFrom = 'home';
     if (online && me && me.pay && me.pay.pending) return say('Ваш перевод уже на проверке — как только увидим деньги, включим тариф.', openAccount);
     const list = schema.plans || [];
-    if (!yearMonths()) period = 'month';
+    const duos = schema.duos || [];
+    if ((period === 'year' && !yearMonths()) || (period === 'duo' && !duos.length)) period = 'month';
+    const pick = (k) => { period = k; if (k === 'duo') plan = (duos.find((d) => d.id === `biz+${plan.split(':')[0]}`) || duos[1] || duos[0]).id; else if (plan !== 'single') plan = plan.split(':')[0].replace('biz+', '') + (k === 'year' ? ':year' : ''); };
+    if (period === 'duo' && !plan.startsWith('biz+')) pick('duo');
     if (plan !== 'single' && !offerOf(plan)) plan = (list[1] || list[0] || {}).id;
     const draw = () => {
       const ym = yearMonths();
       const seg = $('planPeriod');
-      seg.style.display = ym ? '' : 'none';
-      if (ym) seg.replaceChildren(...[['month', 'Месяц'], ['year', 'Год']].map(([k, label]) => el('button', { type: 'button', role: 'tab',
+      const segs = [['month', 'Месяц'], ...(ym ? [['year', 'Год']] : []), ...(duos.length ? [['duo', 'С Business']] : [])];
+      seg.style.display = segs.length > 1 ? '' : 'none';
+      seg.replaceChildren(...segs.map(([k, label]) => el('button', { type: 'button', role: 'tab',
         class: period === k ? 'on' : '', 'aria-selected': String(period === k),
-        onclick: () => { haptic(); period = k; if (plan !== 'single') plan = plan.split(':')[0] + (k === 'year' ? ':year' : ''); draw(); } },
-        label, k === 'year' ? el('small', {}, `−${Math.round((1 - ym / 12) * 100)}%`) : '')));
-      const cards = list.map((p) => {
+        onclick: () => { haptic(); pick(k); draw(); } },
+        label, k === 'year' ? el('small', {}, `−${Math.round((1 - ym / 12) * 100)}%`) : k === 'duo' ? el('small', {}, `−${Math.round(Math.max(...duos.map((d) => d.off / d.full)) * 100)}%`) : '')));
+      const cards = period === 'duo' ? duos.map((d) => el('button', { class: 'plan' + (d.id === plan ? ' on' : ''), type: 'button', 'aria-pressed': String(d.id === plan),
+        onclick: () => { haptic(); plan = d.id; draw(); } },
+        el('span', { class: 'radio' }),
+        el('div', { class: 'body' },
+          el('div', { class: 'head' }, el('b', {}, d.title), el('span', { class: 'price' }, el('span', { class: 'old' }, rub(d.full)), rub(d.price), el('small', {}, ' / мес'))),
+          el('ul', {}, el('li', {}, `ИИ-сотрудник отвечает вашим клиентам: до ${d.dialogs} диалогов в месяц`), el('li', {}, `Для вас: ${d.tasks}`),
+            el('li', {}, 'Автопубликации и личный ассистент входят'), el('li', {}, `Выгода ${rub(d.off)} в месяц`))))) : list.map((p) => {
         const key = period === 'year' ? `${p.id}:year` : p.id;
         const price = period === 'year' ? p.price * ym : p.price;
         return el('button', { class: 'plan' + (key === plan ? ' on' : ''), type: 'button', 'aria-pressed': String(key === plan),
@@ -4521,7 +4531,7 @@
             el('ul', {}, el('li', {}, p.tasks), p.calls ? el('li', {}, p.calls) : '', p.auto ? el('li', {}, 'Автопубликации и ответы в комментариях канала') : '', p.personal ? el('li', {}, 'Личный ассистент сам отвечает друзьям и семье') : '',
               el('li', {}, period === 'year' ? `${12 - ym} ${12 - ym === 1 ? 'месяц' : 12 - ym < 5 ? 'месяца' : 'месяцев'} в подарок · ≈ ${rub(Math.round(price / 12))} в месяц` : `≈ ${Math.round(p.price / 30)} ₽ в день`))));
       });
-      if (schema.single) {
+      if (schema.single && period !== 'duo') {
         const s1 = schema.single;
         cards.push(el('div', { class: 'plans-or' }, 'Или без подписки'),
           el('button', { class: 'plan' + (plan === 'single' ? ' on' : ''), type: 'button', 'aria-pressed': String(plan === 'single'),
@@ -4930,7 +4940,7 @@
     me = await api('/api/me');
     // Цены — с сервера: поменяли в .env без пересборки страницы — суммы всё равно совпадут с реквизитами
     if (Array.isArray(me.plans) && me.plans.length) schema.plans = me.plans;
-    if (me.offers) { schema.yearMonths = me.offers.yearMonths; schema.single = me.offers.single; }
+    if (me.offers) { schema.yearMonths = me.offers.yearMonths; schema.single = me.offers.single; schema.duos = me.offers.duos || []; }
     $('reqDot').classList.toggle('on', !!me.active);
     const a = me.access || {};
     if (a.kind === 'sub' && a.plan) $('offer').textContent = `Тариф «${a.plan.title}» до ${a.until}`;
@@ -5261,9 +5271,12 @@
     if (p.bank) rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Банк'), el('b', {}, p.bank))));
     if (p.name) rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Получатель'), el('b', {}, p.name))));
     rows.push(el('div', { class: 'kv' }, el('div', {}, el('span', {}, 'Сумма'), el('b', {}, rub(p.amount))), copyBtn(String(p.amount), 'Сумма')));
+    // Один Business: предлагаем взять личный тариф вместе с ним — дешевле
+    const offerDuo = p.duos && p.duos.length ? [el('button', { class: 'btn wide', type: 'button', style: 'margin:12px 0', onclick: () => { haptic(); plan = p.duos[0].id; period = 'duo'; openPlans(); } }, `Вместе с личным тарифом дешевле — от ${rub(p.duos[0].price)}`)] : [];
     const parts = [
       el('div', { class: 'card' }, el('span', { class: 'pill' }, p.kind === 'single' ? (p.title || 'Одна задача') : `${p.title || `Тариф «${p.plan.title}»`} · ${p.days} дней`),
         el('div', { class: 'amount', style: 'margin-top:10px' }, rub(p.amount)),
+        p.full ? el('p', { class: 'pre' }, `По отдельности — ${rub(p.full)}`) : '',
         el('p', { class: 'pre', style: 'margin-top:4px' }, p.what ? p.what[0].toUpperCase() + p.what.slice(1) : [p.plan.tasks, p.plan.calls].filter(Boolean).join(' · '))),
       el('div', { class: 'card' }, ...rows),
       el('div', { class: 'paynote' }, el('p', {}, '1. Скопируйте номер. 2. Переведите сумму по СБП в приложении банка. 3. Прикрепите скриншот перевода.'),
@@ -5275,14 +5288,15 @@
     ];
     if (p.payUrl) {
       parts.splice(1, parts.length - 1,
-        btn(`Оплатить ${rub(p.amount)}`, () => openUrl(p.payUrl), 'main'),
+        btn(`Оплатить ${rub(p.amount)}`, () => openUrl(p.payUrl), 'main'), ...offerDuo,
         el('div', { class: 'paynote' }, el('p', {}, `Картой или по СБП. ${p.kind === 'single' ? 'Задачу можно будет отправить' : 'Тариф включится сам'} через минуту после оплаты, напишем в чат. Автопродления нет.`),
           ...(p.trialNote ? [el('p', {}, p.trialNote)] : []),
           ...(me && me.offerUrl ? [el('p', {}, 'Оплачивая, вы принимаете условия оферты: там же — как вернуть деньги.')] : [])),
         ...(me && me.offerUrl ? [btn('Условия и возврат (оферта)', () => openUrl(me.offerUrl))] : []));
       return $('payBody').replaceChildren(...parts);
     }
-    if (!phone) parts.splice(1, 1, el('div', { class: 'paynote' }, el('p', {}, `Реквизиты уточните у менеджера${p.manager ? `: @${p.manager}` : ''}.`)));
+    parts.splice(1, 0, ...offerDuo);
+    if (!phone) parts.splice(1 + offerDuo.length, 1, el('div', { class: 'paynote' }, el('p', {}, `Реквизиты уточните у менеджера${p.manager ? `: @${p.manager}` : ''}.`)));
     $('payBody').replaceChildren(...parts);
   }
   // Сжимаем скриншот до JPEG ~1600px, чтобы быстро ушёл с телефона

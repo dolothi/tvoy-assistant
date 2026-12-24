@@ -40,6 +40,35 @@
       "calls": null
     }
   ],
+  "duos": [
+    {
+      "id": "biz+lite",
+      "title": "Business + Lite",
+      "price": 5690,
+      "full": 6180,
+      "off": 490,
+      "dialogs": 300,
+      "tasks": "до 5 задач в день, 60 минут записей в текст в месяц"
+    },
+    {
+      "id": "biz+standard",
+      "title": "Business + Standard",
+      "price": 6690,
+      "full": 7480,
+      "off": 790,
+      "dialogs": 300,
+      "tasks": "до 10 задач в день, 120 минут записей в текст в месяц"
+    },
+    {
+      "id": "biz+unlimited",
+      "title": "Business + Max",
+      "price": 7690,
+      "full": 8980,
+      "off": 1290,
+      "dialogs": 300,
+      "tasks": "задачи без дневного лимита, 300 минут записей в текст в месяц"
+    }
+  ],
   "yearMonths": 10,
   "single": {
     "price": 290,
