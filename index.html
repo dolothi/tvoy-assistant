@@ -5724,7 +5724,9 @@
     const gram = (n) => `${n} г`;
     const make = (act, wait) => { toast(wait); sportAct(act); };
     const wish = el('input', { type: 'text', maxlength: '200', placeholder: 'Например: замени выпады', 'aria-label': 'Что поменять в программе' });
-    const diet = el('input', { type: 'text', maxlength: '200', placeholder: 'Чего не едите? Например, рыбу', 'aria-label': 'Пожелания к рациону' });
+    const diet = el('input', { type: 'text', maxlength: '300', placeholder: 'Например: рыба, капуста', 'aria-label': 'Не ем' });
+    diet.value = (d.avoid || []).join(', ');
+    const dietWish = el('input', { type: 'text', maxlength: '200', placeholder: 'Например: побольше мяса', 'aria-label': 'Пожелания к рациону' });
     $('sportBody').replaceChildren(
       d.pending ? el('div', { class: 'card', role: 'status' }, el('h3', {}, d.pending === 'program' ? '⏳ Составляю программу' : '⏳ Составляю рацион'), el('p', { class: 'pre' }, 'До пары минут. Экран обновится сам, копию пришлю в чат с ботом.')) : '',
       el('div', { class: 'card' },
@@ -5752,11 +5754,14 @@
         ...(d.ration ? [
           d.ration.kcal !== d.norm.kcal ? el('p', { class: 'pre' }, `Составлен на ${kcal(d.ration.kcal)}, а норма уже ${kcal(d.norm.kcal)}. Лучше обновить.`) : el('p', { class: 'pre' }, 'Три дня — чередуйте их всю неделю.'),
           ...d.ration.days.map((x, i) => el('details', { class: 'gym' }, el('summary', {}, `День ${i + 1} — ${kcal(x.total.kcal)}, белки ${x.total.p} г`),
-            el('ol', {}, ...x.meals.map((m) => el('li', {}, m.title ? `${m.meal}: ${m.title}` : m.meal, el('small', {}, m.items.map((y) => `${y.name} ${y.grams} г`).join(', '))))))),
+            el('ol', {}, ...x.meals.map((m) => el('li', {}, m.title ? `${m.meal}: ${m.title}` : m.meal, el('small', {}, `${m.time ? `${m.time} мин · ` : ''}${m.items.map((y) => `${y.name} ${y.grams} г`).join(', ')}`),
+              m.how && m.how.length ? el('details', { class: 'mv' }, el('summary', {}, el('u', {}, 'как готовить')), el('ol', {}, ...m.how.map((t) => el('li', {}, t)))) : ''))))),
           el('details', { class: 'gym' }, el('summary', {}, 'Купить на неделю'), el('ol', {}, ...d.ration.shop.map((x) => el('li', {}, `${x.name} — ${x.amount}`)))),
         ] : [el('p', { class: 'pre' }, 'Блюда и порции под вашу норму и список покупок на неделю.')]),
-        el('div', { class: 'sp' }, diet),
-        el('div', { class: 'btns' }, btn(d.ration ? 'Составить другой' : 'Составить рацион', () => { toast('Составляю, это до минуты…'); sportAct('ration', { ask: diet.value }); }, d.ration ? '' : 'primary')))] : []),
+        el('div', { class: 'sp' }, el('small', {}, 'Не ем — этого в рационе не будет'), diet),
+        el('div', { class: 'sp' }, el('small', {}, 'Пожелания'), dietWish),
+        el('p', { class: 'pre', style: 'margin-top:12px' }, 'Простой — быстрые привычные блюда. Есть время готовить — интереснее и вкуснее, с рецептами на 25–70 минут.'),
+        el('div', { class: 'btns' }, ...[['Простой рацион', false], ['👨‍🍳 Есть время готовить', true]].map(([t, cook]) => btn(t, () => { toast('Составляю, это до пары минут…'); sportAct('ration', { avoid: diet.value, ask: dietWish.value, cook }); }, cook ? 'primary' : ''))))] : []),
       el('p', { class: 'pre', style: 'margin:14px 4px 0' }, d.safe));
   }
 
