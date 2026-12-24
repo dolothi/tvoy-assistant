@@ -3768,7 +3768,9 @@
   .screen { display: none; padding: 16px 16px 8px; animation: in .35s cubic-bezier(.2, .8, .2, 1); }
   .screen.on { display: block; }
   body:not(.moved) .screen { animation: none; } /* первый экран — сразу, без проявления */
-  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  html, body { overflow-x: clip; } /* экран въезжает сбоку: без body страница на телефоне на миг становится шире */
+  /* между вкладками экран едет в сторону нажатой кнопки (--dx), остальные — снизу */
+  @keyframes in { from { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 10px)); } to { opacity: 1; transform: none; } }
 
   /* Шапка */
   .hero { position: relative; overflow: hidden; border-radius: 26px; padding: 24px 22px 22px; color: #fff;
@@ -3953,10 +3955,14 @@
     grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .94);
     border: 1px solid var(--line); box-shadow: 0 14px 30px -14px rgba(10, 40, 90, .45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .tabs.show { display: grid; }
+  /* подсветка одна на всё меню и переезжает к нажатой кнопке; --at — номер вкладки */
+  .tabs::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 22px) / 6); border-radius: 16px; background: var(--pale);
+    transform: translateX(calc(var(--at, 0) * (100% + 2px))); transition: transform .36s cubic-bezier(.3, .8, .2, 1); }
   .tab { position: relative; border: 0; background: none; font: inherit; font-size: 11px; font-weight: 600; color: var(--hint); padding: 7px 0 5px;
-    border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: background .15s, color .15s; }
-  .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .tab.on { color: var(--accent); background: var(--pale); }
+    border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: color .25s; }
+  .tab svg { transition: transform .25s cubic-bezier(.2, .8, .2, 1); width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.on { color: var(--accent); }
+  .tab:active svg { transform: scale(.88); }
   .tab .dot { position: absolute; top: 5px; left: calc(50% + 6px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; display: none; }
   .tab .dot.on { display: block; }
   /* Планы: месяц, дела дня, быстрая запись */
@@ -4069,7 +4075,9 @@
   /* Единый чат на главной */
   #talk, .ask { display: none; }
   #home.chat #talk { display: block; }
-  .ask.show { display: block; }
+  .ask.show { display: block; animation: askin .3s cubic-bezier(.2, .8, .2, 1); }
+  body:not(.moved) .ask { animation: none; }
+  @keyframes askin { from { opacity: 0; transform: translateY(12px); } }
   #home.chat { padding-bottom: 190px; }
   #home.chat .classic, #home.chat.busy .intro { display: none; }
   #home.chat .hero .perks { display: none; }
@@ -4184,7 +4192,8 @@
   @media (prefers-reduced-motion: reduce) { .pill.live::before { animation: none; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .screen { animation: none; }
+    .screen, .ask.show { animation: none; }
+    .tabs::before { transition: none; }
     .done .check circle, .done .check path { animation: none; stroke-dashoffset: 0; }
     * { transition: none !important; }
   }
@@ -4451,7 +4460,11 @@
   if (tg) tg.MainButton.onClick(() => mainHandler && mainHandler());
   $('fallback').addEventListener('click', () => mainHandler && mainHandler());
 
+  const TABS = [...document.querySelectorAll('.tab')].map((t) => t.dataset.tab);
   function show(id) {
+    const from = TABS.indexOf(screen), to = TABS.indexOf(id), side = from >= 0 && to >= 0 && from !== to;
+    document.body.style.setProperty('--dx', side ? (to > from ? '28px' : '-28px') : '0px');
+    document.body.style.setProperty('--dy', side ? '0px' : '10px');
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
@@ -4911,12 +4924,16 @@
     }
   }
   const loading = (box) => box.replaceChildren(el('div', { class: 'empty' }, 'Загружаю…'));
-  const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
+  const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty fail' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
-  // Вкладки
+  // Вкладка уже открывалась — показываем прежнее, пока едет свежее: без мигания «Загружаю…»
+  const loadingOnce = (box) => { if (!box.children.length || box.querySelector(':scope > .fail')) loading(box); };
+
+  // Вкладки: порядок — как кнопки в меню
   const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
-    const on = online && ['home', 'menu', 'calendar', 'auto', 'requests', 'account'].includes(screen);
+    const on = online && TABS.includes(screen);
+    if (TAB_OF[screen]) $('tabs').style.setProperty('--at', TABS.indexOf(TAB_OF[screen]));
     $('tabs').classList.toggle('show', on);
     $('ask').classList.toggle('show', screen === 'home' && (me ? chatOn() : early));
     document.querySelectorAll('.tab').forEach((t) => {
@@ -4998,7 +5015,7 @@
     show('requests');
     setMain('', null);
     const box = $('reqList');
-    loading(box);
+    loadingOnce(box);
     try {
       const { requests } = await api('/api/requests');
       if (screen !== 'requests') return;
@@ -5217,7 +5234,7 @@
     show('account');
     setMain('', null);
     const box = $('accBody');
-    loading(box);
+    loadingOnce(box);
     try { await loadMe(); } catch (e) { return failBox(box, e, openAccount); }
     if (screen !== 'account') return;
     const a = me.access || {}, u = me.usage;
@@ -5975,7 +5992,7 @@
   async function openCalendar(month = null, day = null) {
     if (needConsent()) return showConsent(() => openCalendar());
     const keep = screen === 'calendar' && calData;
-    if (!keep) { show('calendar'); setMain('', null); loading($('calBody')); }
+    if (!keep) { show('calendar'); setMain('', null); loadingOnce($('calBody')); }
     const ask = month || calMonth || '';
     try {
       const d = await api(`/api/plans?month=${ask}&tz=${-new Date().getTimezoneOffset()}`);
