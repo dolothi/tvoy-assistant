@@ -4104,6 +4104,10 @@
   .gym .mv summary { min-height: 0; padding: 4px 0; font-weight: 500; font-size: 14.5px; list-style: none; }
   .gym .mv summary::-webkit-details-marker { display: none; }
   .gym .mv summary u { text-decoration: none; color: var(--accent); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  .deed .mark { filter: grayscale(1); opacity: .5; }
+  .deed .mark.on { filter: none; opacity: 1; border-color: var(--accent); background: #e8f1ff; }
+  .card > .lbl { display: block; margin: 12px 0 6px; color: var(--hint); }
+  .picks { margin-top: 8px; max-height: 52vh; overflow-y: auto; }
   .gym .mv ol { margin: 8px 0; }
   .gym .mv li { font-size: 13.5px; margin-bottom: 5px; }
   .mvpic { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 14px; background: #fff; margin-top: 8px; }
@@ -4192,7 +4196,6 @@
   </div>
   <h2 class="classic">С чем помочь</h2>
   <div id="catsPlace"><div class="grid" id="cats"></div></div>
-  <div class="intro"><div id="bizBox"></div></div>
 
   <h2 class="classic">Как это работает</h2>
   <div class="steps classic">
@@ -4274,7 +4277,7 @@
 </section>
 
 <section class="screen" id="auto">
-  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Авто</b><small>Публикации и ответы без вас</small></div></div>
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></svg></span><div><b>Авто</b><small>Бизнес-чат, группы и публикации</small></div></div>
   <div id="autoBody"></div>
 </section>
 
@@ -4435,7 +4438,7 @@
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
     else if (screen === 'food' || screen === 'sport') openMenu();
-    else if (screen === 'autoedit' || screen === 'autotalk' || (screen === 'pay' && payFrom === 'auto')) openAuto();
+    else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
     else if ((screen === 'plans' && planFrom === 'account') || screen === 'support') openAccount();
@@ -4870,7 +4873,7 @@
   const failBox = (box, e, retry) => box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, e.message), el('button', { class: 'btn', type: 'button', onclick: retry }, 'Повторить')));
 
   // Вкладки
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
     const on = online && ['home', 'menu', 'calendar', 'auto', 'requests', 'account'].includes(screen);
     $('tabs').classList.toggle('show', on);
@@ -4905,7 +4908,6 @@
     const box = $('activeBox');
     box.replaceChildren(...(me.active && !chatOn() ? [el('h2', {}, 'Сейчас в работе'), reqCard(me.active)] : []));
     if (me && me.offerUrl) { $('offerBtn').style.display = ''; $('offerBtn').onclick = () => openUrl(me.offerUrl); }
-    bizCard();
     chatSetup();
     return me;
   }
@@ -5378,6 +5380,7 @@
         : schema.categories.map((c) => btn(c.title, () => openForm(c.id))))));
       if (r.need && r.need !== 'text' && r.need !== 'link') put(el('div', { class: 'btns' }, pickBtn(r.need)));
       if (r.quick) { const box = el('div', { class: 'btns quick' }, ...r.quick.map((t) => btn(t, () => { if (chatWait) return; box.remove(); sendChat(t); }))); put(box); }
+      if (r.image) put(el('img', { class: 'mvpic', style: 'aspect-ratio:auto;margin:0 0 12px', src: r.image, alt: 'Картинка, нарисованная ИИ' }));
       if (r.cards) { const box = el('div', { class: 'strip' }, ...r.cards.map(movePic)); put(box); }
       if (r.open === 'sport') put(el('div', { class: 'btns' }, btn('Открыть «Спорт»', () => openSport())));
       if (r.open === 'food') put(el('div', { class: 'btns' }, btn('Открыть дневник', () => openFood())));
@@ -5502,6 +5505,40 @@
     const go = () => { if (!pick.size && !soft) return toast('Отметьте, что беречь'); const send = () => sportAct('care', { areas: [...pick], soft, ok: true }, 'Составил программу'); return soft ? sure('Врач разрешил вам тренировки? Без этого щадящую программу лучше не начинать.', send) : send(); };
     return el('div', { class: 'card' }, el('h3', {}, '🩹 Травма или беременность'), el('p', { class: 'pre' }, 'Отметьте, что беречь: уберу упражнения, где это место работает.'), el('div', { class: 'sp' }, chips), el('div', { class: 'btns' }, btn('Составить без этой нагрузки', go)));
   }
+  // Любимые и нелюбимые упражнения: выбор из каталога, программа подстраивается сразу
+  const tasteSet = (d, id, to) => { const { love, hate } = d.taste; return { love: [...love.filter((x) => x !== id), ...(to === 'love' ? [id] : [])], hate: [...hate.filter((x) => x !== id), ...(to === 'hate' ? [id] : [])] }; };
+  function tasteCard(d) {
+    const { love, hate } = d.taste;
+    const by = new Map(d.moves.map((x) => [x.id, x]));
+    const row = (ids, title, icon) => (ids.length ? [el('small', { class: 'lbl' }, title), el('div', { class: 'chips' }, ...ids.map((id) => el('button', { type: 'button', class: 'chip', title: 'Убрать отметку', 'aria-label': `Убрать отметку: ${by.get(id).name}`, onclick: () => sportAct('taste', tasteSet(d, id, ''), 'Убрал отметку') }, `${icon} ${by.get(id).name} ×`)))] : []);
+    const off = love.map((id) => by.get(id)).filter((x) => x.off);
+    const card = el('div', { class: 'card' }, el('h3', {}, 'Любимые упражнения'),
+      ...(love.length || hate.length ? [...row(love, 'Ставлю чаще', '❤️'), ...row(hate, 'Не ставлю', '🚫'), off.length ? el('p', { class: 'pre' }, off[0].off) : '']
+        : [el('p', { class: 'pre' }, 'Отметьте, что любите и чего не хотите делать. Любимые буду ставить чаще, нелюбимые заменю похожими.')]),
+      el('div', { class: 'btns' }, btn(love.length || hate.length ? 'Изменить' : 'Выбрать упражнения', () => { haptic(); const p = tastePick(d); card.replaceWith(p); p.scrollIntoView({ block: 'start' }); }, 'primary')));
+    return card;
+  }
+  const tasteBtns = (d, y) => el('div', { class: 'btns' }, ...[['love', '❤️ Люблю', 'Буду ставить чаще'], ['hate', '🚫 Не ставить', 'Заменил на похожее']].map(([k, t, done]) => { const on = d.taste[k].includes(y.id); return btn(on && k === 'love' ? '❤️ Любимое ✓' : t, () => sportAct('taste', tasteSet(d, y.id, on ? '' : k), on ? 'Убрал отметку' : done), on ? 'primary' : ''); }));
+  function tastePick(d) {
+    const t = { love: new Set(d.taste.love), hate: new Set(d.taste.hate) };
+    const groups = [...new Set(d.moves.map((x) => x.group))];
+    let group = groups[0];
+    const find = el('input', { type: 'search', maxlength: '40', placeholder: 'Найти: приседания, жим…', 'aria-label': 'Найти упражнение' });
+    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Группа мышц' });
+    const list = el('div', { class: 'picks' });
+    const norm = (s) => s.toLowerCase().replace(/ё/g, 'е');
+    const draw = () => {
+      const q = norm(find.value.trim());
+      chips.replaceChildren(...groups.map((g) => el('button', { type: 'button', class: 'chip' + (!q && g === group ? ' on' : ''), 'aria-pressed': String(!q && g === group), onclick: () => { haptic(); group = g; find.value = ''; draw(); } }, g[0].toUpperCase() + g.slice(1))));
+      const items = d.moves.filter((x) => (q ? q.split(/\s+/).every((w) => norm(x.name).includes(w.slice(0, Math.max(3, w.length - 2)))) : x.group === group));
+      const mark = (x, key, icon, label) => el('button', { type: 'button', class: 'mark ' + key + (t[key].has(x.id) ? ' on' : ''), 'aria-pressed': String(t[key].has(x.id)), 'aria-label': `${label}: ${x.name}`, onclick: () => { haptic(); const on = !t[key].has(x.id); t.love.delete(x.id); t.hate.delete(x.id); if (on) t[key].add(x.id); draw(); } }, icon);
+      list.replaceChildren(...(items.length ? items.map((x) => el('div', { class: 'deed' }, el('div', { class: 'open w' }, el('b', {}, x.name)), mark(x, 'love', '❤️', 'Люблю'), mark(x, 'hate', '🚫', 'Не люблю'))) : [el('p', { class: 'pre' }, 'Такого упражнения в каталоге нет.')]));
+    };
+    find.addEventListener('input', draw);
+    draw();
+    return el('div', { class: 'card', id: 'tastePick' }, el('h3', {}, 'Что любите делать'), el('p', { class: 'pre' }, '❤️ — ставить чаще, 🚫 — не ставить.'), find, el('div', { class: 'sp' }, chips), list,
+      el('div', { class: 'btns' }, btn('Сохранить', () => sportAct('taste', { love: [...t.love], hate: [...t.hate] }, d.program ? 'Программа обновлена' : 'Запомнил'), 'primary'), btn('Отмена', () => drawSport(d))));
+  }
   let sportPoll = 0;
   function drawSport(d) {
     clearTimeout(sportPoll);
@@ -5535,13 +5572,14 @@
           el('p', { class: 'pre' }, `За неделю: ${d.week} из ${d.program.days.length}`),
           ...d.program.days.map((x, i) => el('details', { class: 'gym', ...(i === d.next ? { open: '' } : {}) },
             el('summary', {}, `${x.when[0].toUpperCase()}${x.when.slice(1)}. ${x.name} `, i === d.next ? el('em', {}, 'следующая') : ''),
-            el('ol', {}, ...x.items.map((y) => el('li', {}, el('details', { class: 'mv', ontoggle: (e) => { const box = e.currentTarget; if (box.open && box.children.length < 2) box.append(movePic(y), el('ol', {}, ...y.how.map((t) => el('li', {}, t))), el('small', {}, `Частая ошибка: ${y.err}`)); } },
+            el('ol', {}, ...x.items.map((y) => el('li', {}, el('details', { class: 'mv', ontoggle: (e) => { const box = e.currentTarget; if (box.open && box.children.length < 2) box.append(movePic(y), el('ol', {}, ...y.how.map((t) => el('li', {}, t))), el('small', {}, `Частая ошибка: ${y.err}`), tasteBtns(d, y)); } },
               el('summary', {}, `${y.name} — ${y.sets} × ${y.reps} `, el('u', {}, 'как делать'), el('small', {}, [y.muscles, y.restText && `отдых ${y.restText}`].filter(Boolean).join(' · '))))))))),
           d.program.progress ? el('p', { class: 'pre' }, d.program.progress) : '',
           el('div', { class: 'btns' }, d.done ? el('span', { class: 'pre' }, '✅ Сегодня отмечена') : btn('Отметить тренировку', () => sportAct('done', { n: d.next }, 'Отметил'), 'primary')),
           el('div', { class: 'sp' }, el('small', {}, 'Поменять программу'), wish),
           el('div', { class: 'btns' }, btn('Поменять', () => { if (!wish.value.trim()) return toast('Напишите, что поменять'); toast('Меняю, это до минуты…'); sportAct('program', { ask: wish.value }); }), btn('Напоминать', () => { show('home'); setMain('', null); sendChat('Напоминай о тренировках'); })),
         ] : [el('p', { class: 'pre' }, 'Составлю упражнения по дням: подходы, повторы, отдых.'), el('div', { class: 'btns' }, btn('Составить программу', () => make('program', 'Составляю, это до минуты…'), 'primary'))])),
+      tasteCard(d),
       careCard(d),
       ...(d.norm ? [el('div', { class: 'card' }, el('h3', {}, 'Рацион'),
         ...(d.ration ? [
@@ -5905,16 +5943,19 @@
     ['fixed', '📌', 'Свой текст', 'Публикуем слово в слово'],
   ];
   const WEEK = [[1, 'Пн'], [2, 'Вт'], [3, 'Ср'], [4, 'Чт'], [5, 'Пт'], [6, 'Сб'], [0, 'Вс']];
-  let auto = null, autoDraft = null, autoPart = 'posts', talk = null;
+  let auto = null, autoDraft = null, talk = null;
   async function openAuto() {
     if (needConsent()) return showConsent(openAuto);
     show('auto');
     setMain('', null);
     if (!auto) loading($('autoBody'));
     try {
-      const d = await api('/api/auto');
+      // Бизнес-чат — на этом же экране; не ответил — остальное всё равно показываем
+      const on = me && me.business && me.business.available;
+      const [d, b] = await Promise.all([api('/api/auto'), on ? api('/api/business').catch(() => null) : null]);
       if (d.error) throw new Error(d.text);
       auto = d;
+      if (b && !b.error) biz = b;
     } catch (e) { return screen === 'auto' && failBox($('autoBody'), e, openAuto); }
     if (screen === 'auto') drawAuto();
   }
@@ -5929,12 +5970,13 @@
     const a = auto;
     const add = () => { haptic(); autoDraft = { id: null, parts: [], time: '09:00', days: WEEK.map(([d]) => d), channel: '' }; openAutoEdit(); };
     const edit = (p) => () => { haptic(); autoDraft = { id: p.id, parts: p.parts.map((x) => ({ ...x })), time: p.time, days: p.repeat.startsWith('week:') ? p.repeat.slice(5).split(',').map(Number) : WEEK.map(([d]) => d), keep: /^(?:month|year)$/.test(p.repeat) ? p.repeat : '', when: p.when, channel: p.channel || '' }; openAutoEdit(); };
-    const seg = (id, t) => el('button', { class: 'chip' + (autoPart === id ? ' on' : ''), type: 'button', 'aria-pressed': String(autoPart === id), onclick: () => { haptic(); autoPart = id; drawAuto(); } }, t);
-    const parts = [el('div', { class: 'chips', style: 'margin:0 0 12px' }, seg('posts', 'Публикации'), seg('talks', 'Ответы в комментариях'))];
+    const parts = bizCard();
+    parts.push(el('h2', {}, 'Группы и каналы'));
+    drawTalks(parts);
+    parts.push(el('h2', {}, 'Публикации'));
     if (!a.ok) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Подключить'),
       el('p', { class: 'pre' }, `Входят в тарифы Standard, Max и Business. Или отдельно: ${rub(a.price)} за ${a.days} дней, до ${a.limit} публикаций и ${a.talks.limit} комментариев в месяц. Настроить и проверить можно до оплаты.`),
       el('div', { class: 'btns' }, btn(`Подключить за ${rub(a.price)}`, payAuto, 'primary'), btn('Сравнить тарифы', openPlans))));
-    if (autoPart === 'talks') { drawTalks(parts); return $('autoBody').replaceChildren(...parts); }
     if (a.list.length) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Мои публикации'), ...a.list.map((p) => el('div', { class: 'deed' + (p.status === 'on' ? '' : ' rest') },
       el('button', { class: 'open w', type: 'button', 'aria-label': `Изменить: ${p.title}`, onclick: edit(p) }, el('b', {}, p.title), el('small', {}, `${p.when}, ${p.place}${p.status === 'pay' ? ' · ждёт оплаты' : p.status === 'off' ? ' · на паузе' : ''}`)),
       el('button', { type: 'button', 'aria-label': p.status === 'on' ? `Пауза: ${p.title}` : `Включить: ${p.title}`, onclick: () => autoDo(`/api/auto/${p.id}/${p.status === 'on' ? 'off' : 'on'}`, p.status === 'on' ? 'На паузе' : 'Включил') }, p.status === 'on' ? '⏸' : '▶'),
@@ -5955,7 +5997,7 @@
       el('button', { class: 'open w', type: 'button', 'aria-label': `Настроить: ${t.title}`, onclick: () => { haptic(); openTalk(t); } }, el('b', {}, t.title), el('small', {}, t.live ? (auto.ok ? 'отвечаю подписчикам' : 'ждёт оплаты') : 'выключено')),
       el('button', { type: 'button', 'aria-label': t.live ? `Выключить: ${t.title}` : `Включить: ${t.title}`, onclick: () => autoDo(`/api/auto/talks/${t.id}/${t.live ? 'off' : 'on'}`, t.live ? 'Выключил' : 'Включил') }, t.live ? '⏸' : '▶'),
       el('button', { class: 'del', type: 'button', 'aria-label': `Отключить: ${t.title}`, onclick: () => sure('Отключить чат? Я выйду из него, настройки удалятся.', () => autoDo(`/api/auto/talks/${t.id}/del`, 'Отключил')) }, '×')))));
-    parts.push(el('div', { class: 'card' }, el('h3', {}, list.length ? 'Ещё один чат' : 'Как подключить'),
+    parts.push(el('div', { class: 'card' }, el('h3', {}, list.length ? 'Ещё один чат' : 'Ответы в комментариях'),
       list.length ? '' : el('p', { class: 'pre' }, 'Отвечаю подписчикам под постами, ставлю реакции на добрые слова, а жалобы и сложные вопросы передаю вам.\n\n1. В настройках канала откройте «Обсуждение» и выберите чат, если его ещё нет.\n2. Нажмите кнопку ниже, выберите этот чат и добавьте меня администратором.\n3. Вернитесь сюда и расскажите о канале.'),
       el('div', { class: 'btns' }, btn('Подключить чат канала', () => openTg(connect), list.length ? '' : 'primary'))));
     if (list.length) parts.push(el('p', { class: 'pre', style: 'margin:14px 4px 0' }, `В этом месяце: ${used} из ${limit} комментариев. Себе и администраторам я не отвечаю, если меня не позвать по имени.`));
@@ -6071,11 +6113,20 @@
     if (screen === 'auto') drawAuto(); else if (screen === 'autoedit') drawAutoEdit();
   });
 
+  // Бизнес-чат сверху экрана «Авто»: что с ним сейчас и сколько клиентов ждут ответа
+  function bizState(b) {
+    const paid = b.access.paid;
+    return paid && b.connected && b.canReply && b.enabled ? { live: true, text: 'Отвечает клиентам' } : { live: false, text: !paid ? 'Ждёт оплаты' : !b.connected ? 'Осталось подключить' : !b.canReply ? 'Нет права отвечать' : 'Ответы выключены' };
+  }
   function bizCard() {
-    const on = online && me && me.business && me.business.available;
-    $('bizBox').replaceChildren(...(on ? [el('h2', {}, 'Для вашего дела'),
-      el('button', { class: 'cat wide', type: 'button', onclick: () => { haptic(); openBusiness(); } }, art({ id: 'business' }),
-        el('div', {}, el('b', {}, 'Бизнес-ассистент'), el('small', {}, 'ИИ-сотрудник отвечает клиентам в личке Telegram: записывает на услуги, рассказывает о товарах')))] : []));
+    if (!(me && me.business && me.business.available)) return [];
+    const b = biz && biz.ready ? biz : null;
+    const st = b && bizState(b);
+    const wait = b ? (b.clients || []).filter((c) => c.wait).length : 0;
+    return [el('h2', {}, 'Чат с клиентами'), el('button', { class: 'cat wide', type: 'button', onclick: () => { haptic(); openBusiness(); } }, art({ id: 'business' }),
+      el('div', {}, el('b', {}, b ? b.profile.name : 'Бизнес-ассистент'),
+        el('small', {}, b ? (wait ? `Ждут вашего ответа: ${wait}` : b.clients && b.clients.length ? `Клиентов: ${b.clients.length}` : 'Настройки, клиенты и проверка') : 'ИИ-сотрудник отвечает клиентам в вашей личке Telegram: записывает на услуги, рассказывает о товарах'),
+        st ? el('span', { class: 'pill ' + (st.live ? 'live ok' : 'off'), style: 'margin-top:8px' }, st.text) : ''))];
   }
 
   async function openBusiness() {
@@ -6098,8 +6149,7 @@
     }
     const shop = biz.profile.kind === 'shop';
     const paid = biz.access.paid, linked = biz.connected && biz.canReply;
-    const live = paid && linked && biz.enabled;
-    const state = live ? 'Отвечает клиентам' : !paid ? 'Ждёт оплаты' : !biz.connected ? 'Осталось подключить' : !biz.canReply ? 'Нет права отвечать' : 'Ответы выключены';
+    const { live, text: state } = bizState(biz);
     const parts = [el('div', { class: 'card' }, el('span', { class: 'pill ' + (live ? 'live ok' : 'off') }, state),
       el('h3', { style: 'margin:10px 0 0' }, biz.profile.name),
       ...(paid ? [el('div', { class: 'row2', style: 'margin-top:10px' }, el('span', {}, 'Диалогов за 30 дней'), el('b', {}, `${biz.used} из ${biz.dialogs}`)),
