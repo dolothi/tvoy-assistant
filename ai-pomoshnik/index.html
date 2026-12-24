@@ -134,7 +134,7 @@
 <div class="wrap">
   <header class="top">
     <a class="logo" href="#"><i>✦</i> Твой ассистент</a>
-    <a class="btn main small" href="https://t.me/tvoy_assistant_bot">Открыть бота</a>
+    <a class="btn main small" data-hit="top" href="https://t.me/tvoy_assistant_bot?start=src_site">Открыть бота</a>
   </header>
 
   <main>
@@ -142,7 +142,7 @@
       <h1>ИИ-помощник в Telegram, который сам находит варианты</h1>
       <p class="lead">Напишите задачу обычными словами — «дом на 8 человек с баней под Москвой на выходные» или «чёрный спортивный костюм оверсайз до 5000». Через пару минут «Твой ассистент» пришлёт подборку лучших вариантов со ссылками и объяснит, почему они подходят.</p>
       <div class="row">
-        <a class="btn main" href="https://t.me/tvoy_assistant_bot">Попробовать 3 дня бесплатно</a>
+        <a class="btn main" data-hit="hero" href="https://t.me/tvoy_assistant_bot?start=src_site">Попробовать 3 дня бесплатно</a>
         <a class="btn ghost" href="#business">Для бизнеса</a>
         <a class="btn ghost" href="#how">Как это работает</a>
       </div>
@@ -199,8 +199,8 @@
           <li><b>Не мешает вам.</b> Ответили клиенту сами — ассистент в этом чате замолчит.</li>
         </ul>
         <div class="price">4 990 ₽ <small>/ мес · до 300 диалогов</small></div>
-        <a class="btn main" href="https://t.me/tvoy_assistant_bot?start=demo">Попробовать пример</a>
-        <a class="btn ghost" href="https://t.me/tvoy_assistant_bot?start=business">Настроить своего</a>
+        <a class="btn main" data-hit="demo" href="https://t.me/tvoy_assistant_bot?start=demo_site">Попробовать пример</a>
+        <a class="btn ghost" data-hit="business" href="https://t.me/tvoy_assistant_bot?start=business_site">Настроить своего</a>
         <p class="note">Пример — без анкеты: пишете как клиент и видите, что получает мастер. Настроить и проверить ответы можно до оплаты. Telegram Premium не нужен.</p>
       </div>
       <div class="chat" aria-label="Пример переписки клиента с бизнес-ассистентом">
@@ -257,7 +257,7 @@
     <section class="cta">
       <h2>Отдайте задачу ассистенту</h2>
       <p class="sub" style="margin:0 auto 22px">3 дня бесплатно. Первая подборка — через пару минут.</p>
-      <a class="btn main" href="https://t.me/tvoy_assistant_bot">Открыть @tvoy_assistant_bot</a>
+      <a class="btn main" data-hit="bottom" href="https://t.me/tvoy_assistant_bot?start=src_site">Открыть @tvoy_assistant_bot</a>
     </section>
   </main>
 
@@ -268,5 +268,26 @@
     <a href="../privacy.html">Политика обработки персональных данных</a>
   </footer>
 </div>
+<script>
+  // Счётчик: сколько раз открыли страницу и нажали кнопки. Без cookie и без данных о человеке.
+  // Свою метку можно дать в ссылке: ?from=vizitka — она дойдёт и до бота (site_vizitka)
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const tag = (q.get('from') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+    let host = '';
+    try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
+    const known = [['yandex', /(^|\.)(yandex\.[a-z.]+|ya\.ru)$/], ['google', /(^|\.)google\.[a-z.]+$/], ['instagram', /(^|\.)instagram\.com$/], ['telegram', /(^|\.)(t\.me|telegram\.org)$/]];
+    const from = tag || (!host || host === location.hostname ? 'direct' : (known.find(([, re]) => re.test(host)) || ['other'])[0]);
+    const hit = (e) => {
+      if (navigator.webdriver || !navigator.sendBeacon) return;
+      try { navigator.sendBeacon('https://app.krilyaderzhavi.ru:2053/api/site', `${e} ${from}`); } catch {}
+    };
+    for (const a of document.querySelectorAll('[data-hit]')) {
+      if (tag) a.href = a.href.replace(/_site$/, `_site_${tag}`);
+      a.addEventListener('click', () => hit(a.dataset.hit));
+    }
+    hit('view');
+  })();
+</script>
 </body>
 </html>
