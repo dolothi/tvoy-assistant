@@ -4429,6 +4429,11 @@
   <div id="accBody"></div>
 </section>
 
+<section class="screen" id="links">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7zM12 16v5"/></svg></span><div><b>Подключения</b><small>Календари, будильник и магазины</small></div></div>
+  <div id="linkBody"></div>
+</section>
+
 <section class="screen" id="outside">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="3"/><path d="M10.5 18h3"/></svg></span><div><b>Без Telegram</b><small>Иконка, Siri и календарь телефона</small></div></div>
   <div id="outBody"></div>
@@ -4598,7 +4603,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'crm', 'outside'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'crm', 'outside', 'links'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4617,7 +4622,7 @@
     else if (screen === 'pgroup' || screen === 'pconnect') { if (my) { show('personal'); drawPersonal(); } else openPersonal(); }
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
     else if (screen === 'pay') openPlans();
-    else if ((screen === 'plans' && planFrom === 'account') || screen === 'support' || screen === 'outside') openAccount();
+    else if ((screen === 'plans' && planFrom === 'account') || ['support', 'outside', 'links'].includes(screen)) openAccount();
     else if (screen === 'consent' && consentFrom === 'review') openReview();
     else home();
   };
@@ -5096,7 +5101,7 @@
   const loadingOnce = (box) => { if (!box.children.length || box.querySelector(':scope > .fail')) loading(box); };
 
   // Вкладки: порядок — как кнопки в меню
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
   function syncTabs() {
     const on = online && TABS.includes(screen);
     if (TAB_OF[screen]) $('tabs').style.setProperty('--at', TABS.indexOf(TAB_OF[screen]));
@@ -5433,6 +5438,7 @@
           copyBtn(iv.link, 'Ссылка', 'Копировать ссылку'))));
     }
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openOutside(); } }, '📲 Без Telegram: иконка, Siri, календарь'));
+    parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openLinks(); } }, '🔌 Подключения: календари, магазины'));
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: openSupport }, '🛟 Сообщить о проблеме'));
     if (me.manager) parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => tg ? tg.openTelegramLink('https://t.me/' + me.manager) : openUrl('https://t.me/' + me.manager) }, `Вопросы — @${me.manager}`));
     box.replaceChildren(...parts);
@@ -5635,6 +5641,8 @@
       if (r.open === 'market') put(el('div', { class: 'btns' }, btn('Открыть «Маркетолог»', () => openMarket())));
       if (r.open === 'money') put(el('div', { class: 'btns' }, btn('Открыть «Мои деньги»', () => openMoney())));
       if (r.open === 'outside') put(el('div', { class: 'btns' }, btn('📲 Настроить', () => openOutside(), 'primary')));
+      if (r.open === 'links') put(el('div', { class: 'btns' }, btn('🔌 Подключения', () => openLinks(), 'primary')));
+      if (r.links) put(el('div', { class: 'btns' }, ...r.links.map((x) => btn(x.text, () => openUrl(x.url), 'primary'))));
       if (r.open === 'food') put(el('div', { class: 'btns' }, btn('Открыть дневник', () => openFood())));
       if (r.same) put(el('div', { class: 'btns' }, btn('🔎 Найти такое же', () => sendChat('Найди такое же')), btn('🏷 Продать', () => sendChat('Помоги продать это'))));
       if (screen === 'home' && !calm && dots.offsetHeight > innerHeight * 0.5 && r.kind !== 'sent') dots.scrollIntoView({ block: 'start' }); // длинный ответ читают с начала, кнопки под ним
@@ -5661,6 +5669,7 @@
     if (x.open === 'market') return openMarket();
     if (x.open === 'personal') return openPersonal();
     if (x.open === 'outside') return openOutside();
+    if (x.open === 'links') return openLinks();
     if (chatWait) return toast('Ещё отвечаю на прошлое сообщение');
     show('home');
     setMain('', null);
@@ -6399,7 +6408,7 @@
   // ---------- разговор голосом: слушаем, понимаем, отвечаем вслух и открываем экраны ----------
   // Экраны, которые можно открыть словами. Названия узнаёт сервер (src/voice.js), без ИИ
   const GO = { home: () => home(), menu: () => openMenu(), calendar: () => openCalendar(), auto: () => openAuto(), requests: () => openRequests(), account: () => openAccount(), plans: () => openPlans(), money: () => openMoney(), goals: () => openGoals(),
-    market: () => openMarket(), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside() };
+    market: () => openMarket(), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
   const VOX = { listen: ['Слушаю…', 'Например: «Открой планы» или «Запиши кофе 250»'], think: ['Думаю…', ''], speak: ['Отвечаю', ''], idle: ['Пауза', 'Нажмите на круг и говорите'] };
   let vox = null; // { ctx, stream, turn, state }: turn растёт с каждым шагом, устаревшие шаги сами заканчиваются
   function voxShow(state, text) {
@@ -6677,6 +6686,73 @@
       el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Читать WhatsApp, банк и уведомления других приложений ассистент не может: сайтам и ботам телефон этого не разрешает.'));
   }
 
+  // ---------- подключения: чужие календари, Алиса, умный дом, кабинеты продавца, будильник ----------
+  let linkData = null, linkOpen = '', linkCode = '';
+  async function openLinks() {
+    if (!online) return;
+    if (needConsent()) return showConsent(openLinks);
+    show('links');
+    setMain('', null);
+    linkCode = '';
+    if (!$('linkBody').children.length) loading($('linkBody'));
+    try { const d = await api('/api/links'); if (d.error) throw new Error(d.text); linkData = d; if (screen === 'links') drawLinks(); }
+    catch (e) { if (screen === 'links') failBox($('linkBody'), e, openLinks); }
+  }
+  function drawLinks() {
+    const d = linkData;
+    const act = (name, body, done) => withBusy(async () => { const r = await post(`/api/links/${name}`, body || {}); if (r.error) return toast(r.text); haptic('success'); linkData = r.view; linkOpen = ''; linkCode = r.code || ''; if (done) toast(typeof done === 'function' ? done(r) : done); drawLinks(); });
+    const card = (title, text, ...kids) => el('div', { class: 'card' }, el('h3', {}, title), el('p', { class: 'pre' }, text), ...kids.filter(Boolean));
+    const steps = (...list) => el('ol', { class: 'howto' }, ...list.map((t) => el('li', {}, t)));
+    const opener = (key, label) => btn(label, () => { linkOpen = linkOpen === key ? '' : key; drawLinks(); }, 'primary');
+    const line = (title, note, off) => el('div', { class: 'row2', style: 'align-items:center;margin-top:8px' }, el('span', {}, title, ...(note ? [el('small', { style: 'display:block;color:var(--hint)' }, note)] : [])), btn('Отключить', off));
+    // Поле и кнопка: Enter работает как кнопка
+    const ask = (fields, label, send) => {
+      const go = () => { const v = fields.map((x) => x.value.trim()); const i = v.findIndex((x) => !x); if (i >= 0) { fields[i].focus(); return toast('Заполните поле'); } send(...v); };
+      fields.forEach((x) => x.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }));
+      return el('div', { style: 'display:grid;gap:8px;margin-top:10px' }, ...fields, el('div', { class: 'btns', style: 'margin-top:0' }, btn(label, go, 'primary'), btn('Отмена', () => { linkOpen = ''; drawLinks(); })));
+    };
+    const word = (n) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'дело' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'дела' : 'дел'}`; };
+
+    const cals = card('Мои календари', 'Дела из Google, Яндекса, iPhone или Outlook появятся в ваших планах. Я их только читаю и обновляю каждые полчаса.',
+      ...d.calendars.map((c) => line(c.name, c.error || `${word(c.count)} на два месяца`, () => ask2(`Отключить «${c.name}»? Его дела исчезнут из планов.`, () => act('calendar-drop', { id: c.id }, 'Отключил')))),
+      linkOpen === 'cal' ? el('div', {}, steps('Google: на компьютере calendar.google.com → шестерёнка → «Настройки» → ваш календарь → «Закрытый адрес в формате iCal».', 'Яндекс: calendar.yandex.ru → настройки календаря → «Экспорт» → ссылка iCal.', 'iPhone: «Календарь» → «Календари» → значок ⓘ у календаря iCloud → «Публичный календарь» → «Поделиться ссылкой».'),
+        el('p', { class: 'pre' }, 'Ссылка открывает календарь каждому, у кого она есть. Храню её в зашифрованном виде.'),
+        ask([field('Ссылка на календарь', { inputmode: 'url', maxlength: '1000' })], 'Подключить', (url) => act('calendar', { url }, (r) => `Подключил, дел: ${r.count}`)))
+        : d.calendars.length < 3 ? el('div', { class: 'btns' }, opener('cal', d.calendars.length ? 'Добавить ещё' : 'Подключить календарь')) : null);
+
+    const alarm = d.alarm && card('Будильник на iPhone', 'Скажите «разбуди в семь»: я напомню сообщением и дам кнопку, которая поставит настоящий будильник. Для неё один раз создайте команду.',
+      linkOpen === 'alarm' ? steps('Откройте приложение «Команды» и нажмите «+».', 'Назовите команду «Будильник».', 'Добавьте действие «Создать будильник».', 'Нажмите на время в действии и выберите «Ввод быстрой команды».', 'Нажмите «Проверить»: появится будильник на 7:00.') : null,
+      el('div', { class: 'btns' }, opener('alarm', linkOpen === 'alarm' ? 'Скрыть' : 'Как настроить'), linkOpen === 'alarm' ? btn('Проверить', () => openUrl(d.alarm)) : ''));
+
+    const alice = d.alice && card('Алиса', 'Говорите с ассистентом через колонку: «Что у меня завтра?», «Запиши кофе 350». Колонка отвечает вслух всем, кто рядом.',
+      linkCode ? el('div', {}, el('div', { class: 'sp' }, el('code', { class: 'mono' }, linkCode)), el('p', { class: 'pre' }, 'Запустите навык и назовите эти шесть цифр. Код действует 10 минут.')) : null,
+      el('div', { class: 'btns' }, btn(linkCode ? 'Новый код' : d.alice.linked ? 'Привязать ещё' : 'Получить код', () => act('alice'), 'primary'), d.alice.linked ? btn('Отключить', () => ask2('Отключить Алису?', () => act('alice-drop', {}, 'Отключил'))) : ''));
+
+    const home = d.home && card('Умный дом Яндекса', d.home.linked ? 'Подключён. Попросите: «Включи свет на кухне», «Яркость торшера 30», «Запусти сценарий Кино», «Что включено дома?». Замками и дверями не управляю.' : 'Свет, розетки, шторы, климат и сценарии — словами в чате. Замками и дверями не управляю.',
+      d.home.linked ? el('div', { class: 'btns' }, btn('Отключить', () => ask2('Отключить умный дом?', () => act('home-drop', {}, 'Отключил'))))
+        : linkOpen === 'home' ? el('div', {}, steps('Нажмите «Открыть Яндекс» и разрешите доступ.', 'Скопируйте код, который покажет Яндекс.', 'Вставьте его сюда. Больше никому код не давайте.'), el('div', { class: 'btns' }, btn('Открыть Яндекс', () => openUrl(d.home.link))),
+          ask([field('Код из Яндекса', { maxlength: '64' })], 'Подключить', (code) => act('home', { code }, (r) => `Подключил, устройств: ${r.count}`)))
+          : el('div', { class: 'btns' }, opener('home', 'Подключить')));
+
+    const HOW = {
+      wb: ['Wildberries', ['Кабинет продавца → «Профиль» → «Интеграции по API» → «Создать токен».', 'Отметьте «Статистика», «Аналитика», «Вопросы и отзывы».', 'Обязательно включите «Только на чтение».']],
+      ozon: ['Ozon', ['Кабинет Ozon Seller → «Настройки» → «Seller API» → «Сгенерировать ключ».', 'Выберите роль «Admin read only».', 'Ключ работает три месяца, потом его нужно заменить.']],
+      market: ['Яндекс Маркет', ['Кабинет продавца → «Настройки» → «API и модули» → «Создать токен».', 'Выберите доступ «Просмотр всех данных».']],
+    };
+    const s = d.sellers;
+    const have = s.shops.map((x) => x.id);
+    const shop = HOW[linkOpen];
+    const shops = card('Магазины на маркетплейсах', s.allowed ? 'Заказы, остатки и отзывы без ответа. Спросите: «Сколько заказов на Озоне?» Я только читаю кабинет и ничего в нём не меняю.' : 'Заказы, остатки и отзывы с Wildberries, Ozon и Яндекс Маркета в одном сообщении. Работает на тарифе Business.',
+      ...s.shops.map((x) => line(x.title, x.until ? `ключ до ${x.until.split('-').reverse().join('.')}` : '', () => ask2(`Отключить ${x.title}?`, () => act('shop-drop', { shop: x.id }, 'Отключил')))),
+      ...(!s.allowed ? [el('div', { class: 'btns' }, btn('Посмотреть тариф', () => openPlans(), 'primary'))]
+        : shop ? [el('div', {}, el('h4', { style: 'margin:14px 0 0' }, shop[0]), steps(...shop[1]),
+          ask([...(linkOpen === 'ozon' ? [field('Client ID', { inputmode: 'numeric', maxlength: '15' })] : []), field('Ключ', { type: 'password', maxlength: '4000' })], 'Подключить', (...v) => act('shop', { shop: linkOpen, key: v[v.length - 1], ...(linkOpen === 'ozon' ? { id: v[0] } : {}) }, 'Подключил')))]
+          : [el('div', { class: 'btns' }, ...Object.keys(HOW).map((k) => btn(have.includes(k) ? `Заменить ключ ${HOW[k][0]}` : HOW[k][0], () => { linkOpen = k; drawLinks(); }))),
+            ...(have.length ? [el('div', { class: 'btns' }, btn(s.digest ? 'Выключить утреннюю сводку' : 'Присылать сводку каждое утро', () => act('digest', { on: !s.digest }, s.digest ? 'Выключил' : 'Буду присылать в 10:00 по Москве')))] : [])]));
+
+    $('linkBody').replaceChildren(...[cals, alarm, alice, home, shops].filter(Boolean));
+  }
+
   // ---------- планы: месяц, дела дня, новая запись ----------
   let calDay = null, calMonth = null, calData = null, calOpen = null;
   const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
@@ -6755,7 +6831,7 @@
       el('div', { class: 'w' }, el('b', {}, p.title), ...about(p)), more(`p${p.id}`)),
       ...(calOpen === `p${p.id}` ? [el('div', { class: 'deedmore' },
         ...(p.move ? [chip(toRu, () => calDo(`/api/plans/${p.id}/move`, { to }, 'Перенёс')), chip('Без даты', () => calDo(`/api/plans/${p.id}/move`, { to: 'later' }, 'Убрал в список без даты'))] : []),
-        ...(p.can ? [chip('Позвать', () => invite(p))] : []), chip('Удалить', () => drop(p)))] : [])];
+        ...(p.can ? [chip('Позвать', () => invite(p))] : []), p.outer ? el('small', { class: 'pre' }, 'Изменить или удалить можно в самом календаре.') : chip('Удалить', () => drop(p)))] : [])];
     const list = el('div', { class: 'card' }, el('h3', {}, dayTitle), ...(items.length ? items.flatMap(deed) : [el('p', { class: 'pre' }, 'Ничего не записано.')]));
 
     // Неделя: сколько сделано по дням
@@ -7825,6 +7901,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           if (online && (q.get('tab') === 'sport' || start === 'sport')) return openSport();
           if (online && q.get('tab') === 'goals') return openGoals();
           if (online && q.get('tab') === 'outside') return openOutside();
+          if (online && q.get('tab') === 'links') return openLinks();
           if (online && q.get('tab') === 'market') return openMarket();
           if (online && (q.get('tab') === 'money' || start === 'money')) return openMoney();
           if (online && (q.get('tab') === 'business' || start === 'business')) return openBusiness();
