@@ -6452,56 +6452,82 @@
     document.body.classList.remove('voice');
     $('vox').hidden = true;
   }
-  // Слушаем, пока человек говорит: секунда тишины — фраза закончена. Тишину в комнате меряем сами
-  function voxListen() {
+  // Слушаем, пока человек говорит. Две секунды тишины — фраза закончена; оборвана на полуслове («перенеси на…») — ждём дольше.
+  // Пока сказанное распознаётся, уже слушаем дальше: заговорил снова — дописываем, а не отвечаем на половину. Вся фраза — в v.had
+  const VOX_QUIET = 1900, VOX_MORE = 4000, VOX_WAIT = 9000, VOX_LONG = 50000;
+  // more — продолжение той же фразы; hidden — слушаем, пока на экране «Разбираю», и показываемся, только если человек заговорил
+  function voxListen({ more = false, hidden = false } = {}) {
     const v = vox, turn = ++v.turn;
     clearInterval(v.timer);
+    if (!more) { v.run = (v.run || 0) + 1; v.had = ''; v.chain = null; }
     try { v.ctx.resume(); } catch {}
-    if (!v.stream.active) { voxShow('idle', 'Микрофон отключился. Нажмите на круг'); return; }
     v.talking = false;
-    voxShow('listen');
+    if (!v.stream.active) { if (!hidden) voxShow('idle', 'Микрофон отключился. Нажмите на круг'); return; }
+    if (!hidden) voxShow('listen', v.had ? `${v.had}…` : undefined);
     const parts = [], buf = new Float32Array(v.ear.fftSize), t0 = Date.now();
     const r = (v.rec = new MediaRecorder(v.stream));
-    let floor = 0.01, loud = 0, spoke = 0, last = 0, send = false;
+    const quiet = Array(40).fill(0.006); // громкость за последние 2,4 с: самая тихая — это шум комнаты
+    let loud = 0, soft = 0, spoke = 0, last = 0, send = false, sure = false;
     const stop = (ok) => { clearInterval(v.timer); send = ok; if (r.state !== 'inactive') r.stop(); };
-    v.finish = () => stop(true);
+    v.finish = () => { sure = true; stop(true); }; // нажал на круг — договорил, дослушивать не надо
     r.ondataavailable = (e) => e.data && e.data.size && parts.push(e.data);
-    r.onstop = () => { if (vox !== v || v.turn !== turn) return; if (send) voxHear(new Blob(parts, { type: r.mimeType })); else voxShow('idle'); };
+    r.onstop = () => {
+      if (vox !== v || v.turn !== turn) return;
+      if (send && (spoke || !v.had)) return voxHear(new Blob(parts, { type: r.mimeType }), sure);
+      if (v.had) return voxAsk(v.had); // больше ничего не добавил — отвечаем на то, что есть
+      voxShow('idle');
+    };
     v.timer = setInterval(() => {
       if (vox !== v || v.turn !== turn) return stop(false);
       v.ear.getFloatTimeDomainData(buf);
       let sum = 0;
       for (const x of buf) sum += x * x;
       const rms = Math.sqrt(sum / buf.length), now = Date.now();
-      const on = rms > Math.max(0.012, floor * 2.6);
-      if (!on) floor = floor * 0.95 + rms * 0.05;
+      quiet.push(rms); quiet.shift();
+      const floor = Math.min(0.03, ...quiet);
       $('voxOrb').style.setProperty('--v', (1 + Math.min(0.6, rms * 6)).toFixed(2));
-      loud = on ? loud + 1 : 0;
-      if (loud >= 3) { spoke = spoke || now; last = now; v.talking = true; }
-      if (spoke && now - last > 1100) return stop(true);
-      if (spoke && now - spoke > 25000) return stop(true);
-      if (!spoke && now - t0 > 9000) return stop(false);
+      loud = rms > Math.max(0.012, floor * 2.6) ? loud + 1 : 0;
+      soft = rms > Math.max(0.007, floor * 1.8) ? soft + 1 : 0; // уже говорит — тихие слова тоже речь
+      if (loud >= 3 || (spoke && soft >= 2)) {
+        if (!spoke) { spoke = now; if (hidden) voxShow('listen', v.had ? `${v.had}…` : 'Слушаю дальше…'); }
+        last = now; v.talking = true;
+      }
+      if (spoke && (now - last > VOX_QUIET || now - spoke > VOX_LONG)) return stop(true);
+      if (!spoke && !hidden && now - t0 > (more ? VOX_MORE : VOX_WAIT)) return stop(false);
     }, 60);
     r.start();
   }
-  async function voxHear(blob) {
-    const v = vox, turn = ++v.turn, old = () => vox !== v || v.turn !== turn;
-    voxShow('think', 'Разбираю, что вы сказали…');
-    let r;
-    try { r = await api('/api/voice', { method: 'POST', raw: await pcm16(blob) }); } catch (e) { r = { error: 'voice', text: e.name === 'EncodingError' ? 'Не расслышал. Скажите ещё раз.' : e.message }; }
-    if (old()) return;
-    if (r.error) { // раз не расслышал — слушаем снова, два подряд — пауза
+  async function voxHear(blob, sure) {
+    const v = vox, run = v.run, part = (v.part = (v.part || 0) + 1);
+    voxShow('think', v.had ? `${v.had}…` : 'Разбираю, что вы сказали…');
+    voxListen({ more: true, hidden: true });
+    // Куски распознаём строго по очереди: продолжение не обгонит начало
+    const before = v.chain;
+    const job = (v.chain = (async () => {
+      await before;
+      try { return await api('/api/voice', { method: 'POST', raw: await pcm16(blob) }); } catch (e) { return { error: 'voice', text: e.name === 'EncodingError' ? 'Не расслышал. Скажите ещё раз.' : e.message }; }
+    })());
+    const r = await job;
+    if (vox !== v || v.run !== run) return;
+    if (!r.error) v.had = [v.had, r.text].filter(Boolean).join(' ');
+    if (part !== v.part || v.talking) return; // человек продолжил — ответим, когда договорит
+    v.turn++;
+    clearInterval(v.timer);
+    try { if (v.rec && v.rec.state !== 'inactive') v.rec.stop(); } catch {}
+    if (!v.had) { // раз не расслышал — слушаем снова, два подряд — пауза
       if (++v.deaf > 1) return voxShow('idle', r.text);
       return voxSay(r.text && r.text.length < 90 ? r.text : 'Не расслышал. Скажите ещё раз.');
     }
     v.deaf = 0;
-    const said = r.text.toLowerCase().replace(/[.!?,]+$/, '').trim();
+    if (r.more && !sure) return voxListen({ more: true }); // дальше тишина — voxListen сам ответит на то, что есть
+    const said = v.had.toLowerCase().replace(/[.!?,]+$/, '').trim();
     if (/^(?:стоп|хватит|закрой(?:ся)?|закончи(?:ть|м)?|выключись|отбой|пока|до свидания|спасибо,? (?:это )?всё|всё,? спасибо)$/.test(said)) return closeVoice();
     if (/^(?:назад|вернись|вернись назад|вернуться назад|иди назад)$/.test(said)) { goBack(); return voxListen(); }
-    voxAsk(r.text);
+    voxAsk(v.had);
   }
   async function voxAsk(text) {
     const v = vox, turn = ++v.turn;
+    v.run++; v.had = '';
     voxShow('think', text);
     while (chatWait) await new Promise((ok) => setTimeout(ok, 200));
     if (vox !== v || v.turn !== turn) return;
@@ -6516,6 +6542,7 @@
   // Ответ вслух: голосом Яндекса, а если его нет — голосом телефона. Дослушали — снова слушаем
   async function voxSay(text) {
     const v = vox, turn = ++v.turn, old = () => vox !== v || v.turn !== turn;
+    v.run = (v.run || 0) + 1; v.had = '';
     clearInterval(v.timer);
     try { if (v.rec && v.rec.state !== 'inactive') v.rec.stop(); } catch {}
     hush();
@@ -6530,7 +6557,7 @@
   }
   // Подборка готова: человека на полуслове не перебиваем, скажем после ответа
   function voxNews(text) {
-    if (vox.state === 'idle' || (vox.state === 'listen' && !vox.talking)) return voxSay(text);
+    if (vox.state === 'idle' || (vox.state === 'listen' && !vox.talking && !vox.had)) return voxSay(text);
     vox.news = text;
   }
   async function cloudVoice(text, old) {
