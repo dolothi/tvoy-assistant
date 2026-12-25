@@ -3978,6 +3978,55 @@
   .cday.on { background: var(--accent); color: #fff; }
   .cday i { position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
   .cday.on i { background: #fff; }
+  .card.hero2 { background: linear-gradient(150deg, #0c4a3c, #137a5c); color: #fff; border-color: transparent; }
+  .card.hero2.blue { background: linear-gradient(150deg, #0a2f7a, #1f6fe5); }
+  .hero2 .amount { margin: 4px 0 2px; }
+  .hero2 small, .hero2 .row2, .hero2 .pre { color: rgba(255, 255, 255, .86); }
+  .hero2 .meter { background: rgba(255, 255, 255, .22); margin: 10px 0; }
+  .hero2 .meter i { background: #f0c45c; }
+  .hero2 .meter.over i { background: #ff8f98; }
+  .mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .mhead b { font-size: 17px; }
+  .mhead button { width: 44px; height: 44px; border: 0; background: none; color: var(--accent); font-size: 22px; cursor: pointer; }
+  .mhead button:disabled { opacity: .3; }
+  .lines .meter { margin: 5px 0 0; }
+  .lines .meter.over i { background: #c8333a; }
+  .lines .meter.gold i { background: linear-gradient(90deg, #b9831f, #eab84a); }
+  .lines button.line, .lines div.line { display: block; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: var(--text); text-align: left; }
+  .lines button.line { cursor: pointer; }
+  .lines .line:first-child { border-top: 0; }
+  .lines .line .row2 { color: var(--text); font-size: 15px; }
+  .lines .line small { color: var(--hint); font-size: 12.5px; }
+  .lines .line small.red { color: #b3242c; }
+  .btns + .pre { margin-top: 10px; }
+  .hero2.go { display: block; width: 100%; text-align: left; font: inherit; color: #fff; cursor: pointer; }
+  .hero2.go b, .hero2.go small { display: block; } .hero2.go small { margin-top: 3px; }
+  .cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: end; text-align: center; }
+  .cols i { display: block; margin: 4px auto; width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: #b9d0f5; }
+  .cols .on i { background: #1f6fe5; }
+  .cols small { color: var(--hint); font-size: 12px; }
+  .wheel { display: block; width: 100%; max-width: 300px; margin: 6px auto 10px; }
+  .wheel .ring { fill: none; stroke: var(--line); }
+  .wheel .pie { opacity: .88; stroke: var(--card, #fff); stroke-width: 2; }
+  .wheel .was { fill: none; stroke: var(--text); stroke-opacity: .55; stroke-dasharray: 4 3; }
+  .wlist > div { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; font-size: 15px; }
+  .wlist i { width: 12px; height: 12px; border-radius: 4px; }
+  .rate { padding: 8px 0; } .rate .row2 { color: var(--text); } .rate input { width: 100%; height: 32px; margin: 0; padding: 0; border: 0; background: none; accent-color: #1f6fe5; }
+  .ghead { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+  .ghead b, .ghead small { display: block; overflow-wrap: anywhere; } .ghead small { color: var(--hint); margin: 3px 0; }
+  .gstep { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .gstep:first-of-type { margin-top: 12px; }
+  .gstep .w { flex: 1; min-width: 0; } .gstep .w span { display: block; overflow-wrap: anywhere; }
+  .gstep.did .w span { color: var(--hint); text-decoration: line-through; }
+  .gstep .tick { flex: none; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 9px; background: none; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+  .gstep.did .tick { background: #137a5c; border-color: #137a5c; }
+  .gstep .sday { width: auto; min-height: 36px; margin-top: 6px; padding: 4px 10px; font-size: 14px; }
+  .addstep { display: flex; gap: 8px; margin-top: 10px; } .addstep input { flex: 1; min-width: 0; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
+  .three b, .three small { display: block; } .three b { font-size: 20px; } .three small { color: var(--hint); font-size: 12.5px; }
+  .numf { display: block; margin-top: 8px; } .numf small { color: var(--hint); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .duo > * { min-width: 0; }
   .deed { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
   .deed:first-of-type { border-top: 0; }
   .deed .t { width: 50px; flex: none; font-weight: 700; font-size: 14.5px; }
@@ -3990,7 +4039,8 @@
   .deed .open { width: auto; height: auto; min-height: 44px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: left; font-size: 15px; }
   .deed button { width: 40px; height: 40px; flex: none; border-radius: 12px; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--accent); font: inherit; font-size: 16px; cursor: pointer; }
   .deed button + button { margin-left: -6px; }
-  .deed button.del { color: #c8333a; }
+  .gstep button.del { flex: none; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 18px; cursor: pointer; }
+  .gstep button.del, .deed button.del { color: #c8333a; }
   .addplan select { width: 100%; border: 1px solid #d3e1f5; background: #fbfdff; color: var(--text); border-radius: 13px; padding: 12px 34px 12px 14px; font: inherit; min-height: 50px;
     -webkit-appearance: none; appearance: none; background: #fbfdff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6fe5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center / 17px; }
   .addplan .row2 { align-items: center; }
@@ -4290,6 +4340,26 @@
   <div id="foodBody"></div>
 </section>
 
+<section class="screen" id="crm">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><div><b>Выручка и клиенты</b><small>Воронка, карточки и следующие шаги</small></div></div>
+  <div id="crmBody"></div>
+</section>
+
+<section class="screen" id="goals">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg></span><div><b>Цели на год</b><small>Колесо баланса, шаги и сроки</small></div></div>
+  <div id="goalsBody"></div>
+</section>
+
+<section class="screen" id="market">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5l8 4.5v-13l-8 4.5zM18.5 9.5a3.5 3.5 0 0 1 0 5M8 14.5l1.5 5"/></svg></span><div><b>Маркетолог</b><small>План публикаций, тексты и цифры</small></div></div>
+  <div id="marketBody"></div>
+</section>
+
+<section class="screen" id="money">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13.5" rx="3"/><path d="M3.5 10h17M15.5 14.5h2M6.5 6l9-2.5V6"/></svg></span><div><b>Мои деньги</b><small>Траты, остаток и цели</small></div></div>
+  <div id="moneyBody"></div>
+</section>
+
 <section class="screen" id="sport">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2M19 12h2M8.500 12h7M5 8.500v7M8.500 6v12M15.500 6v12M19 8.500v7"/></svg></span><div><b>Спорт</b><small>Тренировки, питание и вес</small></div></div>
   <div id="sportBody"></div>
@@ -4468,7 +4538,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'crm'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4481,7 +4551,8 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
-    else if (screen === 'food' || screen === 'sport') openMenu();
+    else if (['food', 'sport', 'money', 'goals', 'market'].includes(screen)) openMenu();
+    else if (screen === 'crm') openBusiness();
     else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || screen === 'personal' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (screen === 'pgroup' || screen === 'pconnect') { if (my) { show('personal'); drawPersonal(); } else openPersonal(); }
     else if (['bizedit', 'biztest', 'bizconnect'].includes(screen) || (screen === 'pay' && payFrom === 'business')) openBusiness();
@@ -4496,7 +4567,7 @@
   // ---------- тарифы ----------
   // plan — что оплачиваем: 'standard' (месяц), 'standard:year' (год) или 'single' (одна задача)
   let plan = 'standard', period = 'month';
-  const rub = (n) => `${Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ')} ₽`;
+  const rub = (n) => `${Number(n).toLocaleString('ru-RU').replace(/[\u00a0\u202f]/g, '\u00a0')}\u00a0₽`;
   const yearMonths = () => (schema.yearMonths && schema.yearMonths < 12 ? schema.yearMonths : 0);
   // Цена и срок того, что выбрано — для кнопки оплаты
   function offerOf(key) {
@@ -4930,7 +5001,7 @@
   const loadingOnce = (box) => { if (!box.children.length || box.querySelector(':scope > .fail')) loading(box); };
 
   // Вкладки: порядок — как кнопки в меню
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account' };
   function syncTabs() {
     const on = online && TABS.includes(screen);
     if (TAB_OF[screen]) $('tabs').style.setProperty('--at', TABS.indexOf(TAB_OF[screen]));
@@ -5461,6 +5532,9 @@
       if (r.open === 'sport') put(el('div', { class: 'btns' }, btn('Открыть «Спорт»', () => openSport())));
       if (r.open === 'personal') put(el('div', { class: 'btns' }, btn('⚙️ Настроить', () => openPersonal(), 'primary')));
       if (r.open === 'business') put(el('div', { class: 'btns' }, btn('Открыть настройки', () => openBusiness())));
+      if (r.open === 'goals') put(el('div', { class: 'btns' }, btn('Открыть «Цели»', () => openGoals())));
+      if (r.open === 'market') put(el('div', { class: 'btns' }, btn('Открыть «Маркетолог»', () => openMarket())));
+      if (r.open === 'money') put(el('div', { class: 'btns' }, btn('Открыть «Мои деньги»', () => openMoney())));
       if (r.open === 'food') put(el('div', { class: 'btns' }, btn('Открыть дневник', () => openFood())));
       if (r.same) put(el('div', { class: 'btns' }, btn('🔎 Найти такое же', () => sendChat('Найди такое же')), btn('🏷 Продать', () => sendChat('Помоги продать это'))));
       if (screen === 'home' && !calm && dots.offsetHeight > innerHeight * 0.5 && r.kind !== 'sent') dots.scrollIntoView({ block: 'start' }); // длинный ответ читают с начала, кнопки под ним
@@ -5479,6 +5553,9 @@
     if (needConsent()) return showConsent(() => doItem(x), 'Принять и продолжить');
     if (x.open === 'food') return openFood();
     if (x.open === 'sport') return openSport();
+    if (x.open === 'money') return openMoney();
+    if (x.open === 'goals') return openGoals();
+    if (x.open === 'market') return openMarket();
     if (x.open === 'personal') return openPersonal();
     if (chatWait) return toast('Ещё отвечаю на прошлое сообщение');
     show('home');
@@ -5527,6 +5604,237 @@
       el('div', { class: 'card', style: 'margin-top:12px' }, el('h3', {}, 'Норма в день'), goal,
         el('div', { class: 'btns' }, btn('Сохранить', () => act('/api/food/goal', { kcal: Number(goal.value) || 0 }), 'primary'), d.goal ? btn('Убрать', () => act('/api/food/goal', { kcal: null })) : '')),
       el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Калории считаю на глаз, это не медицинский совет.'));
+  }
+
+  // ---------- деньги ----------
+  let moneyAll = false;
+  const meter = (part, cls = '', label = '') => el('div', { class: `meter ${cls}`, role: 'progressbar', 'aria-valuenow': String(Math.round(Math.min(1, part) * 100)), 'aria-valuemin': '0', 'aria-valuemax': '100', ...(label ? { 'aria-label': label } : {}) }, el('i', { style: `width:${Math.max(part > 0 ? 3 : 0, Math.min(100, Math.round(part * 100)))}%` }));
+  const field = (label, attrs, value = '') => { const x = el('input', { type: 'text', autocomplete: 'off', 'aria-label': label, placeholder: label, ...attrs }); x.value = value; return x; };
+  async function openMoney(month = null) {
+    if (needConsent()) return showConsent(() => openMoney(month));
+    show('money');
+    setMain('', null);
+    if (!$('moneyBody').children.length) loading($('moneyBody'));
+    let d;
+    try { d = await api(`/api/money${month ? `?month=${month}` : ''}`); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'money' && failBox($('moneyBody'), e, () => openMoney(month)); }
+    moneyAll = false;
+    if (screen === 'money') drawMoney(d);
+  }
+  function drawMoney(d) {
+    const act = (name, body, ok = '') => withBusy(async () => { const r = await post(`/api/money/${name}`, { ...body, month: d.month }); if (r.error) return toast(r.text); haptic('success'); if (ok) toast(ok); if (screen === 'money') drawMoney(r); });
+    const body = $('moneyBody');
+    const cur = d.month === d.now;
+    // Правка открывается карточкой на месте того, что нажали
+    const edit = (at, title, ...kids) => { document.getElementById('moneyEdit')?.remove(); const box = el('div', { class: 'card', id: 'moneyEdit' }, el('h3', {}, title), ...kids.slice(0, -1), el('div', { class: 'btns' }, ...kids.at(-1), btn('Закрыть', () => box.remove()))); at.after(box); box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    const num = (label, v) => field(label, { inputmode: 'decimal', maxlength: '12' }, v ? String(v) : '');
+    const dayName = (k) => (k === d.today ? 'Сегодня' : `${Number(k.slice(8))} ${MONTHS_OF[Number(k.slice(5, 7)) - 1]}`);
+    const catOf = (id) => d.all.find((c) => c.id === id) || d.all.at(-1);
+
+    const say = field('Например: кофе 350, такси 420', { maxlength: '300', enterkeyhint: 'done' });
+    const write = () => { const t = say.value.trim(); if (!t) return say.focus();
+      withBusy(async () => { const r = await post('/api/money/say', { text: t }); if (r.error) return toast(r.text); haptic('success'); toast(r.note); if (screen === 'money') { moneyAll = false; drawMoney(r); } }); };
+    say.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); write(); } });
+
+    const planBtn = btn(d.plan ? 'Доход и лимит' : 'Указать доход', () => {
+      const a = num('Доход в месяц, ₽', d.plan), b = num('Лимит на все траты, ₽', d.limit);
+      edit(hero, 'Доход и общий лимит', el('p', { class: 'pre' }, 'Оставьте пустым, если не нужно.'), a, el('div', { style: 'height:8px' }), b, [btn('Сохранить', () => withBusy(async () => {
+        const one = await post('/api/money/income', { sum: a.value.trim() || null, month: d.month }); if (one.error) return toast(one.text);
+        const two = await post('/api/money/limit', { cat: 'all', sum: b.value.trim() || null, month: d.month }); if (two.error) return toast(two.text);
+        haptic('success'); drawMoney(two);
+      }), 'primary')]);
+    });
+    const part = d.limit ? d.spent / d.limit : d.base ? (d.spent + d.saved) / d.base : 0;
+    const hero = el('div', { class: 'card hero2' },
+      el('small', {}, d.left === null ? 'Потрачено' : !cur ? 'Итог месяца' : d.left >= 0 ? 'Осталось до конца месяца' : 'Потрачено больше дохода'),
+      el('div', { class: 'amount' }, rub(d.left === null ? d.spent : Math.abs(d.left))),
+      d.perDay ? el('p', { class: 'pre' }, `Можно тратить ${rub(d.perDay)} в день`) : '',
+      d.base || d.limit ? meter(part, part > 1 ? 'over' : '', 'Сколько потрачено') : '',
+      el('div', { class: 'row2' }, el('span', {}, d.base ? `${d.income >= d.base ? 'Доход' : 'Доход по плану'} ${rub(d.base)}` : 'Доход не указан'), el('span', {}, d.left === null ? '' : `Траты ${rub(d.spent)}`)),
+      d.saved ? el('div', { class: 'row2' }, el('span', {}, 'Отложено'), el('span', {}, rub(d.saved))) : '');
+
+    const top = Math.max(1, ...d.cats.map((c) => c.limit || c.sum));
+    const catLine = (c) => { const line = el('button', { type: 'button', class: 'line', onclick: () => { haptic();
+      const v = num('Лимит в месяц, ₽', c.limit);
+      edit(line, `${c.emoji} ${c.title}: лимит`, v, [btn('Сохранить', () => act('limit', { cat: c.id, sum: v.value.trim() || null }), 'primary'), ...(c.limit ? [btn('Убрать', () => act('limit', { cat: c.id, sum: null }))] : [])]); } },
+      el('div', { class: 'row2' }, el('span', {}, `${c.emoji} ${c.title}`), el('b', {}, rub(c.sum))),
+      meter(c.sum / (c.limit || top), c.limit && c.sum > c.limit ? 'over' : '', c.title),
+      c.limit ? el('small', { class: c.sum > c.limit ? 'red' : '' }, c.sum > c.limit ? `Сверх лимита на ${rub(c.sum - c.limit)}` : `Осталось ${rub(c.limit - c.sum)} из ${rub(c.limit)}`) : ''); return line; };
+    const diff = d.before ? d.spent - d.before : 0;
+
+    const goalLine = (g) => { const line = el('button', { type: 'button', class: 'line', onclick: () => { haptic();
+      const v = num('Сколько отложили, ₽', '');
+      edit(line, `🎯 ${g.title}`, v, [btn('Отложить', () => act('save', { id: g.id, sum: v.value }), 'primary'), btn('Удалить цель', () => ask2(`Удалить цель «${g.title}»?`, () => act('delgoal', { id: g.id })))]); } },
+      el('div', { class: 'row2' }, el('span', {}, `🎯 ${g.title}`), el('b', {}, `${Math.min(100, Math.round((g.saved / g.target) * 100))}%`)),
+      meter(g.saved / g.target, 'gold', g.title),
+      el('small', {}, `${rub(g.saved)} из ${rub(g.target)}${g.perMonth ? ` · по ${rub(g.perMonth)} в месяц` : ''}`)); return line; };
+    const addGoal = btn('Добавить цель', () => {
+      const a = field('На что копите', { maxlength: '60' }), b = num('Сколько нужно, ₽', ''), c = num('Уже накоплено, ₽', ''), t = el('input', { type: 'date', min: d.today, 'aria-label': 'К какому дню' });
+      edit(goals, 'Новая цель', a, el('div', { class: 'duo', style: 'margin:8px 0' }, b, c), el('small', { class: 'pre' }, 'К какому дню, по желанию'), t, [btn('Сохранить', () => act('goal', { title: a.value, target: b.value, start: c.value || null, till: t.value || null }, 'Цель добавлена'), 'primary')]);
+    });
+    const goals = el('div', { class: 'card' }, el('h3', {}, 'Цели'), d.goals.length ? el('div', { class: 'lines' }, ...d.goals.map(goalLine)) : el('p', { class: 'pre' }, 'Отпуск, телефон, подушка безопасности: посчитаю, сколько откладывать в месяц.'), el('div', { class: 'btns' }, addGoal));
+
+    const rows = moneyAll ? d.list : d.list.slice(0, 12);
+    let was = '';
+    const history = rows.flatMap((x) => {
+      const head = x.day !== was ? [el('small', { class: 'pre', style: 'display:block;margin-top:12px' }, dayName(x.day))] : [];
+      was = x.day;
+      const c = x.kind === 'out' ? catOf(x.cat) : { emoji: x.kind === 'in' ? '💵' : '🎯', title: x.kind === 'in' ? 'Доход' : 'Отложено' };
+      const line = el('div', { class: 'deed' }, el(x.kind === 'out' ? 'button' : 'div', { class: 'open w', ...(x.kind === 'out' ? { type: 'button', 'aria-label': `${x.title}: поменять категорию`, onclick: () => { haptic();
+        edit(line, `${x.title}: категория`, el('div', { class: 'chips' }, ...d.all.map((k) => chipOf(`${k.emoji} ${k.title}`, k.id === x.cat, () => act('cat', { id: x.id, cat: k.id }, 'Запомнил')))), []); } } : {}) }, el('b', {}, `${c.emoji} ${x.title}`), el('small', {}, c.title)),
+      el('b', {}, `${x.kind === 'in' ? '+' : ''}${rub(x.sum)}`), el('button', { class: 'del', type: 'button', 'aria-label': `Убрать: ${x.title}, ${rub(x.sum)}`, onclick: () => { haptic(); act('del', { id: x.id }, 'Убрал'); } }, '×'));
+      return [...head, line];
+    });
+    body.replaceChildren(
+      el('div', { class: 'mhead' }, el('button', { type: 'button', 'aria-label': 'Прошлый месяц', onclick: () => { haptic(); openMoney(d.prevMonth); } }, '‹'), el('b', {}, d.title[0].toUpperCase() + d.title.slice(1)), el('button', { type: 'button', 'aria-label': 'Следующий месяц', ...(d.nextMonth ? {} : { disabled: '' }), onclick: () => { haptic(); openMoney(d.nextMonth); } }, '›')),
+      hero,
+      ...(cur ? [el('div', { class: 'card' }, el('h3', {}, 'Записать'), say, el('div', { class: 'btns' }, btn('Записать', write, 'primary'), planBtn), el('p', { class: 'pre' }, 'Можно и в чате, текстом или голосом: «зарплата 80 000», «лимит на кафе 10 000».'))] : []),
+      d.cats.length ? el('div', { class: 'card' }, el('h3', {}, 'Куда ушли'), diff && Math.abs(diff) >= 100 ? el('p', { class: 'pre' }, `${cur ? 'К этому дню прошлого месяца' : 'Месяцем раньше'} было ${rub(d.before)}: ${cur ? 'сейчас' : 'здесь'} ${diff > 0 ? 'больше' : 'меньше'} на ${rub(Math.abs(diff))}.`) : '', el('div', { class: 'lines' }, ...d.cats.map(catLine)), el('p', { class: 'pre', style: 'margin-top:8px' }, 'Нажмите на категорию, чтобы поставить лимит.')) : '',
+      ...(cur ? [goals] : []),
+      el('div', { class: 'card' }, el('h3', {}, 'Записи'), ...(history.length ? history : [el('p', { class: 'pre' }, 'В этом месяце пусто.')]), d.list.length > rows.length ? el('div', { class: 'btns' }, btn(`Показать все: ${d.list.length}`, () => { moneyAll = true; drawMoney(d); })) : ''),
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'К банкам не подключаюсь: вижу только то, что вы записали.'),
+      d.list.length || d.goals.length || d.plan ? el('div', { class: 'btns' }, btn('Стереть раздел', () => ask2('Стереть все траты, доходы, лимиты и цели? Вернуть их будет нельзя.', () => act('wipe', {}, 'Стёр')))) : '');
+  }
+
+  // ---------- цели на год и колесо баланса ----------
+  let goalOpen = null;
+  async function openGoals() {
+    if (needConsent()) return showConsent(() => openGoals());
+    show('goals');
+    setMain('', null);
+    if (!$('goalsBody').children.length) loading($('goalsBody'));
+    let d;
+    try { d = await api('/api/goals'); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'goals' && failBox($('goalsBody'), e, openGoals); }
+    if (screen === 'goals') drawGoals(d);
+  }
+  const SPHERE = ['#1f6fe5', '#c79a2e', '#c8333a', '#137a5c', '#d0588a', '#5b6bd6', '#2a9db3', '#8a6b4f'];
+  // Колесо: восемь секторов, радиус — оценка; бледный контур — прошлый раз
+  function wheelSvg(areas, scores, before) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (t, a, ...k) => { const n = document.createElementNS(NS, t); for (const [x, y] of Object.entries(a)) n.setAttribute(x, y); n.append(...k); return n; };
+    const at = (i, r) => { const a = ((i / areas.length) * 2 - 0.5) * Math.PI; return `${(150 + Math.cos(a) * r).toFixed(1)} ${(150 + Math.sin(a) * r).toFixed(1)}`; };
+    const pie = (i, r) => `M150 150L${at(i, r)}A${r} ${r} 0 0 1 ${at(i + 1, r)}Z`;
+    const svg = mk('svg', { viewBox: '0 0 300 300', class: 'wheel', role: 'img', 'aria-label': areas.map((a) => `${a.title}: ${scores[a.id]}`).join(', ') });
+    for (const r of [24, 48, 72, 96, 120]) svg.append(mk('circle', { cx: 150, cy: 150, r, class: 'ring' }));
+    areas.forEach((a, i) => {
+      svg.append(mk('path', { d: pie(i, scores[a.id] * 12), fill: SPHERE[i], class: 'pie' }));
+      if (before) svg.append(mk('path', { d: pie(i, before[a.id] * 12), class: 'was' }));
+      const [x, y] = at(i + 0.5, 136).split(' ');
+      svg.append(mk('text', { x, y: Number(y) + 6, 'text-anchor': 'middle', 'font-size': 17 }, a.emoji));
+    });
+    return svg;
+  }
+  function drawGoals(d) {
+    const act = (name, body, ok = '') => withBusy(async () => { const r = await post(`/api/goals/${name}`, body || {}); if (r.error) return toast(r.text); haptic('success'); if (ok) toast(ok); if (screen === 'goals') drawGoals(r); });
+    const body = $('goalsBody');
+    const areaOf = (id) => d.areas.find((a) => a.id === id);
+    const dayRu = (k) => `${Number(k.slice(8))} ${MONTHS_OF[Number(k.slice(5, 7)) - 1]}`;
+    const wheelBox = el('div', { class: 'card' });
+    const rate = () => {
+      const s = Object.fromEntries(d.areas.map((a) => [a.id, d.wheel ? d.wheel.scores[a.id] : 5]));
+      wheelBox.replaceChildren(el('h3', {}, 'Оцените каждую сферу'), el('p', { class: 'pre' }, '1 — всё плохо, 10 — лучше не нужно. Ставьте первое, что пришло в голову.'), ...d.areas.map((a) => {
+        const out = el('b', {}, String(s[a.id]));
+        const r = el('input', { type: 'range', min: '1', max: '10', step: '1', 'aria-label': a.title }); r.value = s[a.id];
+        r.addEventListener('input', () => { s[a.id] = Number(r.value); out.textContent = r.value; });
+        return el('div', { class: 'rate' }, el('div', { class: 'row2' }, el('span', {}, `${a.emoji} ${a.title}`), out), r);
+      }), el('div', { class: 'btns' }, btn('Готово', () => act('wheel', { scores: s }, 'Записал'), 'primary'), ...(d.wheel ? [btn('Отмена', () => drawGoals(d))] : [])));
+    };
+    if (d.wheel) {
+      const avg = Math.round((d.areas.reduce((n, a) => n + d.wheel.scores[a.id], 0) / d.areas.length) * 10) / 10;
+      wheelBox.append(el('h3', {}, 'Колесо баланса'), wheelSvg(d.areas, d.wheel.scores, d.before && d.before.scores), el('div', { class: 'wlist' }, ...d.areas.map((a, i) => {
+        const dif = d.before ? d.wheel.scores[a.id] - d.before.scores[a.id] : 0;
+        return el('div', {}, el('i', { style: `background:${SPHERE[i]}` }), el('span', {}, a.title), el('b', {}, `${d.wheel.scores[a.id]}${dif ? ` (${dif > 0 ? '+' : '−'}${Math.abs(dif)})` : ''}`));
+      })), el('p', { class: 'pre' }, `В среднем ${String(avg).replace('.', ',')}, оценка от ${dayRu(d.wheel.day)}.${d.before ? ` Пунктир: ${dayRu(d.before.day)}.` : ''}`), el('div', { class: 'btns' }, btn('Оценить заново', rate)));
+    } else rate();
+
+    const form = (area = '') => {
+      const t = field('Например: выучить испанский', { maxlength: '140' });
+      const till = el('input', { type: 'date', min: d.today, 'aria-label': 'К какому дню' }); till.value = `${d.today.slice(5) > '10-01' ? Number(d.today.slice(0, 4)) + 1 : d.today.slice(0, 4)}-12-31`;
+      let pick = area;
+      const chips = el('div', { class: 'chips', style: 'margin:10px 0' });
+      const draw = () => chips.replaceChildren(...d.areas.map((a) => chipOf(`${a.emoji} ${a.title}`, pick === a.id, () => { pick = pick === a.id ? '' : a.id; draw(); })));
+      draw();
+      adder.replaceChildren(el('h3', {}, 'Новая цель'), t, chips, el('small', { class: 'pre' }, 'К какому дню'), till, el('div', { class: 'btns' }, btn('Сохранить', () => act('add', { title: t.value, area: pick || undefined, till: till.value || null }, 'Цель записана'), 'primary'), btn('Закрыть', () => drawGoals(d))));
+      adder.scrollIntoView({ block: 'nearest' });
+    };
+    const focus = d.focus && areaOf(d.focus);
+    const adder = el('div', { class: 'card' }, el('h3', {}, focus ? `Слабее всего: ${focus.title.toLowerCase()}` : 'Новая цель'), el('p', { class: 'pre' }, focus ? 'Цели в этой сфере пока нет. Поставьте одну, небольшую.' : 'Запишите, чего хотите за год. Разложу на шаги.'), el('div', { class: 'btns' }, btn('Поставить цель', () => form(d.focus || ''), 'primary')));
+
+    const goalCard = (g) => {
+      const open = goalOpen === g.id;
+      const a = areaOf(g.area);
+      const did = g.steps.filter((s) => s.done).length;
+      const box = el('div', { class: 'card' }, el('button', { type: 'button', class: 'ghead', 'aria-expanded': String(open), onclick: () => { haptic(); goalOpen = open ? null : g.id; drawGoals(d); } },
+        el('b', {}, `${g.done ? '✅ ' : ''}${g.title}`), el('small', {}, [a.title, g.till && `до ${dayRu(g.till)} ${g.till.slice(0, 4)}`, g.steps.length && `шагов ${did} из ${g.steps.length}`].filter(Boolean).join(' · ')), el('div', { class: 'lines' }, meter(g.part, g.done ? '' : 'gold', g.title))));
+      if (!open) return box;
+      const line = (s) => {
+        const day = el('input', { type: 'date', min: d.today, class: 'sday', 'aria-label': `День шага: ${s.title}` }); day.value = s.day || '';
+        day.addEventListener('change', () => act('when', { id: s.id, day: day.value || null }, day.value ? (d.digest ? 'Напомню утром' : 'День записал') : 'Дату убрал'));
+        return el('div', { class: 'gstep' + (s.done ? ' did' : '') }, el('button', { type: 'button', class: 'tick', role: 'checkbox', 'aria-checked': String(s.done), 'aria-label': s.title, onclick: () => { haptic(); act('check', { id: s.id, on: !s.done }); } }, s.done ? '✓' : ''),
+          el('div', { class: 'w' }, el('span', {}, s.title), s.done ? '' : day), el('button', { class: 'del', type: 'button', 'aria-label': `Убрать шаг: ${s.title}`, onclick: () => { haptic(); act('delstep', { id: s.id }); } }, '×'));
+      };
+      const add = field('Добавить шаг', { maxlength: '120', enterkeyhint: 'done' });
+      const put = () => add.value.trim() && act('step', { goal: g.id, title: add.value });
+      add.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); put(); } });
+      box.append(...g.steps.map(line), el('div', { class: 'addstep' }, add, btn('Добавить', put)),
+        !d.digest && g.steps.some((s) => s.day && !s.done) ? el('div', { class: 'paynote', style: 'margin-top:10px' }, el('p', {}, 'Напоминание о шагах приходит в утреннем плане, сейчас он выключен.'), btn('Включить план в 8:00', () => act('digest', {}, 'Буду присылать план в 8:00'))) : '',
+        el('div', { class: 'btns' }, ...(g.steps.length < 8 && !g.done ? [btn('✨ Подскажи шаги', () => act('split', { id: g.id }, 'Добавил шаги'))] : []), btn(g.done ? 'Вернуть в работу' : 'Цель достигнута', () => act('done', { id: g.id, on: !g.done }, g.done ? '' : 'Поздравляю!')), btn('Удалить', () => ask2(`Удалить цель «${g.title}» и её шаги?`, () => act('del', { id: g.id })))));
+      return box;
+    };
+    body.replaceChildren(wheelBox, adder, ...(d.goals.length ? [el('h2', {}, 'Цели'), ...d.goals.map(goalCard)] : []),
+      d.goals.length || d.wheel ? el('div', { class: 'btns' }, btn('Стереть раздел', () => ask2('Стереть все цели, шаги и оценки? Вернуть их будет нельзя.', () => act('wipe', {}, 'Стёр')))) : '');
+  }
+
+  // ---------- маркетолог ----------
+  let postOpen = null;
+  async function openMarket() {
+    if (needConsent()) return showConsent(() => openMarket());
+    show('market');
+    setMain('', null);
+    if (!$('marketBody').children.length) loading($('marketBody'));
+    let d;
+    try { d = await api('/api/market'); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'market' && failBox($('marketBody'), e, openMarket); }
+    if (screen === 'market') drawMarket(d);
+  }
+  function drawMarket(d) {
+    const act = (name, body, ok = '') => withBusy(async () => {
+      const r = await post(`/api/market/${name}`, body || {});
+      if (r.error) return r.code === 'subscribe' || r.code === 'limit' ? ask2(r.text, () => openPlans()) : toast(r.text);
+      haptic('success'); if (ok) toast(ok); if (screen === 'market') drawMarket(r);
+    });
+    const body = $('marketBody');
+    const dayRu = (k) => { const t = new Date(`${k}T00:00:00`).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }); return k === d.today ? 'Сегодня' : t[0].toUpperCase() + t.slice(1); };
+    const brief = el('textarea', { rows: '4', maxlength: '1200', placeholder: 'Домашняя кондитерская в Туле, торты на заказ для семей. Цена от 2 500 ₽, готовим за 2 дня. Хочу больше заказов на дни рождения.', 'aria-label': 'О вашем деле' });
+    brief.value = d.brief || d.suggest;
+    const make = (t) => btn(t, () => act('plan', { brief: brief.value }, 'План готов'), 'primary');
+    const about = () => el('div', { class: 'card' }, el('h3', {}, 'О вашем деле'), el('p', { class: 'pre' }, 'Чем занимаетесь, кто покупает, цены и что хотите продвигать. Цифры, которых здесь нет, в тексты не попадут.'), brief, el('div', { class: 'btns' }, make(d.posts.length ? 'Составить новый план' : 'Составить план на неделю')), el('p', { class: 'pre' }, 'План на неделю: одна задача тарифа. Тексты к нему задач не тратят.'));
+    const card = (p) => {
+      const open = postOpen === p.id;
+      const box = el('div', { class: 'card' }, el('button', { type: 'button', class: 'ghead', 'aria-expanded': String(open), onclick: () => { haptic(); postOpen = open ? null : p.id; drawMarket(d); } },
+        el('small', {}, `${dayRu(p.day)} · ${p.emoji} ${p.format} · ${p.goal}`), el('b', {}, `${p.done ? '✅ ' : ''}${p.topic}`), p.hook ? el('small', {}, `«${p.hook}»`) : ''));
+      if (!open) return box;
+      const text = el('textarea', { rows: '12', maxlength: '4000', 'aria-label': `Текст: ${p.topic}` }); text.value = p.text;
+      text.addEventListener('change', () => post('/api/market/text', { id: p.id, text: text.value }).then((r) => { if (!r.error) p.text = text.value; }));
+      box.append(...(p.text ? [el('div', { style: 'height:10px' }), text] : []), el('div', { class: 'btns' },
+        ...(p.text ? [btn('Скопировать', () => navigator.clipboard.writeText(text.value).then(() => toast('Скопировал'), () => { text.select(); toast('Выделил текст: скопируйте его'); }), 'primary')] : [btn('Написать текст', () => act('write', { id: p.id }, 'Готово'), 'primary')]),
+        btn(p.done ? 'Не выложено' : 'Выложено', () => act('done', { id: p.id, on: !p.done })), ...(p.text ? [btn('Написать иначе', () => act('write', { id: p.id }, 'Готово'))] : []), btn('Убрать', () => act('del', { id: p.id }))));
+      return box;
+    };
+    const w = d.weeks[0];
+    const cur = w && w.week === d.week ? w : null;
+    const nums = el('div', { class: 'card' }, el('h3', {}, 'Цифры недели'));
+    const edit = () => {
+      const f = [['reach', 'Просмотры'], ['leads', 'Обращения'], ['sales', 'Продажи']].map(([k, t]) => [k, field(t, { inputmode: 'numeric', maxlength: '10' }, cur ? String(cur[k]) : '')]);
+      nums.replaceChildren(el('h3', {}, 'Цифры недели'), ...f.map(([, x]) => el('label', { class: 'numf' }, el('small', {}, x.placeholder), x)), el('div', { class: 'btns' }, btn('Сохранить', () => act('week', Object.fromEntries(f.map(([k, x]) => [k, x.value])), 'Записал'), 'primary'), btn('Закрыть', () => drawMarket(d))));
+    };
+    const pc = (n) => (n === null ? '—' : `${String(n).replace('.', ',')}%`);
+    if (w) nums.append(el('div', { class: 'three' }, ...[['Просмотры', w.reach, ''], ['Обращения', w.leads, w.toLeads === null ? '' : `${pc(w.toLeads)} от просмотров`], ['Продажи', w.sales, w.toSales === null ? '' : `${pc(w.toSales)} от обращений`]].map(([t, n, s]) => el('div', {}, el('b', {}, n.toLocaleString('ru-RU')), el('small', {}, t), el('small', {}, s || ' ')))), el('p', { class: 'pre' }, `${cur ? 'Эта неделя' : `Неделя с ${Number(w.week.slice(8))} ${MONTHS_OF[Number(w.week.slice(5, 7)) - 1]}`}. ${d.verdict}`));
+    else nums.append(el('p', { class: 'pre' }, 'Раз в неделю впишите просмотры, обращения и продажи. Покажу, на каком шаге теряются покупатели.'));
+    nums.append(el('div', { class: 'btns' }, btn(cur ? 'Исправить' : 'Вписать', edit)));
+    body.replaceChildren(...(d.posts.length ? [d.focus ? el('div', { class: 'card hero2' }, el('small', {}, 'На чём держится неделя'), el('p', { style: 'margin:6px 0 0' }, d.focus)) : '', ...d.posts.map(card), nums, about()] : [about(), nums]),
+      d.brief ? el('div', { class: 'btns' }, btn('Стереть раздел', () => ask2('Стереть сведения о деле, план и цифры? Вернуть их будет нельзя.', () => act('wipe', {}, 'Стёр')))) : '');
   }
 
   // ---------- спорт ----------
@@ -6069,8 +6377,11 @@
     const zone = picker('Часовой пояс', [...d.zones.map(([v, t]) => [String(v), t]), ...(d.zones.some(([v]) => v === d.tz) ? [] : [[String(d.tz), d.zone]])], String(d.tz));
     zone.addEventListener('change', () => calDo('/api/plans/settings', { tz: Number(zone.value) }, 'Время поменял'));
     const morning = el('button', { class: 'chip' + (d.digest ? ' on' : ''), type: 'button', 'aria-pressed': String(d.digest), onclick: () => calDo('/api/plans/settings', { digest: !d.digest }, d.digest ? 'Выключил' : 'Буду присылать план в 8:00') }, d.digest ? 'Включён' : 'Включить');
+    const city = field('Город для погоды, например: Казань', { maxlength: '60', enterkeyhint: 'done' }, d.city || '');
+    city.addEventListener('change', () => calDo('/api/plans/settings', { city: city.value.trim() }, city.value.trim() ? 'Добавлю погоду' : 'Погоду убрал'));
     parts.push(el('div', { class: 'card addplan' },
       el('div', { class: 'row2' }, el('span', {}, 'План на день в 8:00'), morning),
+      el('div', {}, el('small', { style: 'color:var(--hint)' }, 'Дела, шаги к целям, остаток денег и погода'), city),
       el('div', {}, el('small', { style: 'color:var(--hint)' }, 'Мой часовой пояс'), zone)));
     parts.push(el('div', { class: 'paynote' }, el('p', {}, 'Проще сказать ассистенту: «Напомни завтра в 9 оплатить интернет» или «Когда я свободен в четверг?». Напоминания придут в чат с ботом.')));
     $('calBody').replaceChildren(...parts);
@@ -6565,6 +6876,7 @@
     }
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-bottom:10px', onclick: () => { haptic(); openBizTest(); } }, '🧪 Проверить: написать как клиент'));
     if (!biz.profile.pitch && !biz.profile.offer) parts.push(el('div', { class: 'paynote', style: 'margin-bottom:10px' }, el('p', {}, 'Ассистенту нечем убеждать клиентов. Расскажите, почему выбирают вас, и добавьте акцию — он назовёт их вместе с ценой.'), el('div', { class: 'btns' }, btn('Добавить', () => openBizEdit()))));
+    parts.push(el('button', { class: 'card hero2 blue go', type: 'button', onclick: () => { haptic(); openCrm(); } }, el('b', {}, '📊 Выручка и клиенты'), el('small', {}, shop ? 'Оплаты, постоянные покупатели, заметки' : 'Сколько написали, записались и вернулись, карточки и заметки')));
     const waiting = (biz.clients || []).filter((c) => c.wait).length;
     if (biz.clients && biz.clients.length) parts.push(el('h2', {}, waiting ? `Клиенты · ждут вас ${waiting}` : 'Клиенты'), clientsCard());
     if (biz.news) parts.push(el('h2', {}, 'Новости для клиентов'), newsCard());
@@ -6626,6 +6938,78 @@
     else if (!linked) setMain('Подключить к личке', openBizConnect);
     else setMain('', null);
   }
+  // ---------- CRM: выручка, воронка, клиенты ----------
+  let crmPick = 'all', crmOpen = null, crmFind = '', crmAll = false;
+  async function openCrm() {
+    show('crm');
+    setMain('', null);
+    if (!$('crmBody').children.length) loading($('crmBody'));
+    let d;
+    try { d = await api('/api/business/crm'); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'crm' && failBox($('crmBody'), e, openCrm); }
+    crmOpen = null; crmAll = false;
+    if (screen === 'crm') drawCrm(d);
+  }
+  function drawCrm(d) {
+    const body = $('crmBody');
+    const dayRu = (k) => `${Number(k.slice(8))} ${MONTHS_OF[Number(k.slice(5, 7)) - 1]}`;
+    const diff = d.before ? d.revenue - d.before : 0;
+    const hero = el('div', { class: 'card hero2 blue' }, el('small', {}, `Выручка: ${d.title.toLowerCase()}`), el('div', { class: 'amount' }, rub(d.revenue)),
+      diff ? el('p', { class: 'pre' }, `К этому дню прошлого месяца ${diff > 0 ? 'больше' : 'меньше'} на ${rub(Math.abs(diff))}`) : '',
+      el('div', { class: 'row2' }, el('span', {}, d.shop ? 'Оплат' : 'Визитов'), el('span', {}, String(d.visits))),
+      d.check ? el('div', { class: 'row2' }, el('span', {}, 'Средний чек'), el('span', {}, rub(d.check))) : '',
+      d.planned ? el('div', { class: 'row2' }, el('span', {}, 'Ещё записано на'), el('span', {}, rub(d.planned))) : '');
+    const peak = Math.max(...d.months.map((m) => m.sum));
+    const chart = peak && d.months.filter((m) => m.sum).length > 1 ? el('div', { class: 'card' }, el('h3', {}, 'По месяцам'), el('div', { class: 'cols' }, ...d.months.map((m, i) => el('div', { class: i === d.months.length - 1 ? 'on' : '', title: rub(m.sum) },
+      el('small', {}, m.sum >= 1000 ? `${Math.round(m.sum / 1000)} т.` : m.sum ? String(m.sum) : ''), el('i', { style: `height:${Math.max(3, Math.round((m.sum / peak) * 80))}px` }), el('small', {}, m.title))))) : '';
+    const top = d.funnel[0].n;
+    const funnel = el('div', { class: 'card' }, el('h3', {}, 'Кто написал за 30 дней'), top ? el('div', { class: 'lines' }, ...d.funnel.map((f, i) => el('div', { class: 'line' },
+      el('div', { class: 'row2' }, el('span', {}, f.title), el('b', {}, i ? `${f.n} · ${Math.round((f.n / top) * 100)}%` : String(f.n))), meter(f.n / top, '', f.title)))) : el('p', { class: 'pre' }, 'Появится, когда ассистенту напишут клиенты.'));
+    const kinds = [['all', `Все ${d.total}`], ...(d.counts.step ? [['step', `С шагом ${d.counts.step}`]] : []), ...(d.shop ? [] : [['next', `Записаны ${d.counts.next}`]]), ['often', `Постоянные ${d.counts.often}`], ['lost', `Давно не были ${d.counts.lost}`]];
+    const list = el('div', {});
+    const save = (p, patch, done) => withBusy(async () => {
+      const r = await post('/api/business/crm', { key: p.key, ...patch });
+      if (r.error) return toast(r.text);
+      haptic('success'); toast(done);
+      if (screen === 'crm') drawCrm(r);
+    });
+    const card = (p) => {
+      const note = el('textarea', { rows: '2', maxlength: '1000', placeholder: 'Что важно помнить о клиенте', 'aria-label': `Заметка: ${p.name}` }); note.value = p.note;
+      const step = field('Следующий шаг: предложить покраску', { maxlength: '200' }, p.step);
+      const day = el('input', { type: 'date', min: d.today, 'aria-label': 'Когда напомнить' }); day.value = p.stepDay;
+      const past = el('div', { class: 'lines' });
+      post('/api/business/crm', { key: p.key, open: true }).then((r) => r.history && past.replaceChildren(...r.history.map((h) => el('div', { class: 'line' }, el('div', { class: 'row2' }, el('span', {}, h.title), el('b', {}, h.sum ? rub(h.sum) : '')), el('small', {}, [h.when, h.state].filter(Boolean).join(' · ')))))).catch(() => {});
+      return el('div', { style: 'padding:4px 0 14px' },
+        p.phone || p.username ? el('div', { class: 'btns' }, ...(p.phone ? [el('a', { class: 'btn', href: `tel:${p.phone}` }, `📞 ${p.phone}`)] : []), ...(p.username ? [btn('Написать', () => tg.openTelegramLink(`https://t.me/${p.username}`))] : [])) : '',
+        note, el('div', { style: 'height:8px' }), step, el('small', { class: 'pre', style: 'display:block;margin:8px 0 4px' }, 'Когда напомнить вам'), day,
+        el('div', { class: 'btns' }, btn('Сохранить', () => save(p, { note: note.value, step: step.value, day: day.value === p.stepDay ? undefined : day.value }, 'Сохранил'), 'primary'), ...(p.step ? [btn('Шаг сделан', () => save(p, { done: true }, 'Готово'))] : [])),
+        past);
+    };
+    const drawList = () => {
+      const q = crmFind.trim().toLowerCase();
+      const fit = d.people.filter((p) => (crmPick === 'all' || (crmPick === 'step' ? p.step : crmPick === 'often' ? p.visits > 1 : p.kind === crmPick)) && (!q || `${p.name} ${p.username} ${p.phone} ${p.note}`.toLowerCase().includes(q)));
+      const rows = crmAll ? fit : fit.slice(0, 20);
+      list.replaceChildren(...(rows.length ? rows.map((p) => {
+        const open = crmOpen === p.key;
+        const due = p.stepDay && p.stepDay <= d.today;
+        const state = [p.nextText && `записан(а): ${p.nextText}`, p.visits ? `${d.shop ? 'покупок' : 'визитов'}: ${p.visits}` : 'пока только переписка', !p.nextText && p.days !== null && (p.days ? `был(а) ${p.days} дн. назад` : 'был(а) сегодня'), p.missed && `не пришли: ${p.missed}`].filter(Boolean).join(' · ');
+        return el('div', { class: 'lines' }, el('button', { class: 'line', type: 'button', 'aria-expanded': String(open), onclick: () => { haptic(); crmOpen = open ? null : p.key; drawList(); } },
+          el('div', { class: 'row2' }, el('span', { style: 'overflow-wrap:anywhere' }, p.name), el('b', {}, p.sum ? rub(p.sum) : '')), el('small', {}, state),
+          p.step ? el('small', { class: due ? 'red' : '', style: 'display:block' }, `📌 ${p.step}${p.stepDay ? `, ${dayRu(p.stepDay)}` : ''}`) : ''), open ? card(p) : '');
+      }) : [el('p', { class: 'pre' }, d.total ? 'Никого не нашлось.' : 'Клиенты появятся после первых сообщений и записей.')]),
+      fit.length > rows.length ? el('div', { class: 'btns' }, btn(`Показать всех: ${fit.length}`, () => { crmAll = true; drawList(); })) : '');
+    };
+    const find = field('Имя, телефон или заметка', { maxlength: '60', type: 'search' }, crmFind);
+    find.addEventListener('input', () => { crmFind = find.value; drawList(); });
+    const chips = el('div', { class: 'chips', style: 'margin:10px 0' });
+    const drawChips = () => chips.replaceChildren(...kinds.map(([k, t]) => chipOf(t, crmPick === k, () => { crmPick = k; drawChips(); drawList(); })));
+    if (!kinds.some(([k]) => k === crmPick)) crmPick = 'all';
+    drawChips(); drawList();
+    body.replaceChildren(hero, chart, funnel, el('div', { class: 'card' }, el('h3', {}, 'Клиенты'), d.total > 5 ? find : '', d.total ? chips : '', list),
+      d.total ? el('div', { class: 'btns' }, btn('📥 Выгрузить в Excel', () => bizDo('/api/business/export', {}))) : '',
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Считаю по записям и подтверждённым оплатам за последние 12 месяцев. Заметки и шаги видите только вы.'));
+  }
+
   // Клиенты: кто на каком шаге, переписка, ответ и пауза ассистента
   let clientOpen = null; // { id, talk }
   function clientsCard() {
@@ -6876,7 +7260,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
       scriptField,
       field('Если клиент спросил и замолчал', 'Одно сообщение через 3 часа, только днём: «Ещё актуально?» и ' + (shop() ? 'ссылка на товар' : 'свободное время'), chips([['on', 'Напомнить один раз']], () => d.follow, () => { d.follow = !d.follow; })),
       ...(biz.ready ? [] : [el('div', { class: 'card consent' }, el('h3', {}, 'Условия'),
-        ...['Имена и сообщения клиентов обрабатываем по вашему поручению — только чтобы отвечать им и вести запись.', 'Данные хранятся в России: переписка — 30 дней, записи и счета — 90. Ответы готовит ИИ Яндекса.', 'В начале диалога клиент видит, что ему отвечает ИИ-помощник.', 'Голосовые клиентов переводим в текст, фото описываем словами; сами записи и снимки не храним.', 'Открытые страницы вашего сайта читаем по указанной вами ссылке.', 'За данные клиентов перед ними отвечаете вы: подключайте только рабочие чаты.', 'Клиенты платят вам напрямую: поступление проверяете вы, чеки по закону выдаёте тоже вы.'].map((t) => el('p', {}, '• ' + t)),
+        ...['Имена и сообщения клиентов обрабатываем по вашему поручению — только чтобы отвечать им и вести запись.', 'Данные хранятся в России: переписка — 30 дней, записи и счета — 12 месяцев. Ответы готовит ИИ Яндекса.', 'В начале диалога клиент видит, что ему отвечает ИИ-помощник.', 'Голосовые клиентов переводим в текст, фото описываем словами; сами записи и снимки не храним.', 'Открытые страницы вашего сайта читаем по указанной вами ссылке.', 'За данные клиентов перед ними отвечаете вы: подключайте только рабочие чаты.', 'Клиенты платят вам напрямую: поступление проверяете вы, чеки по закону выдаёте тоже вы.'].map((t) => el('p', {}, '• ' + t)),
         ...(me && me.policyUrl ? [btn('Политика обработки данных', () => openUrl(me.policyUrl))] : []))]));
     draw();
     show('bizedit');
@@ -6998,6 +7382,9 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           if (online && (q.get('tab') === 'auto' || start === 'auto')) return openAuto();
           if (online && (q.get('tab') === 'personal' || start === 'personal')) return openPersonal();
           if (online && (q.get('tab') === 'sport' || start === 'sport')) return openSport();
+          if (online && q.get('tab') === 'goals') return openGoals();
+          if (online && q.get('tab') === 'market') return openMarket();
+          if (online && (q.get('tab') === 'money' || start === 'money')) return openMoney();
           if (online && (q.get('tab') === 'business' || start === 'business')) return openBusiness();
           if (q.get('plans') !== null && schema.plans) return openPlans();
           if (start && schema.categories.some((c) => c.id === start)) return openForm(start);
