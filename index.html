@@ -4182,6 +4182,19 @@
   .gym .mv summary { min-height: 0; padding: 4px 0; font-weight: 500; font-size: 14.5px; list-style: none; }
   .gym .mv summary::-webkit-details-marker { display: none; }
   .gym .mv summary u { text-decoration: none; color: var(--accent); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  .deed .tick { width: 28px; height: 28px; min-height: 28px; border-radius: 50%; border: 2px solid #a9c2e6; background: #fff; color: transparent; font-size: 15px; line-height: 1; padding: 0; position: relative; }
+  .deed .tick::after { content: ''; position: absolute; inset: -10px; }
+  .deed .tick.on { background: #1f8a5b; border-color: #1f8a5b; color: #fff; }
+  .deed .tick:disabled { opacity: .35; }
+  .deedmore { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px 40px; }
+  .wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+  .wk button { border: 0; background: none; font: inherit; color: var(--hint); font-size: 12px; padding: 4px 0; min-height: 84px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wk button.on { background: var(--pale); color: var(--text); }
+  .wk button.now span { color: var(--accent); font-weight: 700; }
+  .wk .bar { flex: 1; width: 12px; min-height: 36px; border-radius: 6px; background: rgba(17, 60, 130, .1); display: flex; align-items: flex-end; overflow: hidden; }
+  .wk .bar i { display: block; width: 100%; border-radius: 6px; background: var(--accent); }
+  .wk .bar.full i { background: #1f8a5b; }
+  .wk .bar.none { background: none; }
   .deed .mark { filter: grayscale(1); opacity: .5; }
   .deed .mark.on { filter: none; opacity: 1; border-color: var(--accent); background: #e8f1ff; }
   .card > .lbl { display: block; margin: 12px 0 6px; color: var(--hint); }
@@ -5643,6 +5656,7 @@
     if (x.open === 'food') return openFood();
     if (x.open === 'sport') return openSport();
     if (x.open === 'money') return openMoney();
+    if (x.open === 'calendar') return openCalendar();
     if (x.open === 'goals') return openGoals();
     if (x.open === 'market') return openMarket();
     if (x.open === 'personal') return openPersonal();
@@ -6637,7 +6651,7 @@
   }
 
   // ---------- планы: месяц, дела дня, новая запись ----------
-  let calDay = null, calMonth = null, calData = null;
+  let calDay = null, calMonth = null, calData = null, calOpen = null;
   const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   const MONTHS_OF = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const shiftMonth = (m, n) => { const d = new Date(Number(m.slice(0, 4)), Number(m.slice(5)) - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
@@ -6695,15 +6709,53 @@
 
     const items = d.days[calDay] || [];
     const dayTitle = `${calDay === d.today ? 'Сегодня, ' : ''}${Number(calDay.slice(8))} ${MONTHS_OF[m - 1]}`;
-    const list = el('div', { class: 'card' }, el('h3', {}, dayTitle), ...(items.length ? items.map((p) => el('div', { class: 'deed' + (p.done ? ' off' : '') },
+    const nextDay = (iso) => { const x = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8)) + 1); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+    const chip = (text, fn, cls = '') => el('button', { class: `chip ${cls}`, type: 'button', onclick: () => { haptic(); fn(); } }, text);
+    const invite = (p) => withBusy(async () => { const r = await post(`/api/plans/${p.id}/share`, {}); if (r.error) return toast(r.text); tg && tg.openTelegramLink ? tg.openTelegramLink(r.link) : openUrl(r.link); });
+    const drop = (p) => (p.client ? dropBooking(p) : p.repeat ? sure('Удалить со всеми повторами?', () => calDo(`/api/plans/${p.id}/cancel`, {}, 'Удалил')) : calDo(`/api/plans/${p.id}/cancel`, {}, 'Удалил'));
+    const about = (p) => [
+      p.info,
+      p.by ? `👥 общее дело, автор: ${p.by}` : p.going?.length ? `👥 идут: ${p.going.join(', ')}` : '',
+      [p.kind === 'reminder' ? 'напоминание' : '', p.repeat].filter(Boolean).join(' · '),
+    ].filter(Boolean).map((t) => el('small', {}, t));
+    const more = (key) => el('button', { type: 'button', 'aria-label': 'Что сделать с делом', 'aria-expanded': String(calOpen === key), onclick: () => { haptic(); calOpen = calOpen === key ? null : key; drawCalendar(); } }, '⋯');
+    const tick = (on, title, fn, off = false) => el('button', { class: 'tick' + (on ? ' on' : ''), type: 'button', 'aria-label': `${on ? 'Вернуть в дела' : 'Сделано'}: ${title}`, 'aria-pressed': String(on), ...(off ? { disabled: '' } : {}), onclick: fn }, '✓');
+    const to = calDay < d.today ? d.today : nextDay(calDay);
+    const toRu = calDay < d.today ? 'На сегодня' : calDay === d.today ? 'На завтра' : 'На день позже';
+    const deed = (p) => [el('div', { class: 'deed' + (p.done ? ' off' : '') },
+      tick(p.done, p.title, () => calDo(`/api/plans/${p.id}/done`, { day: calDay }, p.done ? 'Вернул в дела' : 'Готово'), !!p.repeat && !p.done && calDay > d.today),
       el('div', { class: 't' }, p.time || 'день', ...(p.end ? [el('small', {}, p.end)] : [])),
-      el('div', { class: 'w' }, el('b', {}, p.title), ...(p.info ? [el('small', {}, p.info)] : []), ...(p.by ? [el('small', {}, `👥 общее дело, автор: ${p.by}`)] : p.going?.length ? [el('small', {}, `👥 идут: ${p.going.join(', ')}`)] : []), ...(p.repeat || p.kind === 'reminder' ? [el('small', {}, [p.kind === 'reminder' ? 'напоминание' : '', p.repeat].filter(Boolean).join(' · '))] : [])),
-      ...(p.can ? [el('button', { type: 'button', 'aria-label': `Позвать: ${p.title}`, onclick: () => withBusy(async () => { const r = await post(`/api/plans/${p.id}/share`, {}); if (r.error) return toast(r.text); tg && tg.openTelegramLink ? tg.openTelegramLink(r.link) : openUrl(r.link); }) }, '👥')] : []),
-      ...(p.repeat ? [] : [el('button', { type: 'button', 'aria-label': p.done ? 'Вернуть в дела' : 'Готово', onclick: () => calDo(`/api/plans/${p.id}/done`, {}, p.done ? 'Вернул в дела' : 'Готово') }, p.done ? '↺' : '✓')]),
-      el('button', { class: 'del', type: 'button', 'aria-label': `Удалить: ${p.title}`, onclick: () => (p.client ? dropBooking(p) : p.repeat ? sure('Удалить со всеми повторами?', () => calDo(`/api/plans/${p.id}/cancel`, {}, 'Удалил')) : calDo(`/api/plans/${p.id}/cancel`, {}, 'Удалил')) }, '×')))
-      : [el('p', { class: 'pre' }, 'Ничего не записано.')]));
+      el('div', { class: 'w' }, el('b', {}, p.title), ...about(p)), more(`p${p.id}`)),
+      ...(calOpen === `p${p.id}` ? [el('div', { class: 'deedmore' },
+        ...(p.move ? [chip(toRu, () => calDo(`/api/plans/${p.id}/move`, { to }, 'Перенёс')), chip('Без даты', () => calDo(`/api/plans/${p.id}/move`, { to: 'later' }, 'Убрал в список без даты'))] : []),
+        ...(p.can ? [chip('Позвать', () => invite(p))] : []), chip('Удалить', () => drop(p)))] : [])];
+    const list = el('div', { class: 'card' }, el('h3', {}, dayTitle), ...(items.length ? items.flatMap(deed) : [el('p', { class: 'pre' }, 'Ничего не записано.')]));
 
-    const parts = [month, list];
+    // Неделя: сколько сделано по дням
+    const w = d.week;
+    const of = (n, t) => `${n} из ${t}`;
+    const weekCard = !w ? null : el('div', { class: 'card' },
+      el('div', { class: 'row2', style: 'align-items:baseline' }, el('h3', { style: 'margin:0' }, 'Эта неделя'), el('b', {}, w.total ? `Сделано ${of(w.done, w.total)}` : 'Дел пока нет')),
+      el('div', { class: 'wk' }, ...w.days.map((x, i) => el('button', { type: 'button', class: `${x.day === calDay ? 'on' : ''}${x.day === d.today ? ' now' : ''}`, 'aria-pressed': String(x.day === calDay),
+        'aria-label': `${Number(x.day.slice(8))} ${MONTHS_OF[Number(x.day.slice(5, 7)) - 1]}: ${x.total ? `сделано ${of(x.done, x.total)}` : 'дел нет'}`,
+        onclick: () => { haptic(); calOpen = null; if (x.day.slice(0, 7) !== d.month) return openCalendar(x.day.slice(0, 7), x.day); calDay = x.day; drawCalendar(); } },
+        el('span', {}, ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][i]),
+        el('div', { class: `bar${x.total ? (x.done === x.total ? ' full' : '') : ' none'}` }, el('i', { style: `height:${x.total ? Math.round((x.done / x.total) * 100) : 0}%` })),
+        el('span', {}, x.total ? `${x.done}/${x.total}` : '–')))),
+      ...(w.extra || w.prev ? [el('p', { class: 'pre', style: 'margin:8px 0 0' }, [w.extra ? `Ещё ${w.extra} без даты.` : '', w.prev ? `На прошлой неделе: ${of(w.prev.done, w.prev.total)}${w.prev.extra ? ` и ещё ${w.prev.extra} без даты` : ''}.` : ''].filter(Boolean).join(' '))] : []));
+
+    // Дела без даты
+    const free = field('Например: разобрать балкон', { maxlength: '120', enterkeyhint: 'done', 'aria-label': 'Дело без даты' }, '');
+    const addFree = () => { if (!free.value.trim()) { free.focus(); return toast('Напишите, что записать'); } calDo('/api/plans/later/add', { title: free.value }, 'Записал'); };
+    free.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFree(); } });
+    const when = calDay > d.today ? calDay : d.today;
+    const whenRu = when === d.today ? 'На сегодня' : `На ${Number(when.slice(8))} ${MONTHS_OF[Number(when.slice(5, 7)) - 1]}`;
+    const laterCard = el('div', { class: 'card addplan' }, el('h3', {}, 'Когда будет время'), el('div', {}, ...(d.later || []).flatMap((x) => [
+      el('div', { class: 'deed' + (x.done ? ' off' : '') }, tick(x.done, x.title, () => calDo('/api/plans/later/done', { id: x.id }, x.done ? 'Вернул в дела' : 'Готово')), el('div', { class: 'w' }, el('b', {}, x.title)), more(`l${x.id}`)),
+      ...(calOpen === `l${x.id}` ? [el('div', { class: 'deedmore' }, ...(x.done ? [] : [chip(whenRu, () => calDo('/api/plans/later/plan', { id: x.id, day: when }, 'Перенёс в планы'))]), chip('Удалить', () => calDo('/api/plans/later/del', { id: x.id }, 'Удалил')))] : []),
+    ])), free, btn('Добавить без даты', addFree));
+
+    const parts = [...(weekCard ? [weekCard] : []), month, list];
     if (calDay >= d.today) {
       const title = el('input', { type: 'text', maxlength: '120', placeholder: 'Например: стоматолог', autocapitalize: 'sentences', enterkeyhint: 'done', 'aria-label': 'Что записать' });
       const time = el('input', { type: 'time', 'aria-label': 'Время' });
@@ -6720,14 +6772,18 @@
           calDo('/api/plans', { title: title.value, day: calDay, time: time.value || null, before: b, repeat: repeat.value || null }, 'Записал');
         }, 'main')));
     }
+    parts.push(laterCard);
     const zone = picker('Часовой пояс', [...d.zones.map(([v, t]) => [String(v), t]), ...(d.zones.some(([v]) => v === d.tz) ? [] : [[String(d.tz), d.zone]])], String(d.tz));
     zone.addEventListener('change', () => calDo('/api/plans/settings', { tz: Number(zone.value) }, 'Время поменял'));
     const morning = el('button', { class: 'chip' + (d.digest ? ' on' : ''), type: 'button', 'aria-pressed': String(d.digest), onclick: () => calDo('/api/plans/settings', { digest: !d.digest }, d.digest ? 'Выключил' : 'Буду присылать план в 8:00') }, d.digest ? 'Включён' : 'Включить');
+    const flag = (key, on, yes, no) => el('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(!!on), onclick: () => calDo('/api/plans/settings', { [key]: !on }, on ? no : yes) }, on ? 'Включён' : 'Включить');
     const city = field('Город для погоды, например: Казань', { maxlength: '60', enterkeyhint: 'done' }, d.city || '');
     city.addEventListener('change', () => calDo('/api/plans/settings', { city: city.value.trim() }, city.value.trim() ? 'Добавлю погоду' : 'Погоду убрал'));
     parts.push(el('div', { class: 'card addplan' },
       el('div', { class: 'row2' }, el('span', {}, 'План на день в 8:00'), morning),
       el('div', {}, el('small', { style: 'color:var(--hint)' }, 'Дела, шаги к целям, остаток денег и погода'), city),
+      el('div', { class: 'row2' }, el('span', {}, 'Разбор дня в 21:00', el('small', { style: 'display:block;color:var(--hint)' }, 'Что осталось: перенести или убрать')), flag('evening', d.evening, 'Пришлю в 21:00', 'Выключил')),
+      el('div', { class: 'row2' }, el('span', {}, 'Итог недели', el('small', { style: 'display:block;color:var(--hint)' }, 'По воскресеньям в 20:00')), flag('weekly', d.weekly, 'Пришлю в воскресенье', 'Выключил')),
       el('div', {}, el('small', { style: 'color:var(--hint)' }, 'Мой часовой пояс'), zone)));
     parts.push(el('div', { class: 'paynote' }, el('p', {}, 'Проще сказать ассистенту: «Напомни завтра в 9 оплатить интернет» или «Когда я свободен в четверг?». Напоминания придут в чат с ботом.')));
     $('calBody').replaceChildren(...parts);
