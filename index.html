@@ -4057,6 +4057,7 @@
   .req b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .req small { display: block; color: var(--hint); font-size: 12.5px; margin-top: 2px; }
   .req .pill { margin-top: 8px; }
+  .cat.wide { width: 100%; }
   .req { position: relative; padding-right: 34px; }
   .req::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
     border-top: 1.6px solid #9db3d3; border-right: 1.6px solid #9db3d3; transform: rotate(45deg); }
@@ -7168,8 +7169,9 @@
       $('bizBody').replaceChildren(
         el('div', { class: 'card' }, el('h3', {}, 'Отвечает клиентам, пока вы работаете'),
           el('div', { class: 'stages' }, ...['Рассказывает об услугах, товарах, ценах и доставке', 'Записывает на свободное время, переносит и отменяет', 'Читает ваш сайт и отправляет клиенту нужную ссылку', 'Чего не знает — передаёт вам, а не выдумывает', 'Замолкает, если вы ответили сами'].map((t) => el('div', { class: 'stage done' }, t)))),
-        el('div', { class: 'card' }, el('div', { class: 'amount' }, rub(biz.price)), el('p', { class: 'pre', style: 'margin-top:4px' }, `в месяц · до ${biz.dialogs} диалогов · без автопродления`)),
-        el('div', { class: 'paynote' }, el('p', {}, '1. Расскажите о своём деле. 2. Проверьте ассистента. 3. Оплатите. 4. Подключите к личке.'), el('p', {}, 'Настроить и проверить можно до оплаты. Telegram Premium не нужен.')),
+        el('div', { class: 'card' }, ...(biz.access.paid ? [el('h3', {}, '✓ Доступ открыт'), el('p', { class: 'pre', style: 'margin-top:4px' }, `Оплачено до ${biz.access.until} · до ${biz.dialogs} диалогов в месяц`)] :
+          [el('div', { class: 'amount' }, rub(biz.price)), el('p', { class: 'pre', style: 'margin-top:4px' }, `в месяц · до ${biz.dialogs} диалогов · без автопродления`)])),
+        el('div', { class: 'paynote' }, el('p', {}, biz.access.paid ? '1. Расскажите о своём деле. 2. Проверьте ассистента. 3. Подключите к личке.' : '1. Расскажите о своём деле. 2. Проверьте ассистента. 3. Оплатите. 4. Подключите к личке.'), el('p', {}, `${biz.access.paid ? '' : 'Настроить и проверить можно до оплаты. '}Telegram Premium не нужен.`)),
         ...(biz.demo ? [el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openBizTest(true); } }, '💅 Попробовать на примере салона')] : []));
       return setMain(bizDraft ? 'Продолжить настройку' : 'Настроить', () => openBizEdit());
     }
