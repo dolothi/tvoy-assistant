@@ -7308,7 +7308,7 @@
     show('pgroup');
     drawGroup();
   }
-  const groupBody = () => ({ id: mg.id, title: mg.title, mode: mg.mode, how: mg.how, can: mg.can, call: mg.call, facts: mg.facts, label: mg.label, meet: mg.meet });
+  const groupBody = () => ({ id: mg.id, title: mg.title, mode: mg.mode, how: mg.how, can: mg.can, call: mg.call, facts: mg.facts, label: mg.label, meet: mg.meet, hold: mg.hold !== false, tasks: mg.tasks !== false });
   async function keepGroup(done) {
     if (!mg.title.trim()) { toast('Назовите блок'); return null; }
     const r = await myDo('group', groupBody(), done);
@@ -7324,15 +7324,19 @@
     const mode = (id, t) => chipOf(t, g.mode === id, () => { if (id === 'auto' && !my.full) toast('Пока без тарифа Max или Business буду присылать ответ вам на одобрение'); g.mode = id; drawGroup(); });
     const parts = [el('div', { class: 'card addplan' }, lbl('Название'), field('title', 'input', { type: 'text', maxlength: '40', placeholder: 'Например, Друзья', 'aria-label': 'Название блока' }),
       lbl('Что делать, когда пишут'), el('div', { class: 'chips' }, mode('auto', 'Отвечать самому'), mode('draft', 'Подсказывать мне ответ'), mode('mute', 'Не отвечать')),
-      el('small', { style: 'color:var(--hint)' }, { auto: 'Пишу за вас. Чего не знаю — зову вас.', draft: 'Присылаю готовый ответ в чат с ботом: отправить, поменять или написать свой.', mute: 'Этим людям не пишу никогда.' }[g.mode])),
+      el('small', { style: 'color:var(--hint)' }, { auto: 'Пишу за вас. Чего не знаю — говорю, что вы скоро ответите, и зову вас.', draft: 'Присылаю готовый ответ в чат с ботом: отправить, поменять или написать свой.', mute: 'Этим людям не пишу никогда.' }[g.mode])),
     el('div', { class: 'card' }, el('h3', {}, 'Люди'), g.people.length ? el('div', { class: 'chips' }, ...g.people.map((p) => el('button', { type: 'button', class: 'chip', 'aria-label': `Убрать из блока: ${p.name}`, onclick: () => sure(`Убрать из блока: ${p.name}?`, async () => { const r = await myDo('assign', { chat: p.id, group: null }, 'Убрал'); if (r) { g.people = g.people.filter((x) => x.id !== p.id); drawGroup(); } }) }, `${p.name} ×`))) : el('p', { class: 'pre' }, 'Выберите, кому это подходит. До 10 человек за раз.'),
       el('div', { class: 'btns' }, btn('👥 Выбрать из контактов', pickPeople, g.people.length ? '' : 'primary')))];
     if (g.mode !== 'mute') {
       if (g.mode === 'auto') parts.push(
         el('div', { class: 'card' }, el('h3', {}, 'Если куда-то зовут'), el('div', { class: 'chips' }, ...[['auto', 'Соглашаться, если свободен'], ['ask', 'Спрашивать меня']].map(([k, t]) => chipOf(t, g.meet === k, () => { g.meet = k; drawGroup(); }))),
           el('small', { class: 'lbl', style: 'margin-top:8px' }, g.meet === 'auto' ? 'Время в «Планах» свободно — коротко соглашусь вашими словами, запишу дело и сообщу вам. Занято или это поездка — решаете вы.' : 'Пришлю приглашение вам: покажу, свободны ли вы, и дам кнопки «Согласиться» и «Отказаться». Согласитесь — запишу в «Планы».')),
+        el('div', { class: 'card' }, el('h3', {}, 'Если не знаю ответа'), el('div', { class: 'chips' }, ...[[true, 'Отшутиться и позвать меня'], [false, 'Молча позвать меня']].map(([k, t]) => chipOf(t, (g.hold !== false) === k, () => { g.hold = k; drawGroup(); }))),
+          el('small', { class: 'lbl', style: 'margin-top:8px' }, g.hold !== false ? 'Отвечу всегда: коротко пошучу и скажу, что вы скоро ответите. О беде и деньгах — без шуток.' : 'Собеседник ответа не увидит, пока не напишете вы.')),
+        el('div', { class: 'card' }, el('h3', {}, 'Просьбы'), el('div', { class: 'chips' }, ...[[true, 'Выполнять в чате'], [false, 'Передавать мне']].map(([k, t]) => chipOf(t, (g.tasks !== false) === k, () => { g.tasks = k; drawGroup(); }))),
+          el('small', { class: 'lbl', style: 'margin-top:8px' }, g.tasks !== false ? 'Поправлю присланный Word или Excel, сделаю файл или картинку, найду товар, место или билеты. Тратятся ваши задачи: до 5 в день на человека, до 10 на всех. Ваши планы и данные им не видны.' : 'Просьбу сделать файл, картинку или найти что-то пришлю вам.')),
         el('div', { class: 'card' }, el('h3', {}, 'Представляться ассистентом'), el('div', { class: 'chips' }, ...[['ask', 'Только если спросят'], ['first', 'В начале разговора'], ['never', 'Никогда']].map(([k, t]) => chipOf(t, g.label === k, () => { g.label = k; drawGroup(); }))),
-          el('small', { class: 'lbl', style: 'margin-top:8px' }, { ask: `Отвечаю сразу по делу. Спросят «ты кто?» — скажу: «${my.hello || my.helloNow}»`, first: `Раз в сутки начну так: «${my.hello || my.helloNow}»`, never: 'Отвечаю по делу. Спросят «это ты?» — промолчу и позову вас.' }[g.label])));
+          el('small', { class: 'lbl', style: 'margin-top:8px' }, { ask: `Отвечаю сразу по делу. Спросят «ты кто?» — скажу: «${my.hello || my.helloNow}»`, first: `Раз в сутки начну так: «${my.hello || my.helloNow}»`, never: 'Отвечаю по делу. Спросят «это ты?» — не отвечу прямо и позову вас.' }[g.label])));
       parts.push(el('div', { class: 'card addplan' }, el('h3', {}, 'Как общаться'),
         field('how', 'textarea', { rows: '3', maxlength: '1000', placeholder: 'На ты или на вы, шутить ли, как обращаться', 'aria-label': 'Как общаться' }),
         lbl('На что отвечать самому'), field('can', 'textarea', { rows: '2', maxlength: '1000', placeholder: 'Где я, когда свободен, адрес', 'aria-label': 'На что отвечать' }),
@@ -7347,7 +7351,7 @@
           toast('Думаю…');
           const log = [...mg.log.filter((m) => m.who !== 'note'), { who: 'them', text }];
           const r = await myDo('test', { group: mg.id, log });
-          if (r) { mg.log = [...mg.log, { who: 'them', text }, { who: r.do === 'answer' ? 'ai' : 'note', text: r.text }, ...(r.note ? [{ who: 'note', text: r.note }] : [])].slice(-10); if (screen === 'pgroup') drawGroup(); }
+          if (r) { mg.log = [...mg.log, { who: 'them', text }, ...(r.reply ? [{ who: 'ai', text: r.reply }] : []), { who: r.do === 'answer' ? 'ai' : 'note', text: r.text }, ...(r.note ? [{ who: 'note', text: r.note }] : [])].slice(-10); if (screen === 'pgroup') drawGroup(); }
         }), g.log.length ? btn('Начать заново', () => { g.log = []; drawGroup(); }) : '')));
     }
     if (g.id) parts.push(el('div', { class: 'btns' }, btn('Удалить блок', () => sure('Удалить блок? Люди из него останутся без ответов.', async () => { if (await myDo('delgroup', { id: g.id }, 'Удалил')) { show('personal'); drawPersonal(); } }))));
