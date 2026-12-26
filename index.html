@@ -4432,6 +4432,21 @@
   <div id="goalsBody"></div>
 </section>
 
+<section class="screen" id="family">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 3v5.5c0 4.5-3.2 7.4-7.5 8.5-4.3-1.1-7.5-4-7.5-8.5V6.5z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg></span><div><b>Защита близких</b><small>Предупрежу о мошенниках в Telegram</small></div></div>
+  <div id="familyBody"></div>
+</section>
+
+<section class="screen" id="cases">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg></span><div><b>Дожму за вас</b><small>Претензии, сроки и следующий шаг</small></div></div>
+  <div id="casesBody"></div>
+</section>
+
+<section class="screen" id="promises">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><b>Кто что обещал</b><small>Обещания и сроки, ваши и чужие</small></div></div>
+  <div id="promisesBody"></div>
+</section>
+
 <section class="screen" id="market">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5l8 4.5v-13l-8 4.5zM18.5 9.5a3.5 3.5 0 0 1 0 5M8 14.5l1.5 5"/></svg></span><div><b>Маркетолог</b><small>План публикаций, тексты и цифры</small></div></div>
   <div id="marketBody"></div>
@@ -4646,7 +4661,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'crm', 'outside', 'links'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'family', 'cases', 'promises', 'crm', 'outside', 'links'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4659,7 +4674,7 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
-    else if (['food', 'sport', 'money', 'goals', 'market'].includes(screen)) openMenu();
+    else if (['food', 'sport', 'money', 'goals', 'market', 'family', 'cases', 'promises'].includes(screen)) openMenu();
     else if (screen === 'crm') openBusiness();
     else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || screen === 'personal' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (screen === 'pgroup' || screen === 'pconnect') { if (my) { show('personal'); drawPersonal(); } else openPersonal(); }
@@ -5144,7 +5159,7 @@
   const loadingOnce = (box) => { if (!box.children.length || box.querySelector(':scope > .fail')) loading(box); };
 
   // Вкладки: порядок — как кнопки в меню
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', family: 'menu', cases: 'menu', promises: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
   function syncTabs() {
     const on = online && TABS.includes(screen);
     if (TAB_OF[screen]) $('tabs').style.setProperty('--at', TABS.indexOf(TAB_OF[screen]));
@@ -5697,6 +5712,7 @@
       if (r.open === 'sport') put(el('div', { class: 'btns' }, btn('Открыть «Спорт»', () => openSport())));
       if (r.open === 'personal') put(el('div', { class: 'btns' }, btn('⚙️ Настроить', () => openPersonal(), 'primary')));
       if (r.open === 'business') put(el('div', { class: 'btns' }, btn('Открыть настройки', () => openBusiness())));
+      if (CARE[r.open]) put(el('div', { class: 'btns' }, btn(`Открыть «${CARE[r.open].title}»`, () => openCare(r.open))));
       if (r.open === 'goals') put(el('div', { class: 'btns' }, btn('Открыть «Цели»', () => openGoals())));
       if (r.open === 'market') put(el('div', { class: 'btns' }, btn('Открыть «Маркетолог»', () => openMarket())));
       if (r.open === 'money') put(el('div', { class: 'btns' }, btn('Открыть «Мои деньги»', () => openMoney())));
@@ -5727,6 +5743,7 @@
     if (x.open === 'calendar') return openCalendar();
     if (x.open === 'goals') return openGoals();
     if (x.open === 'market') return openMarket();
+    if (CARE[x.open]) return openCare(x.open);
     if (x.open === 'personal') return openPersonal();
     if (x.open === 'outside') return openOutside();
     if (x.open === 'links') return openLinks();
@@ -5958,6 +5975,100 @@
     body.replaceChildren(wheelBox, adder, ...(d.goals.length ? [el('h2', {}, 'Цели'), ...d.goals.map(goalCard)] : []),
       d.goals.length || d.wheel ? el('div', { class: 'btns' }, btn('Стереть раздел', () => ask2('Стереть все цели, шаги и оценки? Вернуть их будет нельзя.', () => act('wipe', {}, 'Стёр')))) : '');
   }
+
+  // ---------- защита близких, претензии и обещания ----------
+  const dateRu = (k) => `${Number(k.slice(8, 10))} ${MONTHS_OF[Number(k.slice(5, 7)) - 1]}`;
+  async function openCare(name) {
+    if (needConsent()) return showConsent(() => openCare(name));
+    show(name);
+    setMain('', null);
+    const body = $(`${name}Body`);
+    if (!body.children.length) loading(body);
+    let d;
+    try { d = await api(`/api/${name}`); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === name && failBox(body, e, () => openCare(name)); }
+    if (screen === name) CARE[name].draw(d);
+  }
+  const careAct = (name) => (what, body, ok = '') => withBusy(async () => {
+    const r = await post(`/api/${name}/${what}`, body || {});
+    if (r.error) return r.code === 'subscribe' ? ask2(`${r.text} Посмотреть тарифы?`, () => openPlans()) : toast(r.text);
+    haptic('success');
+    if (screen === name) CARE[name].draw(r);
+    if (r.note) say(r.note); else if (ok) toast(ok);
+  });
+  function drawFamily(d) {
+    const act = careAct('family');
+    const parts = [];
+    const STATE = { on: ['live ok', 'Защита включена'], off: ['off', 'Осталось подключить чаты'], wait: ['off', 'Ссылку ещё не открыли'] };
+    for (const g of d.guards) parts.push(el('div', { class: 'card' }, el('h3', {}, 'Вас защищают'), el('p', { class: 'pre' }, `Тревоги о вас получает ${g.name}. Ваших сообщений этот человек не видит.${d.on ? '' : ' Чаты ещё не подключены: инструкция в чате с ботом.'}`),
+      el('div', { class: 'btns' }, btn('Выключить', () => ask2(`Выключить защиту? ${g.name} узнает об этом.`, () => act('leave', { id: g.id }, 'Выключил'))))));
+    for (const w of d.wards) {
+      const tel = field('Телефон, +7…', { type: 'tel', inputmode: 'tel', maxlength: '20' }, w.phone);
+      parts.push(el('div', { class: 'card' }, el('h3', {}, w.title), el('span', { class: 'pill ' + STATE[w.state][0] }, STATE[w.state][1]),
+        w.state === 'wait' ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Отправьте ссылку. Близкий человек прочитает условия, согласится и подключит чаты. Лучше сделать это вместе, рядом или по телефону: пара минут.') : '',
+        w.state === 'off' ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Согласие есть. Теперь в Telegram близкого человека: «Настройки» → «Изм.» → «Автоматизация чатов» → добавить бота. Пошаговая инструкция у него в чате с ботом.') : '',
+        w.state === 'wait' ? el('div', { class: 'btns' }, btn('📤 Отправить ссылку', () => openTg(w.share), 'primary'), copyBtn(w.url, 'Ссылка')) : '',
+        el('div', { class: 'addstep', style: 'margin-top:10px' }, tel, btn('Сохранить', () => act('phone', { id: w.id, phone: tel.value }, 'Номер сохранён'))),
+        w.state === 'wait' ? '' : el('div', { style: 'margin-top:10px' }, el('b', {}, 'Тревоги за две недели'), ...(w.alerts.length ? w.alerts.map((a) => el('p', { class: 'pre' }, `${dateRu(a.at)}: ${a.why}`)) : [el('p', { class: 'pre' }, 'Не было.')])),
+        el('div', { class: 'btns' }, w.state === 'on' ? btn('🔔 Проверить', () => act('test', { id: w.id }, 'Пробная тревога отправлена вам обоим')) : '', btn('Убрать', () => ask2(`Убрать «${w.title}»? Тревоги приходить перестанут.`, () => act('del', { id: w.id }, 'Убрал'))))));
+    }
+    if (d.wards.length < d.max) {
+      const name = field('Другое имя', { maxlength: '30', enterkeyhint: 'done' });
+      parts.push(el('div', { class: 'card' }, el('h3', {}, d.wards.length ? 'Защитить ещё кого-то' : 'Кого защитить?'),
+        d.wards.length ? '' : el('p', { class: 'pre' }, 'Близкий человек подключает бота к своему Telegram. Напишут мошенники — бот предупредит его и сразу сообщит вам.'),
+        el('div', { class: 'chips', style: 'margin:10px 0' }, ...['Мама', 'Папа', 'Бабушка', 'Дедушка'].filter((x) => !d.wards.some((w) => w.title === x)).map((x) => chipOf(x, false, () => act('add', { title: x }, 'Теперь отправьте ссылку')))),
+        el('div', { class: 'addstep' }, name, btn('Добавить', () => act('add', { title: name.value }, 'Теперь отправьте ссылку')))));
+    }
+    parts.push(el('div', { class: 'card' }, el('h3', {}, 'Как это работает'), el('p', { class: 'pre' }, 'Замечаю, когда просят код из СМС, говорят про «безопасный счёт», представляются банком или полицией, просят доступ к телефону, пишут «это мой новый номер» и просят деньги.\n\nСамих сообщений вы не увидите: только кто пишет и что подозрительно.\n\nЗвонки, WhatsApp и MAX не вижу, новую уловку могу не узнать. Договоритесь: о деньгах и кодах сначала звонят вам.')));
+    $('familyBody').replaceChildren(...parts);
+  }
+  let caseOpen = null;
+  function drawCases(d) {
+    const act = careAct('cases');
+    const STEP = { claim: 'Претензия', repeat: 'Повторная претензия', rpn: 'Жалоба в Роспотребнадзор', court: 'Дальше суд' };
+    const ORDER = ['claim', 'repeat', 'rpn'];
+    const parts = [];
+    const live = d.list.filter((c) => c.state === 'draft' || c.state === 'sent');
+    const cardOf = (c) => {
+      const active = c.state === 'draft' || c.state === 'sent';
+      const late = c.state === 'sent' && c.due < d.today;
+      const status = c.state === 'won' ? 'Решено' : c.state === 'closed' ? (c.step === 'court' ? 'Дальше суд' : 'Закрыто') : c.state === 'draft' ? 'Письмо ждёт отправки' : late ? 'Срок ответа вышел' : `Ждём ответа до ${dateRu(c.due)}`;
+      const at = ORDER.indexOf(c.step);
+      const open = caseOpen === c.id;
+      return el('div', { class: 'card' }, el('h3', {}, c.title), el('p', { class: 'pre' }, [c.who, c.sum && rub(c.sum), c.kind].filter(Boolean).join(' · ')), el('span', { class: 'pill ' + (c.state === 'won' ? 'ok' : active && !late ? 'live' : 'off'), style: 'margin:8px 0' }, status),
+        active ? el('p', { class: 'pre' }, `Шаг ${at + 1} из 3: ${STEP[c.step].toLowerCase()}`) : '',
+        active ? el('div', { class: 'lines' }, meter((at + (c.state === 'sent' ? 1 : 0.5)) / 3, '', `Шаг ${at + 1} из 3`)) : '',
+        open && c.letter ? el('p', { class: 'pre', style: 'margin-top:10px;white-space:pre-wrap;user-select:text' }, c.letter) : '',
+        el('div', { class: 'btns' }, ...(c.state === 'draft' ? [btn('📮 Отправил', () => act('sent', { id: c.id }), 'primary')] : []),
+          ...(c.state === 'sent' ? [btn('❌ Отказали', () => act('no', { id: c.id })), ...(late ? [btn('🤐 Молчат', () => act('quiet', { id: c.id }))] : [])] : []),
+          ...(active ? [btn('✅ Решено', () => act('won', { id: c.id })), btn(open ? 'Скрыть текст' : 'Текст письма', () => { caseOpen = open ? null : c.id; drawCases(d); }), ...(open ? [copyBtn(c.letter, 'Письмо')] : []), btn('Закрыть дело', () => ask2('Закрыть дело? Напоминать больше не буду.', () => act('drop', { id: c.id })))] : [btn('Удалить', () => ask2('Удалить дело из списка?', () => act('del', { id: c.id }, 'Удалил')))])));
+    };
+    parts.push(el('div', { class: 'card' }, el('h3', {}, live.length ? 'Новое дело' : 'Не возвращают деньги?'), el('p', { class: 'pre' }, 'Прислали брак, не доставили, плохо сделали? Расскажите, что случилось. Составлю претензию по закону, засеку срок и подготовлю следующий шаг.'),
+      el('div', { class: 'btns' }, btn('Рассказать', () => { show('home'); setMain('', null); const t = $('askText'); t.value = 'Помоги вернуть деньги: '; t.dispatchEvent(new Event('input')); t.focus(); }, 'primary'))));
+    if (live.length) parts.unshift(...live.map(cardOf));
+    const old = d.list.filter((c) => !live.includes(c));
+    if (old.length) parts.push(el('h2', {}, 'Закрытые'), ...old.map(cardOf));
+    parts.push(el('p', { class: 'pre', style: 'margin:10px 4px' }, 'Письма отправляете вы сами. Это черновики, а не консультация юриста, и результат я не обещаю.'));
+    $('casesBody').replaceChildren(...parts);
+  }
+  function drawPromises(d) {
+    const act = careAct('promises');
+    const lineOf = (p) => el('div', { class: 'gstep' }, el('button', { type: 'button', class: 'tick', role: 'checkbox', 'aria-checked': 'false', 'aria-label': `Сделано: ${p.what}`, onclick: () => { haptic(); act('done', { id: p.id }, 'Закрыл'); } }, ''),
+      el('div', { class: 'w' }, el('span', {}, el('b', {}, p.who), `: ${p.what}`), el('small', { class: 'pre' }, p.due ? (p.due < d.today ? `Срок вышел ${dateRu(p.due)}` : p.due === d.today ? 'Сегодня' : `До ${dateRu(p.due)}`) : 'Без срока'), p.text && p.due && p.due < d.today ? copyBtn(p.text, 'Напоминание', 'Скопировать напоминание') : ''),
+      el('button', { class: 'del', type: 'button', 'aria-label': `Убрать: ${p.what}`, onclick: () => { haptic(); act('del', { id: p.id }); } }, '×'));
+    const box = (title, list, none) => el('div', { class: 'card' }, el('h3', {}, title), ...(list.length ? list.map(lineOf) : [el('p', { class: 'pre' }, none)]));
+    const who = field('Кто: Петя', { maxlength: '40' }), what = field('Что: вернуть 5000', { maxlength: '140' });
+    const due = el('input', { type: 'date', min: d.today, 'aria-label': 'К какому дню' });
+    let mine = false;
+    const chips = el('div', { class: 'chips', style: 'margin:10px 0' });
+    const draw = () => { chips.replaceChildren(chipOf('Обещали мне', !mine, () => { mine = false; draw(); }), chipOf('Обещаю я', mine, () => { mine = true; draw(); })); who.placeholder = mine ? 'Кому: Лена' : 'Кто: Петя'; };
+    draw();
+    $('promisesBody').replaceChildren(box('Обещали вам', d.list.filter((p) => !p.mine), 'Пока пусто.'), box('Обещали вы', d.list.filter((p) => p.mine), 'Пока пусто.'),
+      el('div', { class: 'card addplan' }, el('h3', {}, 'Записать обещание'), chips, who, what, el('small', { class: 'pre' }, 'К какому дню, если известно'), due, el('div', { class: 'btns' }, btn('Записать', () => act('add', { who: who.value, what: what.value, due: due.value || null, mine }, 'Записал'), 'primary'))),
+      el('div', { class: 'card' }, el('h3', {}, 'Замечать в переписке'), el('p', { class: 'pre' }, d.can || d.hear ? 'Смотрю только чаты с людьми из блоков личного ассистента и записываю обещания со сроком: их и ваши. Остальную переписку не трогаю.' : 'Сначала подключите личного ассистента и добавьте людей в блоки. Обещания беру только из переписки с ними.'),
+        el('div', { class: 'btns' }, d.can || d.hear ? btn(d.hear ? 'Выключить' : 'Включить', () => act('hear', { on: !d.hear }, d.hear ? 'Выключил' : 'Включил'), d.hear ? '' : 'primary') : btn('Настроить личного ассистента', () => openPersonal()))));
+  }
+  const CARE = { family: { title: 'Защита близких', draw: drawFamily }, cases: { title: 'Дожму за вас', draw: drawCases }, promises: { title: 'Кто что обещал', draw: drawPromises } };
 
   // ---------- маркетолог ----------
   let postOpen = null;
@@ -6468,7 +6579,7 @@
   // ---------- разговор голосом: слушаем, понимаем, отвечаем вслух и открываем экраны ----------
   // Экраны, которые можно открыть словами. Названия узнаёт сервер (src/voice.js), без ИИ
   const GO = { home: () => home(), menu: () => openMenu(), calendar: () => openCalendar(), auto: () => openAuto(), requests: () => openRequests(), account: () => openAccount(), plans: () => openPlans(), money: () => openMoney(), goals: () => openGoals(),
-    market: () => openMarket(), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
+    market: () => openMarket(), family: () => openCare('family'), cases: () => openCare('cases'), promises: () => openCare('promises'), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
   const VOX = { listen: ['Слушаю…', 'Например: «Открой планы» или «Запиши кофе 250»'], think: ['Думаю…', ''], speak: ['Отвечаю', ''], idle: ['Пауза', 'Нажмите на круг и говорите'] };
   let vox = null; // { ctx, stream, turn, state }: turn растёт с каждым шагом, устаревшие шаги сами заканчиваются
   function voxShow(state, text) {
@@ -7967,6 +8078,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           if (online && q.get('tab') === 'outside') return openOutside();
           if (online && q.get('tab') === 'links') return openLinks();
           if (online && q.get('tab') === 'market') return openMarket();
+          if (online && CARE[q.get('tab') || start]) return openCare(q.get('tab') || start);
           if (online && (q.get('tab') === 'money' || start === 'money')) return openMoney();
           if (online && (q.get('tab') === 'business' || start === 'business')) return openBusiness();
           if (q.get('plans') !== null && schema.plans) return openPlans();
