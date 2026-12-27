@@ -7732,9 +7732,9 @@
   function scriptCard() {
     const s = biz.profile.script;
     return el('div', { class: 'card' }, el('h3', {}, 'Сценарий общения'),
-      ...(s ? [s.hello && `Приветствие: ${s.hello}`, s.steps.length && `Вопросы клиенту:\n${s.steps.map((q, i) => `${i + 1}. ${q}`).join('\n')}`, s.rules && `Как вести разговор: ${s.rules}`, s.never && `Не говорить: ${s.never}`].filter(Boolean).map((t) => el('p', { class: 'pre', style: 'margin-top:8px;white-space:pre-line' }, t))
+      ...(s ? [s.hello && `Приветствие: ${s.hello}`, s.steps.length && `Вопросы клиенту:\n${s.steps.map((q, i) => `${i + 1}. ${q}`).join('\n')}`, s.rules && `Как вести разговор: ${s.rules}`, s.style && biz.profile.styleRu && `Стиль общения:\n${biz.profile.styleRu}`, s.never && `Не говорить: ${s.never}`].filter(Boolean).map((t) => el('p', { class: 'pre', style: 'margin-top:8px;white-space:pre-line' }, t))
         : [el('p', { class: 'pre' }, 'Как здороваться, что спросить у клиента и в каком порядке, о чём молчать — ассистент будет вести разговор по вашим правилам.')]),
-      el('div', { class: 'btns' }, btn(s ? 'Изменить' : 'Задать сценарий', () => openBizEdit('script'))));
+      el('div', { class: 'btns' }, btn(s ? 'Изменить' : 'Задать сценарий', () => openBizEdit('script')), btn('🎨 Стиль общения', () => openBizEdit('style'))));
   }
   const payBusiness = () => withBusy(async () => {
     const r = await post('/api/plan', { plan: 'biz' });
@@ -7834,11 +7834,12 @@
     }, 5000);
   }
 
+  const styleDraft = (s) => ({ tone: '', own: '', you: '', emoji: '', brackets: false, when: 'once', ...(s || {}), say: ((s && s.say) || []).join('\n') });
   function openBizEdit(at) {
     const p = biz && biz.profile;
     if (!bizDraft) {
       const guess = -new Date().getTimezoneOffset();
-      bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n') }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, review: p && p.review ? 1 : 0, back: p ? p.back : 45, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
+      bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n'), style: styleDraft(p && p.script && p.script.style) }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, review: p && p.review ? 1 : 0, back: p ? p.back : 45, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
         services: p && p.services.length ? p.services.map((s) => ({ ...s, price: String(s.price) })) : [{ name: '', price: '', from: false, min: 60 }],
         kind: p ? p.kind : 'service', links: p && p.links.length ? p.links.map((l) => ({ ...l })) : [{ title: '', url: '' }],
         hours: Object.fromEntries(DAY_NAMES.map(([d]) => { const h = p && Object.keys(p.hours).length ? p.hours[d] : [1, 2, 3, 4, 5].includes(d) ? ['10:00', '20:00'] : null; return [d, { on: !!h, from: h ? h[0] : '10:00', to: h ? h[1] : '20:00' }]; })) };
@@ -7926,6 +7927,25 @@
       btn('✨ Заполнить примером', () => { const ex = typeNow().script; if (!ex) return; for (const k of ['hello', 'rules', 'never']) if (!d.script[k].trim()) d.script[k] = k === 'hello' && d.name.trim() ? ex.hello.replace('наша команда', d.name.trim()) : ex[k]; if (!d.script.steps.trim()) d.script.steps = ex.steps.join('\n'); drawScript(); }, 'wide'));
     drawScript();
     const scriptField = field('Сценарий общения', 'Вопросы ассистент задаёт по одному и не повторяет, ответы придут вам вместе с записью. Если клиент сразу хочет записаться — запишет без расспросов. О том, что отвечает ИИ, клиент узнаёт всегда.', scriptBox);
+    // Стиль общения: повторное нажатие на выбранное возвращает обычный
+    const styleBox = el('div', {});
+    const drawStyle = () => {
+      const s = d.script.style;
+      const pick = (title, key, list) => el('div', { style: 'margin-top:12px' }, el('small', { class: 'lbl' }, title), el('div', { class: 'chips' }, ...list.map(([k, t]) => chipOf(t, s[key] === k, () => { s[key] = s[key] === k ? '' : k; drawStyle(); }))));
+      const tone = (biz.tones || []).find((t) => t.id === s.tone);
+      const face = s.emoji === 'some' ? ' 😊' : s.emoji === 'many' ? ' 😊✨🙌' : '';
+      styleBox.replaceChildren(
+        pick('Манера', 'tone', (biz.tones || []).map((t) => [t.id, t.title])),
+        ...(tone ? [el('p', { class: 'pre', style: 'margin-top:8px' }, `Например: «${s.brackets ? `${tone.sample.replace(/[.!]$/, '')})` : tone.sample}${face}»`)] : []),
+        el('div', { style: 'margin-top:12px' }, el('small', { class: 'lbl' }, 'Свой стиль — любыми словами'), text('textarea', s, 'own', { rows: '3', maxlength: '400', placeholder: 'Как капитан корабля: «полный вперёд», «есть, капитан». Коротко и бодро', 'aria-label': 'Свой стиль' })),
+        pick('Обращение', 'you', [['vy', 'На «вы»'], ['ty', 'На «ты»']]),
+        pick('Смайлики', 'emoji', [['no', 'Без них'], ['some', 'Немного'], ['many', 'Много']]),
+        el('div', { style: 'margin-top:12px' }, el('div', { class: 'chips' }, chipOf('Скобочки )', s.brackets, () => { s.brackets = !s.brackets; drawStyle(); }))),
+        el('div', { style: 'margin-top:12px' }, el('small', { class: 'lbl' }, 'Слова, которые говорить обязательно, — каждая фраза с новой строки, до пяти'), text('textarea', s, 'say', { rows: '2', maxlength: '640', placeholder: 'Мир вашему дому\nХорошего дня', 'aria-label': 'Обязательные слова' })),
+        el('div', { style: 'margin-top:8px' }, el('div', { class: 'chips' }, ...[['once', 'Раз за разговор'], ['always', 'В каждом ответе']].map(([k, t]) => chipOf(t, s.when === k, () => { s.when = k; drawStyle(); })))));
+    };
+    drawStyle();
+    const styleField = field('Стиль общения', 'Меняется только манера речи: цены, время и записи остаются точными. На жалобу, беду и вопросы о здоровье ассистент отвечает серьёзно, без шуток и присказок.', styleBox);
     let typeWas = d.type;
     const draw = () => $('bizForm').replaceChildren(
 field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t) => [t.id, t.title]), 'Чем вы занимаетесь', () => { const was = types.find((t) => t.id === typeWas); preset(typeNow(), was); typeWas = d.type; d.kind = d.type === 'shop' ? 'shop' : 'service'; drawServices(); draw(); })),
@@ -7938,7 +7958,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
       ...(shop() ? [] : [field('Когда работаете', '', days), rules(), (drawTeam(), teamField)]),
       field('Часовой пояс', '', pickOne(d, 'tz', biz.zones, 'Часовой пояс')),
       field('Что ещё важно знать клиентам', shop() ? 'Доставка, оплата, размеры, возврат, опт. Чего нет ни здесь, ни на сайте — ассистент спросит у вас.' : 'Адрес, как пройти, оплата, правила отмены, частые вопросы. Чего здесь нет — ассистент спросит у вас.', text('textarea', d, 'info', { maxlength: '3000', placeholder: shop() ? 'Доставка СДЭК по России от 300 ₽, 2–5 дней. Возврат 14 дней.' : 'ул. Мира, 10, вход со двора. Оплата переводом или наличными.', 'aria-label': 'Что ещё важно знать клиентам' })),
-      scriptField,
+      scriptField, styleField,
       field('Если клиент спросил и замолчал', 'Одно сообщение через 3 часа, только днём: «Ещё актуально?» и ' + (shop() ? 'ссылка на товар' : 'свободное время'), chips([['on', 'Напомнить один раз']], () => d.follow, () => { d.follow = !d.follow; })),
       ...(biz.ready ? [] : [el('div', { class: 'card consent' }, el('h3', {}, 'Условия'),
         ...['Имена и сообщения клиентов обрабатываем по вашему поручению — только чтобы отвечать им и вести запись.', 'Данные хранятся в России: переписка — 30 дней, записи и счета — 12 месяцев. Ответы готовит ИИ Яндекса.', 'В начале диалога клиент видит, что ему отвечает ИИ-помощник.', 'Голосовые клиентов переводим в текст, фото описываем словами; сами записи и снимки не храним.', 'Открытые страницы вашего сайта читаем по указанной вами ссылке.', 'За данные клиентов перед ними отвечаете вы: подключайте только рабочие чаты.', 'Клиенты платят вам напрямую: поступление проверяете вы, чеки по закону выдаёте тоже вы.'].map((t) => el('p', {}, '• ' + t)),
@@ -7946,6 +7966,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
     draw();
     show('bizedit');
     if (at === 'script') setTimeout(() => scriptField.scrollIntoView({ block: 'start' }), 60);
+    if (at === 'style') setTimeout(() => styleField.scrollIntoView({ block: 'start' }), 60);
     if (at === 'links') setTimeout(() => { linkField.scrollIntoView({ block: 'start' }); linkBox.querySelector('input')?.focus({ preventScroll: true }); }, 60);
     setMain(biz.ready ? 'Сохранить' : 'Принять условия и сохранить', () => withBusy(async () => {
       const hours = Object.fromEntries(Object.entries(d.hours).filter(([, h]) => h.on).map(([n, h]) => [n, [h.from, h.to]]));
