@@ -4049,6 +4049,12 @@
   .addstep { display: flex; gap: 8px; margin-top: 10px; } .addstep input { flex: 1; min-width: 0; }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
   .three b, .three small { display: block; } .three b { font-size: 20px; } .three small { color: var(--hint); font-size: 12.5px; }
+  .vpair { border-top: 1px solid var(--line); padding: 10px 0; } .vpair:first-of-type { border-top: 0; }
+  .vpair small { display: block; color: var(--hint); } .vpair p { margin: 2px 0 8px; overflow-wrap: anywhere; } .vpair p:last-child { margin-bottom: 0; }
+  .vstage { display: flex; gap: 12px; padding: 10px 0; } .vstage > i { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--fill); color: #fff; font-style: normal; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .vstage b, .vstage small { display: block; } .vstage small { color: var(--hint); margin-top: 3px; } .vstage p { margin: 3px 0 0; }
+  #venture a { color: var(--accent); } #venture .card > textarea { margin-top: 10px; field-sizing: content; min-height: 96px; }
+  .vq { display: block; margin-top: 14px; } .vq b { display: block; margin-bottom: 6px; font-weight: 600; }
   .numf { display: block; margin-top: 8px; } .numf small { color: var(--hint); }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .duo > * { min-width: 0; }
@@ -4447,6 +4453,11 @@
   <div id="promisesBody"></div>
 </section>
 
+<section class="screen" id="venture">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15M6.5 19.5v-4M11 19.5V12M15.5 19.5V8.5M5 9.5l5-4 3 2.5 6-5M15.5 3H19v3.5"/></svg></span><div><b>Моё дело</b><small>Путь к цели и дела на каждый день</small></div></div>
+  <div id="ventureBody"></div>
+</section>
+
 <section class="screen" id="market">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5l8 4.5v-13l-8 4.5zM18.5 9.5a3.5 3.5 0 0 1 0 5M8 14.5l1.5 5"/></svg></span><div><b>Маркетолог</b><small>План публикаций, тексты и цифры</small></div></div>
   <div id="marketBody"></div>
@@ -4661,7 +4672,7 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'family', 'cases', 'promises', 'crm', 'outside', 'links'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'venture', 'family', 'cases', 'promises', 'crm', 'outside', 'links'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
@@ -4674,7 +4685,7 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
-    else if (['food', 'sport', 'money', 'goals', 'market', 'family', 'cases', 'promises'].includes(screen)) openMenu();
+    else if (['food', 'sport', 'money', 'goals', 'market', 'venture', 'family', 'cases', 'promises'].includes(screen)) openMenu();
     else if (screen === 'crm') openBusiness();
     else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || screen === 'personal' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (screen === 'pgroup' || screen === 'pconnect') { if (my) { show('personal'); drawPersonal(); } else openPersonal(); }
@@ -5159,7 +5170,7 @@
   const loadingOnce = (box) => { if (!box.children.length || box.querySelector(':scope > .fail')) loading(box); };
 
   // Вкладки: порядок — как кнопки в меню
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', family: 'menu', cases: 'menu', promises: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', venture: 'menu', family: 'menu', cases: 'menu', promises: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
   function syncTabs() {
     const on = online && TABS.includes(screen);
     if (TAB_OF[screen]) $('tabs').style.setProperty('--at', TABS.indexOf(TAB_OF[screen]));
@@ -5731,6 +5742,7 @@
       if (r.open === 'business') put(el('div', { class: 'btns' }, btn('Открыть настройки', () => openBusiness())));
       if (CARE[r.open]) put(el('div', { class: 'btns' }, btn(`Открыть «${CARE[r.open].title}»`, () => openCare(r.open))));
       if (r.open === 'goals') put(el('div', { class: 'btns' }, btn('Открыть «Цели»', () => openGoals())));
+      if (r.open === 'venture') put(el('div', { class: 'btns' }, btn('Открыть «Моё дело»', () => openVenture())));
       if (r.open === 'market') put(el('div', { class: 'btns' }, btn('Открыть «Маркетолог»', () => openMarket())));
       if (r.open === 'money') put(el('div', { class: 'btns' }, btn('Открыть «Мои деньги»', () => openMoney())));
       if (r.open === 'outside') put(el('div', { class: 'btns' }, btn('📲 Настроить', () => openOutside(), 'primary')));
@@ -5759,6 +5771,7 @@
     if (x.open === 'money') return openMoney();
     if (x.open === 'calendar') return openCalendar();
     if (x.open === 'goals') return openGoals();
+    if (x.open === 'venture') return openVenture();
     if (x.open === 'market') return openMarket();
     if (CARE[x.open]) return openCare(x.open);
     if (x.open === 'personal') return openPersonal();
@@ -6086,6 +6099,95 @@
         el('div', { class: 'btns' }, d.can || d.hear ? btn(d.hear ? 'Выключить' : 'Включить', () => act('hear', { on: !d.hear }, d.hear ? 'Выключил' : 'Включил'), d.hear ? '' : 'primary') : btn('Настроить личного ассистента', () => openPersonal()))));
   }
   const CARE = { family: { title: 'Защита близких', draw: drawFamily }, cases: { title: 'Дожму за вас', draw: drawCases }, promises: { title: 'Кто что обещал', draw: drawPromises } };
+
+  // ---------- «Моё дело» ----------
+  let taskOpen = null;
+  let ventureWait = '';
+  async function openVenture() {
+    if (needConsent()) return showConsent(() => openVenture());
+    show('venture');
+    setMain('', null);
+    if (ventureWait) return;
+    if (!$('ventureBody').children.length) loading($('ventureBody'));
+    let d;
+    try { d = await api('/api/venture'); if (d.error) throw new Error(d.text); }
+    catch (e) { return screen === 'venture' && failBox($('ventureBody'), e, openVenture); }
+    if (screen === 'venture' && !ventureWait) drawVenture(d);
+  }
+  function drawVenture(d, form = false) {
+    const body = $('ventureBody');
+    const oops = (r) => (r.code === 'subscribe' || r.code === 'limit' ? ask2(r.text, () => openPlans()) : toast(r.text));
+    const act = (name, b, ok = '') => withBusy(async () => {
+      const r = await post(`/api/venture/${name}`, b || {});
+      if (r.error) return oops(r);
+      haptic('success'); if (ok) toast(ok); if (screen === 'venture') drawVenture(r);
+    });
+    // Долгая работа: показываем, что происходит, и не держим экран
+    const long = async (name, b, title, about) => {
+      if (ventureWait) return;
+      ventureWait = name;
+      const line = el('p', { class: 'pre', role: 'status' }, 'Читаю…');
+      body.replaceChildren(el('div', { class: 'card' }, el('h3', {}, title), el('p', {}, about), line));
+      scrollTo(0, 0);
+      let r;
+      try { r = await ready(await post(`/api/venture/${name}`, b), line); } catch (e) { r = { error: 'net', text: e.message }; }
+      ventureWait = '';
+      if (r.error) { drawVenture(d, form); return oops(r); }
+      haptic('success');
+      if (screen === 'venture') { drawVenture(r); scrollTo(0, 0); }
+    };
+    const dayRu = (k) => { if (k === d.today) return 'Сегодня'; const t = new Date(`${k}T00:00:00`).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
+    if (!d.path || form) {
+      const f = d.questions.map((q) => { const x = el('textarea', { rows: '3', maxlength: '600', placeholder: `Например: ${q.eg}`, 'aria-label': q.title }); x.value = d.answers[q.id] || ''; return [q, x]; });
+      const go = () => {
+        const b = Object.fromEntries(f.map(([q, x]) => [q.id, x.value]));
+        if (b.aim.trim().length < 10) { toast('Напишите, чем занимаетесь и к чему хотите прийти'); return f[0][1].focus(); }
+        d.answers = b;
+        const run = () => long('build', b, 'Ищу людей из вашей ниши', 'Нахожу тех, у кого получилось, читаю их истории и переношу путь на вас. Обычно это минута-две. Экран можно закрыть: готовый план сохранится.');
+        return d.path ? ask2('Собрать новый путь? Прежний план и дела заменятся.', run) : run();
+      };
+      body.replaceChildren(el('div', { class: 'card' }, el('h3', {}, d.path ? 'Что изменилось' : 'Расскажите о себе и цели'), el('p', { class: 'pre' }, 'Найду людей из вашей ниши, у которых получилось, разберу их путь и перенесу на вас: этапы, что делать, снимать и кому писать каждый день.'),
+        ...f.map(([q, x], i) => el('label', { class: 'vq' }, el('b', {}, `${q.ask}${i ? ' Можно пропустить.' : ''}`), x)), el('div', { class: 'btns' }, btn('Собрать путь', go, 'primary'), ...(d.path ? [btn('Назад', () => drawVenture(d))] : [])), el('p', { class: 'pre' }, 'Разбор ниши, путь и первая неделя: одна задача тарифа. Следующие недели и тексты задач не тратят.')));
+      return;
+    }
+    const p = d.path;
+    const task = (t) => {
+      const open = taskOpen === t.id || (taskOpen === null && !t.done && t.day === d.today);
+      const box = el('div', { class: 'card' }, el('button', { type: 'button', class: 'ghead', 'aria-expanded': String(open), onclick: () => { haptic(); taskOpen = open ? 0 : t.id; drawVenture(d); } },
+        el('small', {}, `${dayRu(t.day)} · ${t.emoji} ${t.type}${t.mins ? ` · ${t.mins} мин` : ''}`), el('b', {}, `${t.done ? '✅ ' : ''}${t.title}`)));
+      if (!open) return box;
+      const text = el('textarea', { rows: '6', maxlength: '4000', 'aria-label': `Текст: ${t.title}` }); text.value = t.text;
+      text.addEventListener('change', () => post('/api/venture/text', { id: t.id, text: text.value }).then((r) => { if (!r.error) t.text = text.value; }));
+      const write = () => withBusy(async () => { const r = await ready(await post('/api/venture/help', { id: t.id }), { set textContent(_) {} }); if (r.error) return oops(r); haptic('success'); taskOpen = t.id; if (screen === 'venture') drawVenture(r); });
+      box.append(el('p', {}, t.how), ...(t.hook ? [el('p', {}, el('small', {}, 'Первая фраза'), el('br'), `«${t.hook}»`)] : []), ...(t.place ? [el('p', { class: 'pre' }, `Где: ${t.place}`)] : []), ...(t.text ? [text] : []),
+        el('div', { class: 'btns' }, btn(t.done ? 'Не сделано' : 'Сделано', () => act('done', { id: t.id, on: !t.done }), t.text || t.kind === 'check' ? 'primary' : ''),
+          ...(t.kind === 'check' ? [] : [btn(t.text ? 'Написать иначе' : t.content ? '✍️ Готовый сценарий' : '✍️ Подготовить за меня', write, t.text ? '' : 'primary')]),
+          ...(t.text ? [btn('Скопировать', () => navigator.clipboard.writeText(text.value).then(() => toast('Скопировал'), () => { text.select(); toast('Выделил текст: скопируйте его'); }))] : []), btn('Убрать', () => act('del', { id: t.id }))));
+      return box;
+    };
+    const src = (s) => el('a', { href: s.url, onclick: (e) => { e.preventDefault(); openUrl(s.url); } }, s.site);
+    const main = p.stories[p.main];
+    const person = main ? el('div', { class: 'card' }, el('h3', {}, 'На кого равняемся'), el('p', {}, el('b', {}, main.who), main.near ? ` (соседняя ниша: ${main.near})` : ''), main.start ? el('p', {}, main.start) : '', main.result.length ? el('p', {}, el('b', {}, 'Итог: '), main.result.join('. ')) : '', p.why ? el('p', { class: 'pre' }, p.why) : '', el('p', { class: 'pre' }, 'Источник: ', src(main), main.year ? `, ${main.year}` : '', main.sells ? '. Автор продаёт обучение или рекламу' : ''))
+      : el('div', { class: 'card' }, el('h3', {}, 'Живых примеров не нашлось'), el('p', { class: 'pre' }, 'В открытых источниках нет истории с цифрами из вашей ниши. Путь построен на вашем положении и расчёте.'));
+    const pairs = p.adapt.length ? el('div', { class: 'card' }, el('h3', {}, 'Их шаги и ваши'), ...p.adapt.map((a) => el('div', { class: 'vpair' }, el('small', {}, a.story === p.main ? 'Сделали они' : `Сделали другие (${p.stories[a.story].site})`), el('p', {}, a.did), el('small', {}, 'Вам'), el('p', {}, el('b', {}, a.you))))) : '';
+    const stages = el('div', { class: 'card' }, el('h3', {}, 'Этапы'), ...p.stages.map((s, i) => el('div', { class: 'vstage' }, el('i', {}, String(i + 1)), el('div', {}, el('b', {}, s.title), el('p', {}, s.what), el('small', {}, `Дальше, когда: ${s.ready.replace(/\.$/, '')}.${s.time ? ` Примерно ${s.time}.` : ''}`)))));
+    const rest = p.stories.filter((s, i) => i !== p.main);
+    const others = rest.length ? el('div', { class: 'card' }, el('h3', {}, 'Ещё истории'), ...rest.map((s) => el('div', { class: 'vpair' }, el('small', {}, s.kind === 'fail' ? 'Не получилось' : s.near ? `Соседняя ниша: ${s.near}` : 'Получилось'), el('p', {}, el('b', {}, s.who)), el('p', {}, s.kind === 'fail' ? s.trouble || s.result.join('. ') : s.result.join('. ') || s.steps[0]), el('small', {}, src(s), s.year ? `, ${s.year}` : '')))) : '';
+    const w = d.weeks[0];
+    const cur = w && w.week === d.thisWeek ? w : null;
+    const f = [['reach', 'Просмотры'], ['leads', 'Обращения'], ['sales', 'Заказы']].map(([k, t]) => [k, el('input', { inputmode: 'numeric', maxlength: '10', 'aria-label': t }), t]);
+    f.forEach(([k, x]) => { x.value = cur ? cur[k] : ''; });
+    const note = field('Что удивило или сработало', { maxlength: '300' }); note.value = d.note;
+    const nums = el('div', { class: 'card' }, el('h3', {}, 'Цифры недели'), ...(cur ? [el('p', { class: 'pre' }, d.verdict)] : []), ...f.map(([, x, t]) => el('label', { class: 'numf' }, el('small', {}, t), x)), el('div', { style: 'height:8px' }), note,
+      el('div', { class: 'btns' }, btn('Записать', () => act('week', { ...Object.fromEntries(f.map(([k, x]) => [k, x.value])), note: note.value }, 'Записал')), btn('Собрать следующую неделю', () => long('next', {}, 'Собираю следующую неделю', 'Смотрю, что сделано и что сработало.'), cur ? 'primary' : '')));
+    const did = d.tasks.length - d.left;
+    body.replaceChildren(el('div', { class: 'card hero2' }, el('small', {}, `Неделя ${d.week}`), el('h3', { style: 'margin:4px 0 0' }, d.focus), meter(d.tasks.length ? did / d.tasks.length : 0, '', 'Сделано за неделю'), el('small', {}, `Сделано ${did} из ${d.tasks.length}. Не успели, дела сдвинутся сами`)),
+      ...d.tasks.map(task), !d.digest ? el('div', { class: 'card' }, el('p', { style: 'margin:0' }, 'Присылать дело на сегодня утром в 8:00?'), el('div', { class: 'btns' }, btn('Включить', () => act('digest', {}, 'Буду присылать в 8:00')))) : '', nums,
+      el('h2', {}, 'Ваш путь'), p.math || p.gap ? el('div', { class: 'card' }, el('h3', {}, 'Где вы сейчас'), p.math ? el('p', {}, p.math) : '', p.gap ? el('p', {}, el('b', {}, 'Что мешает: '), p.gap) : '', p.offer ? el('p', {}, el('b', {}, 'С чем выходить: '), p.offer) : '') : '',
+      person, pairs, stages, p.risk ? el('div', { class: 'card' }, el('h3', {}, 'На чём прогорают'), el('p', { style: 'margin:0' }, p.risk)) : '', others,
+      el('p', { class: 'pre' }, 'О своих результатах люди рассказали сами. Это пример, а не обещание дохода.'),
+      el('div', { class: 'btns' }, btn('Изменить цель или данные', () => { drawVenture(d, true); scrollTo(0, 0); }), btn('Стереть раздел', () => ask2('Стереть цель, путь и дела? Вернуть их будет нельзя.', () => act('wipe', {}, 'Стёр')))));
+  }
 
   // ---------- маркетолог ----------
   let postOpen = null;
@@ -6596,7 +6698,7 @@
   // ---------- разговор голосом: слушаем, понимаем, отвечаем вслух и открываем экраны ----------
   // Экраны, которые можно открыть словами. Названия узнаёт сервер (src/voice.js), без ИИ
   const GO = { home: () => home(), menu: () => openMenu(), calendar: () => openCalendar(), auto: () => openAuto(), requests: () => openRequests(), account: () => openAccount(), plans: () => openPlans(), money: () => openMoney(), goals: () => openGoals(),
-    market: () => openMarket(), family: () => openCare('family'), cases: () => openCare('cases'), promises: () => openCare('promises'), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
+    venture: () => openVenture(), market: () => openMarket(), family: () => openCare('family'), cases: () => openCare('cases'), promises: () => openCare('promises'), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
   const VOX = { listen: ['Слушаю…', 'Например: «Открой планы» или «Запиши кофе 250»'], think: ['Думаю…', ''], speak: ['Отвечаю', ''], idle: ['Пауза', 'Нажмите на круг и говорите'] };
   let vox = null; // { ctx, stream, turn, state }: turn растёт с каждым шагом, устаревшие шаги сами заканчиваются
   function voxShow(state, text) {
@@ -8117,6 +8219,7 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
           if (online && q.get('tab') === 'goals') return openGoals();
           if (online && q.get('tab') === 'outside') return openOutside();
           if (online && q.get('tab') === 'links') return openLinks();
+          if (online && q.get('tab') === 'venture') return openVenture();
           if (online && q.get('tab') === 'market') return openMarket();
           if (online && CARE[q.get('tab') || start]) return openCare(q.get('tab') || start);
           if (online && (q.get('tab') === 'money' || start === 'money')) return openMoney();
