@@ -4053,6 +4053,8 @@
   .vpair small { display: block; color: var(--hint); } .vpair p { margin: 2px 0 8px; overflow-wrap: anywhere; } .vpair p:last-child { margin-bottom: 0; }
   .vstage { display: flex; gap: 12px; padding: 10px 0; } .vstage > i { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--fill); color: var(--on); font-style: normal; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
   .vstage b, .vstage small { display: block; } .vstage small { color: var(--hint); margin-top: 3px; } .vstage p { margin: 3px 0 0; }
+  .microw { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .micb { flex: 0 0 auto; min-height: 40px; font-size: 14px; } .micb.on { background: var(--fill); color: var(--on); font-variant-numeric: tabular-nums; }
+  #reports textarea { margin-top: 8px; field-sizing: content; min-height: 76px; max-height: 320px; } #reports label { display: block; margin-top: 14px; font-weight: 600; font-size: 14.5px; } #reports label > input { margin-top: 8px; } #reports .out { white-space: pre-wrap; user-select: text; margin-top: 10px; }
   #venture a { color: var(--accent); } #venture .card > textarea { margin-top: 10px; field-sizing: content; min-height: 96px; }
   .vq { display: block; margin-top: 14px; } .vq b { display: block; margin-bottom: 6px; font-weight: 600; }
   .numf { display: block; margin-top: 8px; } .numf small { color: var(--hint); }
@@ -4468,6 +4470,11 @@
   <div id="promisesBody"></div>
 </section>
 
+<section class="screen" id="reports">
+  <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6.5M9 14.5h6.5M9 7.5h3"/></svg></span><div><b>Отчёты</b><small>Рабочий отчёт к нужному часу</small></div></div>
+  <div id="reportsBody"></div>
+</section>
+
 <section class="screen" id="venture">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15M6.5 19.5v-4M11 19.5V12M15.5 19.5V8.5M5 9.5l5-4 3 2.5 6-5M15.5 3H19v3.5"/></svg></span><div><b>Моё дело</b><small>Путь к цели и дела на каждый день</small></div></div>
   <div id="ventureBody"></div>
@@ -4687,10 +4694,11 @@
     screen = id;
     if (id !== 'home') document.body.classList.add('moved');
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
-    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'venture', 'family', 'cases', 'promises', 'crm', 'outside', 'links'].includes(id);
+    const back = ['form', 'review', 'plans', 'request', 'pay', 'consent', 'business', 'bizedit', 'biztest', 'bizconnect', 'personal', 'pgroup', 'pconnect', 'support', 'autoedit', 'autotalk', 'food', 'sport', 'money', 'goals', 'market', 'venture', 'family', 'cases', 'promises', 'reports', 'crm', 'outside', 'links'].includes(id);
     if (tg) back ? tg.BackButton.show() : tg.BackButton.hide();
     else $('back').style.display = back ? 'inline-block' : 'none';
     if (id !== 'home') stopRec(false);
+    stopDictation(false);
     if (id !== 'request' && id !== 'requests') clearTimeout(poll);
     syncTabs();
     window.scrollTo({ top: 0 });
@@ -4700,7 +4708,7 @@
     haptic();
     if (screen === 'review') openForm(cat.id, true);
     else if (screen === 'request') openRequests();
-    else if (['food', 'sport', 'money', 'goals', 'market', 'venture', 'family', 'cases', 'promises'].includes(screen)) openMenu();
+    else if (['food', 'sport', 'money', 'goals', 'market', 'venture', 'family', 'cases', 'promises', 'reports'].includes(screen)) openMenu();
     else if (screen === 'crm') openBusiness();
     else if (screen === 'autoedit' || screen === 'autotalk' || screen === 'business' || screen === 'personal' || (screen === 'pay' && payFrom === 'auto')) openAuto();
     else if (screen === 'pgroup' || screen === 'pconnect') { if (my) { show('personal'); drawPersonal(); } else openPersonal(); }
@@ -5185,7 +5193,7 @@
   const loadingOnce = (box) => { if (!box.children.length || box.querySelector(':scope > .fail')) loading(box); };
 
   // Вкладки: порядок — как кнопки в меню
-  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', venture: 'menu', family: 'menu', cases: 'menu', promises: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
+  const TAB_OF = { home: 'home', menu: 'menu', food: 'menu', sport: 'menu', money: 'menu', goals: 'menu', market: 'menu', venture: 'menu', family: 'menu', cases: 'menu', promises: 'menu', reports: 'menu', crm: 'auto', calendar: 'calendar', auto: 'auto', autoedit: 'auto', autotalk: 'auto', requests: 'requests', request: 'requests', personal: 'auto', pgroup: 'auto', pconnect: 'auto', business: 'auto', bizedit: 'auto', biztest: 'auto', bizconnect: 'auto', account: 'account', plans: 'account', pay: 'account', support: 'account', outside: 'account', links: 'account' };
   function syncTabs() {
     const on = online && TABS.includes(screen);
     if (TAB_OF[screen]) $('tabs').style.setProperty('--at', TABS.indexOf(TAB_OF[screen]));
@@ -6122,7 +6130,164 @@
       el('div', { class: 'card' }, el('h3', {}, 'Замечать в переписке'), el('p', { class: 'pre' }, d.can || d.hear ? 'Смотрю только чаты с людьми из блоков личного ассистента и записываю обещания со сроком: их и ваши. Остальную переписку не трогаю.' : 'Сначала подключите личного ассистента и добавьте людей в блоки. Обещания беру только из переписки с ними.'),
         el('div', { class: 'btns' }, d.can || d.hear ? btn(d.hear ? 'Выключить' : 'Включить', () => act('hear', { on: !d.hear }, d.hear ? 'Выключил' : 'Включил'), d.hear ? '' : 'primary') : btn('Настроить личного ассистента', () => openPersonal()))));
   }
-  const CARE = { family: { title: 'Защита близких', draw: drawFamily }, cases: { title: 'Дожму за вас', draw: drawCases }, promises: { title: 'Кто что обещал', draw: drawPromises } };
+  // Рабочие отчёты: сегодняшний текст, настройки и новый отчёт
+  let reportEdit = null;
+  let reportWait = false;
+  // Поле, которое можно надиктовать: запись → текст в конец поля. rows — список делим на строки
+  var dictation = null; // var: show() зовёт stopDictation ещё при запуске страницы
+  function stopDictation(keep) { if (dictation) dictation(keep); }
+  function voiced(area, { rows = false, line = false, side = '' } = {}) {
+    if (!(me && me.chat && me.chat.voice)) return el('div', {}, area, side);
+    const b = el('button', { class: 'btn micb', type: 'button' });
+    const idle = () => { b.disabled = false; b.classList.remove('on'); b.textContent = '🎤 Сказать голосом'; };
+    const put = (t) => {
+      const was = area.value.trimEnd();
+      const text = t.charAt(0).toUpperCase() + t.slice(1);
+      const max = area.maxLength > 0 ? area.maxLength : 6000;
+      area.value = (was ? was + (rows || line ? '\n' : /[.!?…]$/.test(was) ? ' ' : '. ') : '').concat(text).slice(0, max);
+      area.dispatchEvent(new Event('input'));
+      area.scrollIntoView({ block: 'center' });
+    };
+    const start = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return toast('Здесь микрофон недоступен. Напишите текстом или скажите в чате с ботом.');
+      stopDictation(false);
+      let live = true, r = null, keep = false, timer = 0;
+      const mine = (dictation = (k) => { keep = k; live = false; if (dictation === mine) dictation = null; if (r && r.state !== 'inactive') r.stop(); else if (!r) idle(); });
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
+      catch { if (dictation === mine) dictation = null; idle(); return toast('Нет доступа к микрофону. Разрешите его в настройках.'); }
+      if (!live) return stream.getTracks().forEach((t) => t.stop()); // ушли, пока спрашивали разрешение
+      const parts = [], t0 = Date.now();
+      r = new MediaRecorder(stream);
+      r.ondataavailable = (e) => e.data && e.data.size && parts.push(e.data);
+      r.onstop = async () => {
+        clearInterval(timer);
+        stream.getTracks().forEach((t) => t.stop());
+        if (dictation === mine) dictation = null;
+        if (!keep) return idle();
+        b.classList.remove('on'); b.disabled = true; b.textContent = 'Распознаю…';
+        try {
+          const x = await api('/api/voice', { method: 'POST', raw: await pcm16(new Blob(parts, { type: r.mimeType })) });
+          if (x.error) toast(x.text || 'Не расслышал. Скажите ещё раз.');
+          else {
+            let text = x.text;
+            if (rows) { const y = await ready(await post('/api/reports/rows', { text }), { textContent: '' }).catch(() => ({})); if (y.text && !y.error) text = y.text; }
+            put(text);
+          }
+        } catch (e) { toast(e.name === 'EncodingError' ? 'Не расслышал. Скажите ещё раз.' : e.message); }
+        idle();
+      };
+      const show = () => { const s = Math.floor((Date.now() - t0) / 1000); b.textContent = `⏹ Готово · ${Math.floor(s / 60)}:${pad(s % 60)}`; if (s >= 58) stopDictation(true); };
+      b.classList.add('on'); show(); timer = setInterval(show, 500);
+      r.start();
+    };
+    b.addEventListener('click', (e) => { e.preventDefault(); haptic(); if (b.classList.contains('on')) stopDictation(true); else start(); });
+    idle();
+    return el('div', {}, area, el('div', { class: 'microw' }, b, side));
+  }
+  // Запись ещё идёт или распознаётся: не даём сохранить без последних слов
+  const talking = () => { const on = !!dictation || !!document.querySelector('.micb:disabled'); if (on) toast('Сначала закончите запись или фото: дождитесь текста в поле'); return on; };
+  // Кнопка «с фото»: текст страницы сразу попадает в поле
+  function photoed(area, kind) {
+    if (!(me && me.chat && me.chat.photo)) return '';
+    const file = el('input', { type: 'file', accept: 'image/*', class: 'vh', tabindex: '-1', 'aria-hidden': 'true' });
+    const b = btn('📷 С фото', () => file.click(), 'micb');
+    file.addEventListener('change', async () => {
+      const f = file.files[0];
+      file.value = '';
+      if (!f) return;
+      b.disabled = true; b.textContent = 'Читаю фото…';
+      try {
+        const blob = await shrink(f);
+        const x = await ready(await api(`/api/reports/read-${kind}`, { method: 'POST', raw: blob, type: blob.type }), { textContent: '' });
+        if (x.error) toast(x.text);
+        else { area.value = `${kind === 'menu' && area.value.trim() ? `${area.value.trimEnd()}\n` : ''}${x.text}`.slice(0, area.maxLength); toast(kind === 'menu' ? 'Прочитал. Проверьте список и нажмите «Сохранить»' : 'Прочитал. Проверьте текст'); }
+      } catch (e) { toast(e.message); }
+      b.disabled = false; b.textContent = '📷 С фото';
+    });
+    return el('span', {}, b, file);
+  }
+  const reportSay = {}; // черновик ответа, чтобы перерисовка его не стёрла
+  const reportPicks = {};
+  function drawReports(d) {
+    const act = careAct('reports');
+    const body = $('reportsBody');
+    if (reportWait) return;
+    stopDictation(false);
+    // Создать отчёт или написать текст: ИИ думает несколько секунд
+    const long = async (name, b, title, after) => {
+      if (reportWait) return;
+      reportWait = true;
+      const line = el('p', { class: 'pre', role: 'status' }, 'Пишу…');
+      body.replaceChildren(el('div', { class: 'card' }, el('h3', {}, title), line));
+      scrollTo(0, 0);
+      let r;
+      try { r = await ready(await post(`/api/reports/${name}`, b), line); } catch (e) { r = { error: 'net', text: e.message }; }
+      reportWait = false;
+      if (r.error) { if (screen === 'reports') drawReports(d); return r.code === 'subscribe' ? ask2(`${r.text} Посмотреть тарифы?`, () => openPlans()) : toast(r.text); }
+      haptic('success'); if (after) after(r);
+      if (screen === 'reports') { drawReports(r); scrollTo(0, 0); }
+    };
+    const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const editing = d.list.find((r) => r.id === reportEdit);
+    if (editing) {
+      const r = editing;
+      const name = field('Название', { maxlength: '40' }, r.title);
+      const time = el('input', { type: 'time', 'aria-label': 'Во сколько' }); time.value = r.time;
+      const area = (label, value, max, ph) => { const t = el('textarea', { rows: '3', maxlength: String(max), placeholder: ph, 'aria-label': label }); t.value = value; return t; };
+      const qs = area('Вопросы', r.questions.join('\n'), 460, 'Каждый вопрос с новой строки');
+      const menu = area('Меню или товары', r.menu, 6000, 'Том ям 590\nУтиная грудка 890');
+      const sample = area('Образец', r.sample, 2500, 'Вставьте один из прошлых отчётов');
+      const rules = area('Условия', r.rules, 1000, 'Указывай, кто был в смене. Коротко, до 10 строк');
+      const days = new Set(r.days);
+      let self = r.self;
+      const dayBox = el('div', { class: 'chips', style: 'margin-top:8px' }), selfBox = el('div', { class: 'chips', style: 'margin-top:8px' });
+      const redraw = () => {
+        dayBox.replaceChildren(...DAYS.map((x, i) => chipOf(x, days.has(i + 1), () => { days.has(i + 1) ? days.delete(i + 1) : days.add(i + 1); redraw(); })));
+        selfBox.replaceChildren(chipOf('Сначала спрашивать', !self, () => { self = false; redraw(); }), chipOf('Писать без вопросов', self, () => { self = true; redraw(); }));
+      };
+      redraw();
+      const leave = () => { reportEdit = null; };
+      body.replaceChildren(el('div', { class: 'card' }, el('label', { style: 'margin-top:0' }, 'Название', name), el('label', {}, 'Во сколько', time), el('label', {}, 'По каким дням'), dayBox, el('label', {}, 'Как писать'), selfBox,
+        el('p', { class: 'pre', style: 'margin-top:8px' }, 'Без вопросов придёт заготовка: выручку, жалобы и проверки впишете сами.'), el('label', {}, 'Что спрашивать', voiced(qs, { line: true }))),
+      el('div', { class: 'card' }, el('label', { style: 'margin-top:0' }, 'Меню или список товаров', voiced(menu, { rows: true, side: photoed(menu, 'menu') })),
+        el('label', {}, 'Прошлый отчёт как образец', voiced(sample, { side: photoed(sample, 'sample') })), el('label', {}, 'Условия', voiced(rules))),
+      el('div', { class: 'btns' }, btn('Сохранить', () => !talking() && withBusy(async () => {
+        const x = await post('/api/reports/save', { id: r.id, title: name.value, time: time.value, days: [...days], questions: qs.value.split('\n'), menu: menu.value, sample: sample.value, rules: rules.value, self });
+        if (x.error) { haptic('error'); return toast(x.text); }
+        haptic('success'); toast('Сохранил'); leave(); drawReports(x); scrollTo(0, 0);
+      }), 'primary'), btn('Назад', () => { leave(); drawReports(d); scrollTo(0, 0); }), btn('Удалить', () => ask2(`Удалить «${r.title}» и его историю?`, () => { leave(); act('del', { id: r.id }, 'Удалил'); }), 'danger')));
+      return;
+    }
+    const card = (r) => {
+      const said = el('textarea', { rows: '3', maxlength: '3000', placeholder: r.questions.join('\n'), 'aria-label': 'Как прошёл день' });
+      said.value = reportSay[r.id] || '';
+      said.addEventListener('input', () => { reportSay[r.id] = said.value; });
+      const picks = reportPicks[r.id] || (reportPicks[r.id] = new Set());
+      const chips = el('div', { class: 'chips', style: 'margin-top:10px' });
+      const redraw = () => chips.replaceChildren(...r.offer.map((x) => chipOf(x, picks.has(x), () => { picks.has(x) ? picks.delete(x) : picks.add(x); redraw(); })));
+      redraw();
+      const done = () => { delete reportSay[r.id]; delete reportPicks[r.id]; };
+      const write = (self) => long('write', { id: r.id, said: self ? '' : said.value, picks: self ? [] : [...picks], self }, r.title, done);
+      const l = r.last;
+      return el('div', { class: 'card' }, el('h3', {}, r.title), el('p', { class: 'pre' }, r.when), el('span', { class: 'pill ' + (r.on ? 'live' : 'off'), style: 'margin:8px 0' }, r.on ? (r.self ? 'Пришлю заготовку' : 'Спрошу в чате') : 'На паузе'),
+        l ? el('div', {}, el('b', {}, l.day === d.today ? 'Сегодняшний отчёт' : `Последний: ${l.dayRu}`), el('p', { class: 'out' }, l.text),
+          !l.own || l.gaps ? el('p', { class: 'pre', style: 'margin-top:8px' }, [l.own ? '' : 'Это заготовка: проверьте перед отправкой.', l.gaps ? 'Вместо ___ впишите своё.' : ''].filter(Boolean).join(' ')) : '', el('div', { class: 'btns' }, copyBtn(l.text, 'Отчёт'))) : '',
+        el('div', { style: 'margin-top:14px' }, el('b', {}, l && l.day === d.today ? 'Написать заново' : 'Как прошёл день?'), voiced(said), r.offer.length ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Что выделить:') : '', r.offer.length ? chips : ''),
+        el('div', { class: 'btns' }, btn('Составить отчёт', () => !talking() && (said.value.trim() || picks.size ? write(false) : toast('Напишите пару слов или нажмите «Напиши сам»')), 'primary'), btn('🪄 Напиши сам', () => write(true))),
+        r.week ? el('p', { class: 'pre', style: 'margin-top:12px' }, `За неделю, дней с ответами: ${r.week.days}${r.week.top.length ? `. Упоминали: ${r.week.top.map(([x, n]) => `${x} (${n})`).join(', ')}` : ''}${r.week.sums ? `. Выручка: ${rub(r.week.sum)}` : ''}`) : '',
+        el('div', { class: 'btns' }, btn('⚙️ Настроить', () => { reportEdit = r.id; drawReports(d); scrollTo(0, 0); }), btn(r.on ? 'На паузу' : 'Включить', () => act('on', { id: r.id, on: !r.on }, r.on ? 'Поставил на паузу' : 'Включил'))));
+    };
+    const parts = d.list.map(card);
+    if (d.list.length < d.max) {
+      const t = el('textarea', { rows: '3', maxlength: '2500', placeholder: 'Я менеджер ресторана. Каждый день в 22:00 отчёт о закрытии смены: что понравилось гостям, выручка, жалобы', 'aria-label': 'Какой нужен отчёт' });
+      parts.push(el('div', { class: 'card' }, el('h3', {}, d.list.length ? 'Ещё один отчёт' : 'Какой нужен отчёт?'), el('p', { class: 'pre' }, 'Напишите, кем работаете, что должно быть в отчёте и во сколько. Потом добавите меню и образец.'), voiced(t),
+        el('div', { class: 'btns' }, btn('Создать', () => !talking() && (t.value.trim().length < 8 ? toast('Напишите пару слов об отчёте') : long('create', { text: t.value }, 'Настраиваю отчёт', (r) => { reportEdit = r.list.at(-1).id; })), 'primary'))));
+    }
+    parts.push(el('p', { class: 'pre', style: 'margin:10px 4px' }, 'Начальнику ничего не отправляю: готовый текст пересылаете вы.'));
+    body.replaceChildren(...parts);
+  }
+  const CARE = { family: { title: 'Защита близких', draw: drawFamily }, cases: { title: 'Дожму за вас', draw: drawCases }, promises: { title: 'Кто что обещал', draw: drawPromises }, reports: { title: 'Отчёты', draw: drawReports } };
 
   // ---------- «Моё дело» ----------
   let taskOpen = null;
@@ -6722,7 +6887,7 @@
   // ---------- разговор голосом: слушаем, понимаем, отвечаем вслух и открываем экраны ----------
   // Экраны, которые можно открыть словами. Названия узнаёт сервер (src/voice.js), без ИИ
   const GO = { home: () => home(), menu: () => openMenu(), calendar: () => openCalendar(), auto: () => openAuto(), requests: () => openRequests(), account: () => openAccount(), plans: () => openPlans(), money: () => openMoney(), goals: () => openGoals(),
-    venture: () => openVenture(), market: () => openMarket(), family: () => openCare('family'), cases: () => openCare('cases'), promises: () => openCare('promises'), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
+    venture: () => openVenture(), market: () => openMarket(), family: () => openCare('family'), cases: () => openCare('cases'), promises: () => openCare('promises'), reports: () => openCare('reports'), sport: () => openSport(), food: () => openFood(), business: () => openBusiness(), crm: () => openCrm(), personal: () => openPersonal(), support: () => openSupport(), outside: () => openOutside(), links: () => openLinks() };
   const VOX = { listen: ['Слушаю…', 'Например: «Открой планы» или «Запиши кофе 250»'], think: ['Думаю…', ''], speak: ['Отвечаю', ''], idle: ['Пауза', 'Нажмите на круг и говорите'] };
   let vox = null; // { ctx, stream, turn, state }: turn растёт с каждым шагом, устаревшие шаги сами заканчиваются
   function voxShow(state, text) {
