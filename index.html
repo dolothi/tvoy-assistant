@@ -6226,6 +6226,7 @@
       reportWait = false;
       if (r.error) { if (screen === 'reports') drawReports(d); return r.code === 'subscribe' ? ask2(`${r.text} Посмотреть тарифы?`, () => openPlans()) : toast(r.text); }
       haptic('success'); if (after) after(r);
+      if (r.sent) toast('Готово. Файл отправил в чат с ботом');
       if (screen === 'reports') { drawReports(r); scrollTo(0, 0); }
     };
     const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -6240,27 +6241,29 @@
       const sample = area('Образец', r.sample, 2500, 'Вставьте один из прошлых отчётов');
       const rules = area('Условия', r.rules, 1000, 'Указывай, кто был в смене. Коротко, до 10 строк');
       const days = new Set(r.days);
-      let self = r.self;
-      const dayBox = el('div', { class: 'chips', style: 'margin-top:8px' }), selfBox = el('div', { class: 'chips', style: 'margin-top:8px' });
+      let self = r.self, file = r.file;
+      const dayBox = el('div', { class: 'chips', style: 'margin-top:8px' }), selfBox = el('div', { class: 'chips', style: 'margin-top:8px' }), fileBox = el('div', { class: 'chips', style: 'margin-top:8px' });
       const redraw = () => {
         dayBox.replaceChildren(...DAYS.map((x, i) => chipOf(x, days.has(i + 1), () => { days.has(i + 1) ? days.delete(i + 1) : days.add(i + 1); redraw(); })));
         selfBox.replaceChildren(chipOf('Сначала спрашивать', !self, () => { self = false; redraw(); }), chipOf('Писать без вопросов', self, () => { self = true; redraw(); }));
+        fileBox.replaceChildren(chipOf('Текстом', !file, () => { file = false; redraw(); }), chipOf('Файлом Word', file, () => { file = true; redraw(); }));
       };
       redraw();
       const leave = () => { reportEdit = null; };
       body.replaceChildren(el('div', { class: 'card' }, el('label', { style: 'margin-top:0' }, 'Название', name), el('label', {}, 'Во сколько', time), el('label', {}, 'По каким дням'), dayBox, el('label', {}, 'Как писать'), selfBox,
-        el('p', { class: 'pre', style: 'margin-top:8px' }, 'Без вопросов придёт заготовка: выручку, жалобы и проверки впишете сами.'), el('label', {}, 'Что спрашивать', voiced(qs, { line: true }))),
+        el('p', { class: 'pre', style: 'margin-top:8px' }, 'Спрошу — из ваших слов сам заполню весь отчёт. Без вопросов придёт заготовка: назовёте цифры, и я их впишу.'), el('label', {}, 'Как присылать готовый отчёт'), fileBox, el('label', {}, 'Что спрашивать', voiced(qs, { line: true }))),
       el('div', { class: 'card' }, el('label', { style: 'margin-top:0' }, 'Меню или список товаров', voiced(menu, { rows: true, side: photoed(menu, 'menu') })),
         el('label', {}, 'Прошлый отчёт как образец', voiced(sample, { side: photoed(sample, 'sample') })), el('label', {}, 'Условия', voiced(rules))),
       el('div', { class: 'btns' }, btn('Сохранить', () => !talking() && withBusy(async () => {
-        const x = await post('/api/reports/save', { id: r.id, title: name.value, time: time.value, days: [...days], questions: qs.value.split('\n'), menu: menu.value, sample: sample.value, rules: rules.value, self });
+        const x = await post('/api/reports/save', { id: r.id, title: name.value, time: time.value, days: [...days], questions: qs.value.split('\n'), menu: menu.value, sample: sample.value, rules: rules.value, self, file });
         if (x.error) { haptic('error'); return toast(x.text); }
         haptic('success'); toast('Сохранил'); leave(); drawReports(x); scrollTo(0, 0);
       }), 'primary'), btn('Назад', () => { leave(); drawReports(d); scrollTo(0, 0); }), btn('Удалить', () => ask2(`Удалить «${r.title}» и его историю?`, () => { leave(); act('del', { id: r.id }, 'Удалил'); }), 'danger')));
       return;
     }
     const card = (r) => {
-      const said = el('textarea', { rows: '3', maxlength: '3000', placeholder: r.questions.join('\n'), 'aria-label': 'Как прошёл день' });
+      const lack = !!(r.last && r.last.day === d.today && r.last.lack.length);
+      const said = el('textarea', { rows: '3', maxlength: '3000', placeholder: lack ? 'Например: гостей 84, выручка 212 тысяч, жалоб не было' : r.questions.join('\n'), 'aria-label': 'Как прошёл день' });
       said.value = reportSay[r.id] || '';
       said.addEventListener('input', () => { reportSay[r.id] = said.value; });
       const picks = reportPicks[r.id] || (reportPicks[r.id] = new Set());
@@ -6272,9 +6275,9 @@
       const l = r.last;
       return el('div', { class: 'card' }, el('h3', {}, r.title), el('p', { class: 'pre' }, r.when), el('span', { class: 'pill ' + (r.on ? 'live' : 'off'), style: 'margin:8px 0' }, r.on ? (r.self ? 'Пришлю заготовку' : 'Спрошу в чате') : 'На паузе'),
         l ? el('div', {}, el('b', {}, l.day === d.today ? 'Сегодняшний отчёт' : `Последний: ${l.dayRu}`), el('p', { class: 'out' }, l.text),
-          !l.own || l.gaps ? el('p', { class: 'pre', style: 'margin-top:8px' }, [l.own ? '' : 'Это заготовка: проверьте перед отправкой.', l.gaps ? 'Вместо ___ впишите своё.' : ''].filter(Boolean).join(' ')) : '', el('div', { class: 'btns' }, copyBtn(l.text, 'Отчёт'))) : '',
-        el('div', { style: 'margin-top:14px' }, el('b', {}, l && l.day === d.today ? 'Написать заново' : 'Как прошёл день?'), voiced(said), r.offer.length ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Что выделить:') : '', r.offer.length ? chips : ''),
-        el('div', { class: 'btns' }, btn('Составить отчёт', () => !talking() && (said.value.trim() || picks.size ? write(false) : toast('Напишите пару слов или нажмите «Напиши сам»')), 'primary'), btn('🪄 Напиши сам', () => write(true))),
+          l.own ? '' : el('p', { class: 'pre', style: 'margin-top:8px' }, 'Это заготовка: проверьте перед отправкой.'), el('div', { class: 'btns' }, copyBtn(l.text, 'Отчёт'), btn('📄 Файлом в чат', () => withBusy(async () => { const x = await post('/api/reports/file', { id: r.id }); toast(x.text); })))) : '',
+        el('div', { style: 'margin-top:14px' }, el('b', {}, lack ? 'Не хватает сведений' : l && l.day === d.today ? 'Написать заново' : 'Как прошёл день?'), lack ? el('p', { class: 'pre', style: 'margin-top:6px' }, `Скажите или напишите, и я сам впишу: ${l.lack.join(', ')}.`) : '', voiced(said), r.offer.length ? el('p', { class: 'pre', style: 'margin-top:10px' }, 'Что выделить:') : '', r.offer.length ? chips : ''),
+        el('div', { class: 'btns' }, lack ? btn('Вписать в отчёт', () => !talking() && (said.value.trim() ? long('write', { id: r.id, said: said.value, into: true }, r.title, done) : toast('Скажите или напишите, чего не хватает')), 'primary') : '', btn(lack ? 'Заново' : 'Составить отчёт', () => !talking() && (said.value.trim() || picks.size ? write(false) : toast('Напишите пару слов или нажмите «Напиши сам»')), lack ? '' : 'primary'), btn('🪄 Напиши сам', () => write(true))),
         r.week ? el('p', { class: 'pre', style: 'margin-top:12px' }, `За неделю, дней с ответами: ${r.week.days}${r.week.top.length ? `. Упоминали: ${r.week.top.map(([x, n]) => `${x} (${n})`).join(', ')}` : ''}${r.week.sums ? `. Выручка: ${rub(r.week.sum)}` : ''}`) : '',
         el('div', { class: 'btns' }, btn('⚙️ Настроить', () => { reportEdit = r.id; drawReports(d); scrollTo(0, 0); }), btn(r.on ? 'На паузу' : 'Включить', () => act('on', { id: r.id, on: !r.on }, r.on ? 'Поставил на паузу' : 'Включил'))));
     };
