@@ -5495,7 +5495,7 @@
           el('button', { class: 'btn primary', type: 'button', onclick: () => { haptic(); tg ? tg.openTelegramLink(shareUrl) : openUrl(shareUrl); } }, '📤 Пригласить друга'),
           copyBtn(iv.link, 'Ссылка', 'Копировать ссылку'))));
     }
-    parts.push(lookCard());
+    parts.push(lookCard(), mannerCard());
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openOutside(); } }, '📲 Без Telegram: иконка, Siri, календарь'));
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: () => { haptic(); openLinks(); } }, '🔌 Подключения: календари, магазины'));
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-top:10px', onclick: openSupport }, '🛟 Сообщить о проблеме'));
@@ -5515,6 +5515,23 @@
       card.querySelectorAll('.theme')[key === 'mode' ? 0 : 1].children[list.findIndex((x) => x[0] === id)].focus({ preventScroll: true });
     } }, el('i', { style: `background:${paint}`, 'aria-hidden': 'true' }), name)));
     const draw = () => card.replaceChildren(el('h3', {}, '🎨 Оформление'), row('Светлая или тёмная', LIGHTS, 'mode'), row('Цвет', COLORS, 'color'));
+    draw();
+    return card;
+  }
+
+  // Мат по желанию: хранит сервер, поэтому работает и в Telegram, и в разговоре голосом
+  function mannerCard() {
+    const card = el('div', { class: 'card', id: 'mannerCard' });
+    const pick = (on) => async () => {
+      if (!!me.swear === on) return;
+      const r = await post('/api/manner', { swear: on }).catch(() => null);
+      if (r && r.error === 'consent') return showConsent(async () => { await pick(on)(); openAccount(); });
+      if (!r || !r.ok) return toast((r && r.text) || 'Не получилось сохранить');
+      me.swear = r.swear; draw(); toast(on ? 'Отвечаю с матом' : 'Отвечаю без мата');
+    };
+    const draw = () => card.replaceChildren(el('h3', {}, '💬 Как с вами говорить'),
+      el('div', { class: 'chips' }, chipOf('Обычно', !me.swear, pick(false)), chipOf('С матом 18+', !!me.swear, pick(true))),
+      el('small', { class: 'lbl', style: 'margin-top:8px' }, me.swear ? 'Ругаюсь в чате и голосом, но никого не оскорбляю. Тексты для других, беда и здоровье — без мата.' : 'Можно включить и словами: «отвечай матом».'));
     draw();
     return card;
   }
@@ -7419,7 +7436,7 @@
     show('pgroup');
     drawGroup();
   }
-  const groupBody = () => ({ id: mg.id, title: mg.title, mode: mg.mode, how: mg.how, can: mg.can, call: mg.call, facts: mg.facts, label: mg.label, meet: mg.meet, hold: mg.hold !== false, tasks: mg.tasks !== false });
+  const groupBody = () => ({ id: mg.id, title: mg.title, mode: mg.mode, how: mg.how, can: mg.can, call: mg.call, facts: mg.facts, label: mg.label, meet: mg.meet, hold: mg.hold !== false, tasks: mg.tasks !== false, swear: !!mg.swear });
   async function keepGroup(done) {
     if (!mg.title.trim()) { toast('Назовите блок'); return null; }
     const r = await myDo('group', groupBody(), done);
@@ -7446,6 +7463,8 @@
           el('small', { class: 'lbl', style: 'margin-top:8px' }, g.hold !== false ? 'Отвечу всегда: коротко пошучу и скажу, что вы скоро ответите. О беде и деньгах — без шуток.' : 'Собеседник ответа не увидит, пока не напишете вы.')),
         el('div', { class: 'card' }, el('h3', {}, 'Просьбы'), el('div', { class: 'chips' }, ...[[true, 'Выполнять в чате'], [false, 'Передавать мне']].map(([k, t]) => chipOf(t, (g.tasks !== false) === k, () => { g.tasks = k; drawGroup(); }))),
           el('small', { class: 'lbl', style: 'margin-top:8px' }, g.tasks !== false ? 'Поправлю присланный Word или Excel, сделаю файл или картинку, найду товар, место или билеты. Тратятся ваши задачи: до 5 в день на человека, до 10 на всех. Ваши планы и данные им не видны.' : 'Просьбу сделать файл, картинку или найти что-то пришлю вам.')),
+        el('div', { class: 'card' }, el('h3', {}, 'Мат'), el('div', { class: 'chips' }, ...[[false, 'Как пишу я сам'], [true, 'Можно матом']].map(([k, t]) => chipOf(t, !!g.swear === k, () => { g.swear = k; drawGroup(); }))),
+          el('small', { class: 'lbl', style: 'margin-top:8px' }, g.swear ? 'Матерюсь по-дружески, никого не оскорбляю. На грустное — без мата. Не включайте для детей и работы.' : 'Держусь вашей обычной манеры.')),
         el('div', { class: 'card' }, el('h3', {}, 'Представляться ассистентом'), el('div', { class: 'chips' }, ...[['ask', 'Только если спросят'], ['first', 'В начале разговора'], ['never', 'Никогда']].map(([k, t]) => chipOf(t, g.label === k, () => { g.label = k; drawGroup(); }))),
           el('small', { class: 'lbl', style: 'margin-top:8px' }, { ask: `Отвечаю сразу по делу. Спросят «ты кто?» — скажу: «${my.hello || my.helloNow}»`, first: `Раз в сутки начну так: «${my.hello || my.helloNow}»`, never: 'Отвечаю по делу. Спросят «это ты?» — не отвечу прямо и позову вас.' }[g.label])));
       parts.push(el('div', { class: 'card addplan' }, el('h3', {}, 'Как общаться'),
@@ -7834,7 +7853,7 @@
     }, 5000);
   }
 
-  const styleDraft = (s) => ({ tone: '', own: '', you: '', emoji: '', brackets: false, when: 'once', ...(s || {}), say: ((s && s.say) || []).join('\n') });
+  const styleDraft = (s) => ({ tone: '', own: '', you: '', emoji: '', brackets: false, swear: false, when: 'once', ...(s || {}), say: ((s && s.say) || []).join('\n') });
   function openBizEdit(at) {
     const p = biz && biz.profile;
     if (!bizDraft) {
@@ -7940,7 +7959,7 @@
         el('div', { style: 'margin-top:12px' }, el('small', { class: 'lbl' }, 'Свой стиль — любыми словами'), text('textarea', s, 'own', { rows: '3', maxlength: '400', placeholder: 'Как капитан корабля: «полный вперёд», «есть, капитан». Коротко и бодро', 'aria-label': 'Свой стиль' })),
         pick('Обращение', 'you', [['vy', 'На «вы»'], ['ty', 'На «ты»']]),
         pick('Смайлики', 'emoji', [['no', 'Без них'], ['some', 'Немного'], ['many', 'Много']]),
-        el('div', { style: 'margin-top:12px' }, el('div', { class: 'chips' }, chipOf('Скобочки )', s.brackets, () => { s.brackets = !s.brackets; drawStyle(); }))),
+        el('div', { style: 'margin-top:12px' }, el('div', { class: 'chips' }, chipOf('Скобочки )', s.brackets, () => { s.brackets = !s.brackets; drawStyle(); }), chipOf('Можно матом', s.swear, () => { s.swear = !s.swear; drawStyle(); })), ...(s.swear ? [el('small', { class: 'lbl', style: 'margin-top:8px' }, 'Мат увидят все клиенты, кому-то он не понравится. Оскорблений не будет, на жалобы и беду — без мата.')] : [])),
         el('div', { style: 'margin-top:12px' }, el('small', { class: 'lbl' }, 'Слова, которые говорить обязательно, — каждая фраза с новой строки, до пяти'), text('textarea', s, 'say', { rows: '2', maxlength: '640', placeholder: 'Мир вашему дому\nХорошего дня', 'aria-label': 'Обязательные слова' })),
         el('div', { style: 'margin-top:8px' }, el('div', { class: 'chips' }, ...[['once', 'Раз за разговор'], ['always', 'В каждом ответе']].map(([k, t]) => chipOf(t, s.when === k, () => { s.when = k; drawStyle(); })))));
     };
