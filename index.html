@@ -4154,7 +4154,8 @@
   .svc { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
   .day { display: flex; align-items: center; gap: 8px; min-height: 50px; margin-bottom: 8px; }
   .day .chip { flex: none; width: 54px; padding: 8px 0; text-align: center; }
-  .day input { min-width: 0; flex: 1; padding: 10px; min-height: 46px; }
+  .day input { min-width: 0; flex: 1; padding: 10px 6px; min-height: 46px; text-align: center; position: relative; }
+  .day input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; } /* часики закрывали цифры; нажатие на поле открывает выбор */
   .day span { color: var(--hint); font-size: 14px; }
   #biztest { padding-bottom: 96px; }
   .msg { width: fit-content; max-width: 84%; margin-bottom: 8px; padding: 10px 14px; border-radius: 18px; white-space: pre-wrap; word-break: break-word; font-size: 15px; scroll-margin-bottom: 170px; }
@@ -7413,6 +7414,8 @@
   // ---------- бизнес-ассистент: настройка, проверка, оплата, подключение и записи ----------
   let biz = null, bizWho = null, bizDraft = null, bizPoll = null, payFrom = 'plans';
   const DAY_NAMES = [[1, 'Пн'], [2, 'Вт'], [3, 'Ср'], [4, 'Чт'], [5, 'Пт'], [6, 'Сб'], [0, 'Вс']];
+  // Часы дня для формы: 00:00–24:00 — круглосуточно, а «до 24:00» поле времени показывает как 00:00
+  const dayOf = (h) => { const all = !!h && h[0] === '00:00' && h[1] === '24:00'; return { on: !!h, all, from: h && !all ? h[0] : '10:00', to: h && !all ? (h[1] === '24:00' ? '00:00' : h[1]) : '20:00' }; };
   const DURATIONS = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 480];
   const durText = (m) => [Math.floor(m / 60) ? `${Math.floor(m / 60)} ч` : '', m % 60 ? `${m % 60} мин` : ''].filter(Boolean).join(' ');
   const btn = (text, onclick, cls = '') => el('button', { class: 'btn ' + cls, type: 'button', onclick: () => { haptic(); onclick(); } }, text);
@@ -7998,7 +8001,7 @@
     // Чего нет
     const term = el('input', { type: 'text', maxlength: '60', placeholder: 'до 15 рабочих дней', 'aria-label': 'Срок под заказ', onchange: () => act({ act: 'opts', term: term.value }) });
     term.value = d.term;
-    const rule = el('div', { class: 'card' }, el('h3', {}, 'Если вещи нет'), chips([['no', 'Нет в наличии'], ['order', 'Можно под заказ']], (k) => d.zero === k, (k) => { d.zero = k; act({ act: 'opts', zero: k }); }),
+    const rule = el('div', { class: 'card' }, el('h3', {}, 'Когда вещь закончилась'), chips([['order', 'Предлагать под заказ'], ['no', 'Говорить, что нет']], (k) => d.zero === k, (k) => { d.zero = k; act({ act: 'opts', zero: k }); }),
       el('div', { class: 'field', style: 'margin-top:12px' }, el('label', {}, 'Срок под заказ'), term, el('small', {}, 'Назову его клиенту. Не указан — скажу просто «под заказ».')));
     // Таблица одного товара
     const table = (g) => {
@@ -8022,7 +8025,7 @@
         const st = el('select', { 'aria-label': `Наличие: ${label}`, onchange: () => { r.st = st.value || null; if (r.st !== 'yes') { r.q = r.st === 'no' ? 0 : null; q.value = r.st === 'no' ? '0' : ''; } else if (!r.q) { r.q = null; q.value = ''; } keep(); } }, el('option', { value: '' }, 'Не знаю'), ...Object.entries(ST).map(([k, t]) => el('option', { value: k }, t)));
         st.value = r.st || '';
         if (linked) { q.disabled = true; st.disabled = true; }
-        return el('div', { class: 'stkrow' }, el('b', {}, label), q, st);
+        return el('div', { class: 'stkrow' }, el('b', {}, label, r.h ? el('small', { class: 'pre', style: 'display:block;font-weight:400' }, `в заказах: ${r.h}`) : ''), q, st);
       };
       const fill = () => body.replaceChildren(...rows.map(line));
       fill();
@@ -8054,7 +8057,7 @@
       ...(d.found > d.goods.length ? [el('p', { class: 'pre', style: 'margin:10px 4px' }, `Показаны первые ${d.goods.length} из ${d.found}. Остальные найдёт поиск, а все сразу удобнее заполнить в готовой таблице.`)] : []),
       ...(!linked && d.known < d.total ? [el('div', { class: 'btns' }, btn('Остальное есть', () => ask2(`Отметить остальные товары (${d.total - d.known}) как «есть в наличии»?`, () => act({ act: 'all', st: 'yes' }))), btn('Остальное под заказ', () => ask2(`Отметить остальные товары (${d.total - d.known}) как «под заказ»?`, () => act({ act: 'all', st: 'order' }))))] : []),
       ...(d.known && !linked ? [btn('Стереть наличие', () => ask2('Стереть всё наличие? Товары останутся.', () => act({ act: 'clear' })), 'wide danger')] : []),
-      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Точное число клиенту не говорю, только «есть», «под заказ» или «нет». Продали вещь — поменяйте остаток: сам я его не списываю.'));
+      el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Точное число клиенту не говорю, только «есть», «под заказ» или «нет». Собрал заказ — откладываю вещь, «Продано» — списываю, «Отменён» — возвращаю.'));
   }
   async function openCrm() {
     show('crm');
@@ -8334,7 +8337,7 @@
       bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', order: p ? p.order || '' : '', all: '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n'), style: styleDraft(p && p.script && p.script.style) }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, review: p && p.review ? 1 : 0, back: p ? p.back : 45, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
         services: p && p.services.length ? p.services.map((s) => ({ ...s, price: String(s.price) })) : [{ name: '', price: '', from: false, min: 60 }],
         kind: p ? p.kind : 'service', links: p && p.links.length ? p.links.map((l) => ({ ...l })) : [{ title: '', url: '' }],
-        hours: Object.fromEntries(DAY_NAMES.map(([d]) => { const h = p && Object.keys(p.hours).length ? p.hours[d] : [1, 2, 3, 4, 5].includes(d) ? ['10:00', '20:00'] : null; return [d, { on: !!h, from: h ? h[0] : '10:00', to: h ? h[1] : '20:00' }]; })) };
+        hours: Object.fromEntries(DAY_NAMES.map(([d]) => { const h = p && Object.keys(p.hours).length ? p.hours[d] : [1, 2, 3, 4, 5].includes(d) ? ['10:00', '20:00'] : null; return [d, dayOf(h)]; })) };
     }
     const d = bizDraft;
     const types = biz.types || [];
@@ -8376,10 +8379,15 @@
       ...(d.links.length < 5 ? [btn('＋ Ещё ссылка', () => { d.links.push({ title: '', url: '' }); drawLinks(); linkBox.querySelectorAll('.svc:last-of-type input')[0]?.focus(); }, 'wide')] : []));
     drawLinks();
     const days = el('div', {});
-    const drawDays = () => days.replaceChildren(...DAY_NAMES.map(([n, t]) => { const h = d.hours[n];
+    const drawDays = () => { const all = DAY_NAMES.every(([n]) => d.hours[n].on && d.hours[n].all); days.replaceChildren(
+      el('button', { class: 'chip' + (all ? ' on' : ''), type: 'button', style: 'width:100%;min-height:46px;margin-bottom:10px', 'aria-pressed': String(all), onclick: () => { haptic(); // второе нажатие возвращает прежние дни и часы
+        if (all) DAY_NAMES.forEach(([n]) => { const h = d.hours[n]; h.all = false; h.on = h.was ?? ![0, 6].includes(Number(n)); });
+        else DAY_NAMES.forEach(([n]) => { const h = d.hours[n]; h.was = h.on; h.on = h.all = true; });
+        drawDays(); } }, 'Круглосуточно, без выходных'), ...DAY_NAMES.map(([n, t]) => { const h = d.hours[n];
       return el('div', { class: 'day' }, el('button', { class: 'chip' + (h.on ? ' on' : ''), type: 'button', 'aria-pressed': String(h.on), onclick: () => { haptic(); h.on = !h.on; drawDays(); } }, t),
-        ...(h.on ? [text('input', h, 'from', { type: 'time', 'aria-label': `${t}: с` }), el('span', {}, '–'), text('input', h, 'to', { type: 'time', 'aria-label': `${t}: до` })] : [el('span', {}, 'выходной')])); }),
-      btn('Часы первого дня — на все рабочие', () => { const f = DAY_NAMES.map(([n]) => d.hours[n]).find((h) => h.on); if (f) Object.values(d.hours).forEach((h) => { if (h.on) { h.from = f.from; h.to = f.to; } }); drawDays(); }, 'wide'));
+        ...(!h.on ? [el('span', {}, 'выходной')] : [...(h.all ? [el('span', { style: 'flex:1' }, 'круглосуточно')] : [text('input', h, 'from', { type: 'time', 'aria-label': `${t}: с` }), el('span', {}, '–'), text('input', h, 'to', { type: 'time', 'aria-label': `${t}: до` })]),
+          el('button', { class: 'chip' + (h.all ? ' on' : ''), type: 'button', 'aria-pressed': String(!!h.all), 'aria-label': `${t}: круглосуточно`, onclick: () => { haptic(); h.all = !h.all; drawDays(); } }, '24 ч')])); }),
+      btn('Часы первого дня — на все рабочие', () => { const f = DAY_NAMES.map(([n]) => d.hours[n]).find((h) => h.on); if (f) Object.values(d.hours).forEach((h) => { if (h.on) { h.from = f.from; h.to = f.to; h.all = f.all; } }); drawDays(); }, 'wide')); };
     drawDays();
     const rest = el('div', {});
     const drawRest = () => rest.replaceChildren(el('div', { class: 'day' }, el('button', { style: 'width:auto;padding:8px 10px', class: 'chip' + (d.rest.on ? ' on' : ''), type: 'button', 'aria-pressed': String(d.rest.on), onclick: () => { haptic(); d.rest.on = !d.rest.on; drawRest(); } }, 'Перерыв'),
@@ -8485,7 +8493,7 @@
       if (f.never) d.script.never = (swap || !d.script.never.trim() ? f.never : `${d.script.never}, ${f.never}`).slice(0, 400);
       if (f.style) { d.script.style.own = f.style; if (/(?:^|[^а-яё])на\s+[«"]?ты(?![а-яё])/i.test(f.style)) d.script.style.you = 'ty'; else if (/(?:^|[^а-яё])на\s+[«"]?вы(?![а-яё])/i.test(f.style)) d.script.style.you = 'vy'; }
       if (f.pay) d.pay = f.pay;
-      if (f.hours && !shop()) { d.said = true; DAY_NAMES.forEach(([n]) => { const h = f.hours[n]; Object.assign(d.hours[n], h ? { on: true, from: h[0], to: h[1] } : { on: false }); }); }
+      if (f.hours && !shop()) { d.said = true; DAY_NAMES.forEach(([n]) => { const h = f.hours[n]; Object.assign(d.hours[n], h ? dayOf(h) : { on: false }); }); }
       drawServices(); drawLinks(); drawDays(); drawScript(); drawStyle();
     };
     const send = (words, swap) => withBusy(async () => {
@@ -8567,7 +8575,7 @@
       if (d.all.trim().length > 4) { round = 1; return send(d.all, mode() === 'swap'); }
       if (asks.some((q) => q.a.trim())) return send(asks.filter((q) => q.a.trim()).map((q) => `Вопрос: ${q.q}\nОтвет: ${q.a.trim()}`).join('\n\n'), false);
       return withBusy(async () => {
-      const hours = Object.fromEntries(Object.entries(d.hours).filter(([, h]) => h.on).map(([n, h]) => [n, [h.from, h.to]]));
+      const hours = Object.fromEntries(Object.entries(d.hours).filter(([, h]) => h.on).map(([n, h]) => [n, h.all ? ['00:00', '24:00'] : [h.from, h.to]]));
       const first = !biz.ready;
       const r = await post('/api/business', { type: d.type, pay: d.pay, links: d.links, name: d.name, info: d.info, pitch: d.pitch, offer: d.offer, ...(shop() ? { order: d.order } : {}), script: d.script, follow: d.follow, tz: d.tz, ...(shop() ? {} : { hours, ask: d.ask, buffer: d.buffer, lead: d.lead, staff: d.staff, remind: d.remind, review: d.review, back: d.back, masters: d.masters.filter((m) => m.name.trim() || m.hours.trim() || m.id), rest: d.rest.on ? [d.rest.from, d.rest.to] : null }), services: d.services.filter((s, i) => s.name.trim() || s.price || (i === 0 && !shop())), accept: true });
       if (r.error) { haptic('error'); if (!full) { full = true; draw(); } return say(r.text); }
