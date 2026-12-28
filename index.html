@@ -7888,7 +7888,7 @@
     }
     parts.push(el('button', { class: 'btn wide', type: 'button', style: 'margin-bottom:10px', onclick: () => { haptic(); openBizTest(); } }, '🧪 Проверить: написать как клиент'));
     if (!biz.profile.pitch && !biz.profile.offer) parts.push(el('div', { class: 'paynote', style: 'margin-bottom:10px' }, el('p', {}, 'Ассистенту нечем убеждать клиентов. Расскажите, почему выбирают вас, и добавьте акцию — он назовёт их вместе с ценой.'), el('div', { class: 'btns' }, btn('Добавить', () => openBizEdit()))));
-    parts.push(el('button', { class: 'card hero2 blue go', type: 'button', onclick: () => { haptic(); openCrm(); } }, el('b', {}, '📊 Выручка и клиенты'), el('small', {}, shop ? 'Оплаты, постоянные покупатели, заметки' : 'Сколько написали, записались и вернулись, карточки и заметки')));
+    parts.push(el('button', { class: 'card hero2 blue go', type: 'button', onclick: () => { haptic(); openCrm(); } }, el('b', {}, '📊 Выручка и клиенты'), el('small', {}, shop ? 'Продажи за день, сводка менеджеру, покупатели' : 'Сколько написали, записались и вернулись, карточки и заметки')));
     if (shop) parts.push(el('button', { class: 'card hero2 blue go', type: 'button', onclick: () => { haptic(); openStock(); } }, el('b', {}, '📦 Товары и наличие'), el('small', {}, 'Впишите остатки или дайте таблицу: отвечу, что есть, а что под заказ')));
     const waiting = (biz.clients || []).filter((c) => c.wait).length;
     if (biz.clients && biz.clients.length) parts.push(el('h2', {}, waiting ? `Клиенты · ждут вас ${waiting}` : 'Клиенты'), clientsCard());
@@ -8121,9 +8121,45 @@
     const drawChips = () => chips.replaceChildren(...kinds.map(([k, t]) => chipOf(t, crmPick === k, () => { crmPick = k; drawChips(); drawList(); })));
     if (!kinds.some(([k]) => k === crmPick)) crmPick = 'all';
     drawChips(); drawList();
-    body.replaceChildren(hero, chart, funnel, el('div', { class: 'card' }, el('h3', {}, 'Клиенты'), d.total > 5 ? find : '', d.total ? chips : '', list),
+    body.replaceChildren(hero, d.shop ? salesCard() : '', chart, funnel, el('div', { class: 'card' }, el('h3', {}, 'Клиенты'), d.total > 5 ? find : '', d.total ? chips : '', list),
       d.total ? el('div', { class: 'btns' }, btn('📥 Выгрузить в Excel', () => bizDo('/api/business/export', {}))) : '',
       el('p', { class: 'pre', style: 'margin:14px 4px 0' }, 'Считаю по записям и подтверждённым оплатам за последние 12 месяцев. Заметки и шаги видите только вы.'));
+  }
+
+  // Продажи магазина: сегодня, ждут подтверждения, кому и во сколько уходит сводка
+  function salesCard() {
+    const box = el('div', {}, el('div', { class: 'card' }, el('p', { class: 'pre' }, 'Загружаю продажи…')));
+    let d = null, link = '', form = false;
+    const act = (body, then) => withBusy(async () => {
+      const r = await post('/api/business/sales', body);
+      if (r.error && !r.ok) return say(r.text);
+      haptic('success'); d = r; if (r.text) toast(r.text); if (then) then(r);
+      draw();
+      if (['sold', 'off', 'add'].includes(body.act) && screen === 'crm') openCrm(); // выручка наверху считается заново
+    });
+    const row = (s, btns) => el('div', { class: 'line' }, el('div', { class: 'row2' }, el('span', { style: 'overflow-wrap:anywhere' }, s.title), el('b', {}, s.sum ? rub(s.sum) : 'без цены')), el('small', {}, `${s.day}, ${s.when.slice(11, 16)}`), btns.length ? el('div', { class: 'btns' }, ...btns) : '');
+    const draw = () => {
+      const name = field('Что продали', { maxlength: '120' }), size = field('Размер', { maxlength: '20' }), qty = field('Штук', { inputmode: 'numeric', maxlength: '4' }), price = field('Цена за штуку, ₽', { inputmode: 'numeric', maxlength: '9' });
+      const num = (x) => x.value.replace(/\D/g, '');
+      const hour = el('select', { 'aria-label': 'Во сколько присылать', onchange: () => act({ act: 'opts', hour: Number(hour.value) }) }, ...Array.from({ length: 16 }, (_, i) => el('option', { value: String(i + 8) }, `${i + 8}:00`)));
+      hour.value = String(d.hour);
+      box.replaceChildren(
+        el('div', { class: 'card' }, el('h3', {}, `Продажи сегодня: ${d.count} шт.${d.sum ? `, ${rub(d.sum)}` : ''}`),
+          d.sold.length ? el('div', { class: 'lines' }, ...d.sold.map((s) => row(s, s.fixed ? [] : [btn('Это не продажа', () => act({ act: 'off', id: s.id }))]))) : el('p', { class: 'pre' }, 'Пока ничего. Продажа появится, когда вы нажмёте «Продано» под заказом или подтвердите оплату.'),
+          form ? el('div', { style: 'margin-top:12px;display:grid;gap:8px' }, name, el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, size, qty), price, el('small', { class: 'pre' }, 'Цену можно не писать: возьму из ваших товаров.'),
+            el('div', { class: 'btns' }, btn('Записать', () => act({ act: 'add', name: name.value, size: size.value, qty: num(qty), price: num(price) }, () => { form = false; }), 'primary'), btn('Отмена', () => { form = false; draw(); })))
+            : el('div', { class: 'btns' }, btn('＋ Продали не в переписке', () => { form = true; draw(); }))),
+        d.wait.length ? el('div', { class: 'card' }, el('h3', {}, `Ждут подтверждения: ${d.wait.length}`), el('div', { class: 'lines' }, ...d.wait.map((s) => row(s, [btn('Продано', () => act({ act: 'sold', id: s.id }), 'primary'), btn('Отменён', () => act({ act: 'off', id: s.id }))])))) : '',
+        el('div', { class: 'card' }, el('h3', {}, 'Сводка каждый день'), el('p', { class: 'pre' }, 'Что продано, сколько и на какую сумму, с таблицей Excel. Имён и телефонов покупателей в ней нет.'),
+          el('div', { class: 'chips', style: 'margin:10px 0' }, chipOf('Присылать', d.enabled, () => act({ act: 'opts', enabled: true })), chipOf('Не присылать', !d.enabled, () => act({ act: 'opts', enabled: false }))),
+          d.enabled ? el('div', { class: 'row2', style: 'align-items:center' }, el('span', {}, 'Во сколько'), el('div', { style: 'width:120px' }, hour)) : '',
+          el('div', { class: 'row2', style: 'margin-top:10px' }, el('span', {}, 'Вы'), el('small', {}, 'в чат с ботом')),
+          ...d.managers.map((m) => el('div', { class: 'row2', style: 'margin-top:8px;align-items:center' }, el('span', { style: 'overflow-wrap:anywhere' }, m.name), btn('Убрать', () => act({ act: 'drop', uid: m.uid })))),
+          link ? el('div', { class: 'paynote', style: 'margin-top:10px' }, el('p', { style: 'overflow-wrap:anywhere' }, `Перешлите менеджеру. Ссылка на одного человека, действует 7 дней: ${link}`), el('div', { class: 'btns' }, btn('Отправить', () => tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Сводка продаж магазина каждый день')}`), 'primary'))) : '',
+          el('div', { class: 'btns' }, ...(d.managers.length < d.max && !link ? [btn('Добавить менеджера', () => act({ act: 'invite' }, (r) => { link = r.link; }))] : []), btn('Прислать сейчас', () => act({ act: 'send' })))));
+    };
+    api('/api/business/sales').then((r) => { if (r.error && !r.ok) throw new Error(r.text); d = r; draw(); }).catch((e) => box.replaceChildren(el('div', { class: 'card' }, el('p', { class: 'pre' }, e.message || 'Продажи не загрузились. Откройте экран ещё раз.'))));
+    return box;
   }
 
   // Клиенты: кто на каком шаге, переписка, ответ и пауза ассистента
