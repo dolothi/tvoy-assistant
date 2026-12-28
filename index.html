@@ -3874,7 +3874,7 @@
   .field .hint { color: var(--hint); font-size: 12.5px; margin-top: 8px; }
   .field.bad { border-color: #e5484d; box-shadow: 0 0 0 4px rgba(229, 72, 77, .12); }
   input, textarea { width: 100%; border: 1px solid var(--edge); background: var(--field); color: var(--text);
-    border-radius: 13px; padding: 12px 14px; font: inherit; outline: none; transition: border-color .15s; }
+    border-radius: 13px; padding: 12px 14px; font: inherit; outline: none; transition: border-color .15s; caret-color: var(--accent); }
   input::placeholder, textarea::placeholder { color: var(--hint); }
   input:focus, textarea:focus { border-color: var(--accent); background: var(--solid); }
   textarea { min-height: 88px; resize: vertical; }
@@ -5078,6 +5078,26 @@
     const f = e.target.closest && e.target.closest('.field');
     if (f && /INPUT|TEXTAREA/.test(e.target.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
   });
+  // Нажали мимо поля — убираем клавиатуру: сам телефон на пустом месте её не закрывает.
+  // Прокрутка и долгое нажатие не считаются, кнопки и сами поля работают как обычно
+  const typing = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(?:range|checkbox|radio|file|button)$/.test(a.type))) ? a : null; };
+  let tap = null;
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; tap = e.touches.length === 1 && typing() ? { x: t.clientX, y: t.clientY, at: Date.now() } : null; }, { passive: true });
+  document.addEventListener('touchcancel', () => { tap = null; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const from = tap, t = e.changedTouches[0];
+    tap = null;
+    if (!from || Math.hypot(t.clientX - from.x, t.clientY - from.y) > 10 || Date.now() - from.at > 500) return;
+    const on = e.target.closest && e.target.closest('input, textarea, select, button, a, label, summary, [role=button], .ask');
+    if (on && !(on.tagName === 'LABEL' && !on.control)) return; // подпись без своего поля — тоже пустое место
+    const a = typing();
+    if (a) a.blur();
+  }, { passive: true });
+  // iPhone рисует курсор там, где поле было до появления клавиатуры: поле уехало — просим нарисовать заново
+  let caretT = 0;
+  const redrawCaret = () => { clearTimeout(caretT); caretT = setTimeout(() => { const a = typing(); if (!a) return; a.style.caretColor = 'transparent'; requestAnimationFrame(() => requestAnimationFrame(() => { a.style.caretColor = ''; })); }, 250); };
+  document.addEventListener('focusin', redrawCaret);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', redrawCaret);
   // «Далее» на клавиатуре телефона — к следующему полю, на последнем — убрать клавиатуру
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
