@@ -4532,11 +4532,12 @@
 
 <section class="screen" id="login">
   <div class="top"><span class="ico big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="3"/><path d="M10.5 18h3"/></svg></span><div><b>Твой ассистент</b><small>Вход по коду из бота</small></div></div>
-  <div class="card"><h3>Введите код</h3><p class="pre">Откройте бота и нажмите «Запустить» или отправьте /login. Пришлю код на 5 минут.</p>
+  <div class="card" id="loginOff" role="alert" hidden><h3>Нет связи с сервером</h3><p class="pre">Проверьте интернет. Если включён VPN, попробуйте без него. Код заново вводить не нужно.</p><div class="btns"><button class="btn primary" type="button" id="loginRetry">Повторить</button></div></div>
+  <div class="card" id="loginOn"><h3>Введите код</h3><p class="pre">Откройте бота и нажмите «Запустить» или отправьте /login. Пришлю код на 5 минут.</p>
     <form id="loginForm" class="sp"><input class="codein" id="loginCode" type="text" maxlength="12" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-label="Код из бота">
       <p class="pre" id="loginWhy" role="alert" style="color:var(--bad)"></p>
       <div class="btns"><button class="btn primary" type="submit" id="loginGo">Войти</button><button class="btn" type="button" id="loginBot">Получить код в Telegram</button></div></form></div>
-  <div class="card"><h3>Чтобы была своя иконка</h3><p class="pre">Сначала добавьте страницу на экран телефона, а код введите уже в открывшемся приложении.</p>
+  <div class="card" id="loginIcon"><h3>Чтобы была своя иконка</h3><p class="pre">Сначала добавьте страницу на экран телефона, а код введите уже в открывшемся приложении.</p>
     <ol class="howto"><li>iPhone: Safari → «Поделиться» → «На экран Домой»</li><li>Android: Chrome → меню ⋮ → «Добавить на главный экран»</li></ol></div>
 </section>
 
@@ -5124,11 +5125,12 @@
   let web = false, webBot = '';
   const pass = () => (tg && tg.initData ? { Authorization: 'tma ' + tg.initData } : {});
   // Два адреса одного сервера: порт основного временами режет провайдер. Берём тот, что ответил; запасному даём фору 1,2 с.
-  // Страница открыта с нашего сервера — адрес один, свой: вход держит cookie
+  // Страница открыта с нашего сервера (иконка на экране) — оба порта тоже наши, cookie у них общая: её и посылаем
   let base = '', baseAt = 0, picking = null;
   const mine = (s) => [s.api, s.spare].find((u) => u && new URL(u).origin === location.origin) || '';
+  const cred = () => (mine(schema) ? 'include' : 'same-origin');
   function pickBase() {
-    if (!schema.spare || mine(schema)) return Promise.resolve();
+    if (!schema.spare) return Promise.resolve();
     if (picking) return picking;
     const first = base || schema.api;
     const ping = async (u, wait) => {
@@ -5162,7 +5164,7 @@
       const stop = new AbortController();
       const timer = setTimeout(() => stop.abort(), waits[i]);
       try {
-        const x = await fetch((base || schema.api) + path, { method, headers, body: raw || (body !== undefined ? JSON.stringify(body) : undefined), cache: 'no-store', signal: stop.signal });
+        const x = await fetch((base || schema.api) + path, { method, headers, body: raw || (body !== undefined ? JSON.stringify(body) : undefined), cache: 'no-store', credentials: cred(), signal: stop.signal });
         data = await x.json().catch((e) => { if (stop.signal.aborted) throw e; return {}; });
         r = x;
         baseAt = Date.now();
@@ -7054,7 +7056,7 @@
   async function cloudVoice(text, old) {
     if (!(me && me.chat && me.chat.speak)) return false;
     try {
-      const x = await fetch((base || schema.api) + '/api/speak', { method: 'POST', headers: { ...pass(), 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
+      const x = await fetch((base || schema.api) + '/api/speak', { method: 'POST', headers: { ...pass(), 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), cache: 'no-store', credentials: cred(), signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
       if (x.status !== 200) return false;
       const data = await x.arrayBuffer();
       if (old()) return true;
@@ -7102,8 +7104,10 @@
   function openLogin(offline = false) {
     show('login');
     setMain('', null);
-    if (offline) $('loginWhy').textContent = 'Нет связи с сервером. Проверьте интернет и откройте приложение снова.';
+    $('loginOff').hidden = !offline;
+    $('loginOn').hidden = $('loginIcon').hidden = offline;
   }
+  $('loginRetry').addEventListener('click', () => location.reload());
   $('loginBot').addEventListener('click', () => openUrl(`https://t.me/${webBot || 'tvoy_assistant_bot'}?start=login`));
   $('loginCode').addEventListener('input', (e) => {
     const c = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -7149,7 +7153,7 @@
       ...(web ? [] : [el('div', { class: 'card' }, el('h3', {}, 'Отдельное приложение'), el('p', { class: 'pre' }, 'Своё окно без Telegram: чат, планы, деньги и всё остальное.'),
         steps('Откройте страницу в Safari или Chrome.', 'Добавьте её на экран: «Поделиться» → «На экран Домой».', 'Откройте с экрана и введите код.'),
         ...(d.code ? [el('div', { class: 'sp' }, mono(d.code)), el('p', { class: 'pre' }, 'Действует 5 минут, сработает один раз. Никому его не говорите.')] : []),
-        el('div', { class: 'btns' }, btn('Открыть страницу', () => openUrl(d.url)), d.code ? copyBtn(d.code, 'Код', 'Копировать код') : btn('Получить код', () => act('code'), 'primary'), d.code ? btn('Новый код', () => act('code')) : ''))]),
+        el('div', { class: 'btns' }, btn('Открыть страницу', () => openUrl(baseAt && base ? `${base}/app` : d.url)), d.code ? copyBtn(d.code, 'Код', 'Копировать код') : btn('Получить код', () => act('code'), 'primary'), d.code ? btn('Новый код', () => act('code')) : ''))]),
       el('div', { class: 'card' }, el('h3', {}, 'Siri на iPhone'), el('p', { class: 'pre' }, 'Скажите «Привет, Siri, ассистент», потом задачу. Ответ прочитает Siri. Настроить нужно один раз.'),
         ...(d.key ? [steps('Скопируйте ключ. Он показан один раз.', 'Откройте «Команды» → «+» и назовите команду «Ассистент».', 'Добавьте действие «Продиктовать текст».',
           ['Добавьте «Получить содержимое URL» и вставьте адрес:', mono(d.say)],
@@ -8152,7 +8156,7 @@
     const p = biz && biz.profile;
     if (!bizDraft) {
       const guess = -new Date().getTimezoneOffset();
-      bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n'), style: styleDraft(p && p.script && p.script.style) }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, review: p && p.review ? 1 : 0, back: p ? p.back : 45, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
+      bizDraft = { name: p ? p.name : '', info: p ? p.info : '', pitch: p ? p.pitch : '', offer: p ? p.offer : '', order: p ? p.order || '' : '', all: '', follow: p ? p.follow : true, script: { hello: '', rules: '', never: '', ...(p && p.script || {}), steps: ((p && p.script && p.script.steps) || []).join('\n'), style: styleDraft(p && p.script && p.script.style) }, type: p ? p.type : 'beauty', pay: p ? p.pay : '', ask: p ? p.ask : '', buffer: p ? p.buffer : 0, lead: p ? p.lead : 60, staff: p ? p.staff : 1, remind: p ? p.remind : 60, review: p && p.review ? 1 : 0, back: p ? p.back : 45, masters: p ? p.masters.map((m) => ({ ...m, services: [...m.services] })) : [], rest: { on: !!(p && p.rest), from: p && p.rest ? p.rest[0] : '13:00', to: p && p.rest ? p.rest[1] : '14:00' }, tz: p ? p.tz : (biz.zones.some(([z]) => z === guess) ? guess : 180),
         services: p && p.services.length ? p.services.map((s) => ({ ...s, price: String(s.price) })) : [{ name: '', price: '', from: false, min: 60 }],
         kind: p ? p.kind : 'service', links: p && p.links.length ? p.links.map((l) => ({ ...l })) : [{ title: '', url: '' }],
         hours: Object.fromEntries(DAY_NAMES.map(([d]) => { const h = p && Object.keys(p.hours).length ? p.hours[d] : [1, 2, 3, 4, 5].includes(d) ? ['10:00', '20:00'] : null; return [d, { on: !!h, from: h ? h[0] : '10:00', to: h ? h[1] : '20:00' }]; })) };
@@ -8260,14 +8264,74 @@
     drawStyle();
     const styleField = field('Стиль общения', 'Меняется только манера речи: цены, время и записи остаются точными. На жалобу, беду и вопросы о здоровье ассистент отвечает серьёзно, без шуток и присказок.', styleBox);
     let typeWas = d.type;
+    // Что нужно для заказа: владелец вставляет свой шаблон, а мы сразу показываем, как его поняли
+    const asksBox = el('div', { class: 'hint', 'aria-live': 'polite' });
+    let asksT = 0;
+    const showAsks = async () => {
+      if (!d.order.trim()) return asksBox.replaceChildren('Пусто — спрошу размер, имя, телефон, город и адрес.');
+      try {
+        const r = await post('/api/business/order', { order: d.order });
+        asksBox.replaceChildren(r.asks.length ? `Спрошу у покупателя: ${r.asks.join(' · ')}.` : 'Пунктов не нашёл: напишите каждый с новой строки, например «ФИО», «Телефон», «Адрес СДЭК».', ...(r.bad.length ? [` Не спрошу в переписке: ${r.bad.join(', ')} — такие данные небезопасно присылать в чат.`] : []));
+      } catch { asksBox.replaceChildren(''); }
+    };
+    const orderField = () => {
+      const a = text('textarea', d, 'order', { rows: '5', maxlength: '1500', placeholder: 'ФИО полностью\nТелефон\nГород и адрес СДЭК\nРазмер и цвет\nКомментарий (по желанию)', 'aria-label': 'Что нужно для заказа' });
+      a.addEventListener('input', () => { clearTimeout(asksT); asksT = setTimeout(showAsks, 700); });
+      showAsks();
+      return field('Что нужно для заказа', 'Вставьте свой шаблон или перечислите пункты. Ассистент сам соберёт это у покупателя и пришлёт вам готовый заказ: останется принять оплату.', voiced(a, { line: true }), asksBox);
+    };
+    // Всё одним рассказом: ИИ раскладывает по полям, человек проверяет и сохраняет
+    const allNote = el('p', { class: 'pre', style: 'margin-top:10px', 'aria-live': 'polite' });
+    const spread = (f) => {
+      const done = [];
+      const add = (obj, k, v, max) => { const was = obj[k].trim(); if (was.toLowerCase().includes(v.toLowerCase())) return; obj[k] = (was ? `${was}\n${v}` : v).slice(0, max); };
+      if (f.type && !p && f.type !== d.type) { preset(types.find((t) => t.id === f.type) || {}, typeNow()); d.type = typeWas = f.type; d.kind = f.type === 'shop' ? 'shop' : 'service'; done.push('чем занимаетесь'); }
+      if (f.name) { d.name = f.name; done.push('как представлять'); }
+      if (f.links) { for (const url of f.links) if (d.links.length < 5 && !d.links.some((l) => l.url.includes(url))) { const free = d.links.find((l) => !l.url.trim()); if (free) free.url = url; else d.links.push({ title: '', url }); } done.push('сайт'); }
+      if (f.services) {
+        for (const s of f.services) { const was = d.services.find((x) => x.name.trim().toLowerCase() === s.name.toLowerCase()); if (was) { if (s.price !== '') Object.assign(was, { price: String(s.price), from: s.from }); if (s.about) was.about = s.about; } else if (d.services.length < 40) d.services.push({ ...s, price: String(s.price) }); }
+        d.services = d.services.filter((s) => s.name.trim() || s.price);
+        done.push(`${shop() ? 'товары' : 'услуги'}: ${f.services.length}`);
+      }
+      for (const [k, max, t] of [['pitch', 600, 'почему вы'], ['offer', 600, 'акция'], ['info', 3000, 'что важно знать'], ['order', 1500, 'что нужно для заказа']]) if (f[k]) { if (k === 'order' && !shop()) add(d, 'info', f[k], 3000); else add(d, k, f[k], max); done.push(t); }
+      if (f.hello) { d.script.hello = f.hello; done.push('приветствие'); }
+      if (f.steps) { for (const s of f.steps) if (d.script.steps.split('\n').filter((x) => x.trim()).length < 6) add(d.script, 'steps', s, 900); done.push('вопросы клиенту'); }
+      if (f.rules) { add(d.script, 'rules', f.rules, 1500); done.push('как вести разговор'); }
+      if (f.never) { add(d.script, 'never', f.never, 600); done.push('о чём не говорить'); }
+      if (f.style) { d.script.style.own = f.style; done.push('стиль'); }
+      if (f.pay) { d.pay = f.pay; done.push('оплата'); }
+      if (f.hours && !shop()) { DAY_NAMES.forEach(([n]) => { const h = f.hours[n]; Object.assign(d.hours[n], h ? { on: true, from: h[0], to: h[1] } : { on: false }); }); done.push('часы работы'); }
+      drawServices(); drawLinks(); drawDays(); drawScript(); drawStyle(); draw();
+      return done;
+    };
+    const allBox = () => {
+      const a = text('textarea', d, 'all', { rows: '4', maxlength: '6000', placeholder: 'Продаю футболки, чёрная 2900. Доставка СДЭК 350 рублей. Для заказа нужны ФИО, телефон, адрес и размер…', 'aria-label': 'Расскажите всё сразу' });
+      return el('div', { class: 'card', style: 'margin-bottom:14px' }, el('h3', {}, 'Расскажите всё сразу'),
+        el('p', { class: 'pre', style: 'margin-bottom:10px' }, 'Надиктуйте или вставьте любой текст: цены, доставку, шаблон заказа, как общаться. Я сам разложу по полям, а вы проверите.'),
+        voiced(a), el('div', { class: 'btns', style: 'margin-top:10px' }, btn('✨ Разложить по полям', () => { if (talking()) return; if (d.all.trim().length < 5) return toast('Сначала расскажите или вставьте текст'); return withBusy(async () => {
+          const line = { set textContent(t) { allNote.textContent = t; } };
+          line.textContent = 'Раскладываю…';
+          let r;
+          try { r = await ready(await post('/api/business/fill', { text: d.all, shop: shop() }), line); } catch (e) { r = { error: 'net', text: e.message }; }
+          if (r.error) { haptic('error'); allNote.textContent = r.text; return; }
+          if (bizDraft !== d) return;
+          d.all = '';
+          const done = spread(r.fields);
+          haptic('success');
+          allNote.textContent = `Заполнил: ${done.join(', ')}. Проверьте поля ниже и сохраните.${r.left ? ` Не нашёл места для: «${r.left}».` : ''}${r.hidden ? ' Пароли и номера карт не записал.' : ''}`;
+          allNote.scrollIntoView({ block: 'center' });
+        }); }, 'primary wide')), allNote);
+    };
     const draw = () => $('bizForm').replaceChildren(
-field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t) => [t.id, t.title]), 'Чем вы занимаетесь', () => { const was = types.find((t) => t.id === typeWas); preset(typeNow(), was); typeWas = d.type; d.kind = d.type === 'shop' ? 'shop' : 'service'; drawServices(); draw(); })),
+      allBox(),
+      field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t) => [t.id, t.title]), 'Чем вы занимаетесь', () => { const was = types.find((t) => t.id === typeWas); preset(typeNow(), was); typeWas = d.type; d.kind = d.type === 'shop' ? 'shop' : 'service'; drawServices(); draw(); })),
       field('Как вас представлять', `Например: ${typeNow().name || 'Анна, мастер маникюра'}`, text('input', d, 'name', { type: 'text', maxlength: '100', autocapitalize: 'sentences', 'aria-label': 'Как вас представлять' })),
       linkField,
       shop() ? field('Товары вручную', 'Необязательно, если цены есть на сайте. Эти цены важнее тех, что на сайте.', box) : field('Услуги', 'Если услуга бесплатная, поставьте цену 0. «Предлагать к записи» — ассистент предложит её сразу после основной, если есть время', box),
       field('Оплата от клиентов', `${shop() ? 'Для товаров, вписанных вручную: клиент выбрал один — ассистент сразу пришлёт' : 'После записи ассистент сам пришлёт'} счёт: что входит, сумма и ваша ссылка. Клиент напишет «оплачено» — вы получите сообщение и подтвердите поступление. Деньги идут вам напрямую. На цену «от» счёт не выставляется. Не нужно — оставьте пустым.`, text('input', d, 'pay', { type: 'text', maxlength: '300', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Ссылка или телефон СБП, банк, имя', 'aria-label': 'Оплата от клиентов' })),
       field('Почему выбирают вас и что входит', 'Этим ассистент убеждает клиентов. Пишите только правду.', text('textarea', d, 'pitch', { maxlength: '600', rows: '3', placeholder: shop() ? 'Шьём сами в Москве из плотного хлопка. Обмен размера бесплатно.' : 'Тренирую 8 лет, мастер спорта. Перчатки и бинты даю. Подхожу новичкам.', 'aria-label': 'Почему выбирают вас и что входит' })),
       field('Акция', 'Ассистент назовёт её вместе с ценой. Нет акции — оставьте пустым.', text('textarea', d, 'offer', { maxlength: '600', rows: '2', placeholder: shop() ? 'При заказе от 5000 ₽ доставка бесплатно' : 'Первая тренировка — 1500 ₽ вместо 3000 ₽', 'aria-label': 'Акция' })),
+      ...(shop() ? [orderField()] : []),
       ...(shop() ? [] : [field('Когда работаете', '', days), rules(), (drawTeam(), teamField)]),
       field('Часовой пояс', '', pickOne(d, 'tz', biz.zones, 'Часовой пояс')),
       field('Что ещё важно знать клиентам', shop() ? 'Доставка, оплата, размеры, возврат, опт. Чего нет ни здесь, ни на сайте — ассистент спросит у вас.' : 'Адрес, как пройти, оплата, правила отмены, частые вопросы. Чего здесь нет — ассистент спросит у вас.', text('textarea', d, 'info', { maxlength: '3000', placeholder: shop() ? 'Доставка СДЭК по России от 300 ₽, 2–5 дней. Возврат 14 дней.' : 'ул. Мира, 10, вход со двора. Оплата переводом или наличными.', 'aria-label': 'Что ещё важно знать клиентам' })),
@@ -8281,10 +8345,10 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
     if (at === 'script') setTimeout(() => scriptField.scrollIntoView({ block: 'start' }), 60);
     if (at === 'style') setTimeout(() => styleField.scrollIntoView({ block: 'start' }), 60);
     if (at === 'links') setTimeout(() => { linkField.scrollIntoView({ block: 'start' }); linkBox.querySelector('input')?.focus({ preventScroll: true }); }, 60);
-    setMain(biz.ready ? 'Сохранить' : 'Принять условия и сохранить', () => withBusy(async () => {
+    setMain(biz.ready ? 'Сохранить' : 'Принять условия и сохранить', () => talking() || withBusy(async () => {
       const hours = Object.fromEntries(Object.entries(d.hours).filter(([, h]) => h.on).map(([n, h]) => [n, [h.from, h.to]]));
       const first = !biz.ready;
-      const r = await post('/api/business', { type: d.type, pay: d.pay, links: d.links, name: d.name, info: d.info, pitch: d.pitch, offer: d.offer, script: d.script, follow: d.follow, tz: d.tz, ...(shop() ? {} : { hours, ask: d.ask, buffer: d.buffer, lead: d.lead, staff: d.staff, remind: d.remind, review: d.review, back: d.back, masters: d.masters.filter((m) => m.name.trim() || m.hours.trim() || m.id), rest: d.rest.on ? [d.rest.from, d.rest.to] : null }), services: d.services.filter((s, i) => s.name.trim() || s.price || (i === 0 && !shop())), accept: true });
+      const r = await post('/api/business', { type: d.type, pay: d.pay, links: d.links, name: d.name, info: d.info, pitch: d.pitch, offer: d.offer, ...(shop() ? { order: d.order } : {}), script: d.script, follow: d.follow, tz: d.tz, ...(shop() ? {} : { hours, ask: d.ask, buffer: d.buffer, lead: d.lead, staff: d.staff, remind: d.remind, review: d.review, back: d.back, masters: d.masters.filter((m) => m.name.trim() || m.hours.trim() || m.id), rest: d.rest.on ? [d.rest.from, d.rest.to] : null }), services: d.services.filter((s, i) => s.name.trim() || s.price || (i === 0 && !shop())), accept: true });
       if (r.error) { haptic('error'); return say(r.text); }
       biz = r.view; bizDraft = null; haptic('success'); toast('Сохранено');
       show('business'); drawBusiness();
@@ -8384,7 +8448,8 @@ field('Чем вы занимаетесь', '', pickOne(d, 'type', types.map((t)
         if (s.api) base = mine(s);
         // Отдельное приложение: страница с нашего сервера и открыта не из Telegram
         if (!online && base) {
-          const w = await api('/api/web').catch(() => null);
+          if (navigator.serviceWorker) navigator.serviceWorker.register('/sw.js', { scope: '/app', updateViaCache: 'none' }).catch(() => {});
+          const w = await api('/api/web', { waits: [6000] }).catch(() => null); // оба адреса молчат — через несколько секунд «Повторить», а не минута ожидания
           web = true;
           webBot = (w && w.bot) || '';
           if (!w || !w.in) return openLogin(!w);
